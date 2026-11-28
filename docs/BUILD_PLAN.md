@@ -1,0 +1,249 @@
+# Build plan: first engine and editor running
+
+Written 28 November 2026, at the start of the build. It turns `docs/PLAN.md` (architecture and phases)
+and `docs/semantics.md` (normative behaviour) into a sequence of work that ends with the engine and a
+browser editor running together, then iterates from there.
+
+## 1. State of the repository when this plan was written
+
+- `README.md`: two lines.
+- `PLAN.md`, `semantics.md` and a draft `CLAUDE (1).md`, uploaded at the repository root. No code, no
+  packaging, no tests, no licence file.
+- `CLAUDE.md` and `PLAN.md` refer to `docs/PLAN.md` and `docs/semantics.md`, so the first commit moves
+  the two documents into `docs/` and renames the draft to `CLAUDE.md`. No content was changed by the
+  move.
+- `docs/semantics.md` v0.1 is a draft: decisions D1 to D8 await sign-off, and section 12 lists 55
+  conformance case ids. Reading it to build the engine raised nineteen questions, recorded as Q1 to Q19
+  in its section 15 with the conservative behaviour implemented for each.
+
+## 2. Target: milestone "engine and editor running"
+
+Done means all of the following, checked on a clean clone:
+
+1. `uv sync --all-extras && uv run pytest -q` passes, including every conformance case in
+   `conformance/cases/` and the hypothesis conservation test.
+2. `uv run ruff check . && uv run ruff format --check . && uv run mypy --strict src` pass.
+3. `uv run mekhane run examples/logo.json --steps 3` prints a trace whose states read 7, 14, 28, 56, and
+   two runs with the same seed print the same trace hash.
+4. `uv run mekhane-service` starts the API on port 8000; `cd web && npm install && npm run dev` starts the
+   editor on port 5173.
+5. In the browser: open the logo example, press Step three times, and see pool `p` read 56 and a chart
+   with four points. Build a source, pool and drain from the palette, run 20 steps, scrub the result.
+6. A Playwright smoke test does step 5 automatically.
+
+### Scope change against `CLAUDE.md`
+
+`CLAUDE.md` limits sessions to phases 0 and 1 and excludes the service and the web editor. On
+28 November 2026 the owner asked for the first engine and frontend to be running. This plan therefore
+adds a thin slice of phase 3, called **3a** below, and `CLAUDE.md` is updated to say so. Everything else
+that `CLAUDE.md` excludes stays excluded: radCAD and cadCAD adapters, instance resources, components,
+policy nodes, hooks, recording beyond the run trace, sign-in and storage.
+
+Phase 3a is deliberately small so it does not swallow the budget, which `docs/PLAN.md` names as a risk:
+
+- The service is **stateless**. `step()` is pure and state is JSON, so the browser holds the state and
+  sends it back with each step. No sessions, no database, no WebSocket yet.
+- The editor reads and writes diagrams exactly as the schema defines them. Node positions live in a
+  separate `layout` object beside the diagram, so the schema and the diagram hash are untouched.
+
+## 3. Architecture of the slice
+
+```
+web/  (React 18, Vite 6, @xyflow/react 12, zustand 5: the SpaceTope and AFlow stack, plain JSX)
+  |  fetch /api/...  (Vite proxies to :8000 in development)
+  v
+src/mekhane_service/  (FastAPI, stateless; extra mekhane[service])
+  |  imports
+  v
+src/mekhane/  (the core; runtime dependency pydantic v2 only)
+  schema/     pydantic models, validation, JSON Schema export
+  semantics/  expressions, draws, step()
+  trace/      canonical JSON, hashing, trace writer and reader
+  runners/    runner protocol, native runner, entry-point lookup
+  frames.py   results as a pandas data frame (extra mekhane[frames])
+  cli.py      mekhane validate | run | schema | hash
+```
+
+Dependency direction is `schema <- semantics <- trace <- runners <- cli`, and `mekhane_service` sits
+outside the core: nothing in `src/mekhane/` imports it. `trace` sits below `runners` because the runner
+writes the trace; `semantics` produces events as plain data and knows nothing about files.
+
+The service is a second top-level package in the same distribution, behind an extra, rather than a
+separate distribution. That keeps one `uv sync` for now; it can be split out when the service grows
+(phase 3 proper), as the radCAD adapter will be.
+
+## 4. Work breakdown
+
+Each milestone ends in something that can be run or tested. Milestones A to F are phase 1; G to I are
+phase 3a. B and C can proceed in parallel with F; H can proceed in parallel with everything from B, once
+the API contract in section 5 is fixed.
+
+### A. Foundation
+
+- `pyproject.toml` (hatchling, `src/` layout, Python `>=3.11`), `.python-version` 3.11.
+- Extras: `frames` (pandas), `service` (fastapi, uvicorn). Dev group: pytest, hypothesis, ruff, mypy,
+  httpx, pandas-stubs.
+- Ruff, ruff format and `mypy --strict` configuration; `.gitignore`.
+- GitHub Actions: Python 3.11 and 3.12 running tests, lint and types; Node 22 building `web/`.
+- `docs/schema-changelog.md` with the 0.1 entry.
+
+Acceptance: an empty test run, lint and types pass in CI.
+
+### B. Schema (`mekhane.schema`)
+
+- Pydantic v2 models, frozen, `extra="forbid"`, strict integers so `true` is never read as 1:
+  `Diagram`, one model per node kind as a discriminated union on `kind`, one per connection kind,
+  `State`, input actions, events.
+- Structural validation beyond the field types, each error with a location and a sentence: unique ids,
+  the id pattern and reserved words (Q6), endpoints exist, the kind rules of Q9 to Q13, a delay's single
+  outgoing connection, `initial` within `max`, register cycles (Q8), gate cycles (Q10), expression parse
+  and name resolution, rate-only forms only where Q5 allows.
+- `effective_mode`, `effective_how` and the resolution group of each node kind (8.2, Q13).
+- JSON Schema export for the editor and for `mekhane schema`.
+
+Acceptance: unit tests for every validation rule; the logo diagram from section 2 of the semantics loads.
+
+### C. Expressions (`mekhane.semantics.expr`)
+
+- Tokeniser and recursive-descent parser written here; no `eval`, `exec` or `ast` on diagram content.
+- Precedence, lowest first: `or`, `and`, `not`, comparison (non-associative, Q3), `+ -`, `* / %`,
+  unary `-`, primary.
+- AST as frozen dataclasses. A static pass lists the names an expression reads (for validation and for
+  register ordering) and the random forms it contains (Q5).
+- Evaluator over an environment of pool amounts, registers, parameters, step, seed and the draw key.
+  Faults (Q4, Q5) return 0 and record a violation for the caller.
+
+Acceptance: `expr-01` to `expr-07` plus unit tests for precedence, faults and parse errors.
+
+### D. One step (`mekhane.semantics.step`)
+
+`step(diagram, state, inputs) -> (state, events)`, pure, following section 8 phase by phase:
+
+1. Inputs: apply `set`, collect `click`; reject invalid inputs (Q17).
+2. Active set: the five rules of 8.1, minus nodes disabled by an activator (Q19).
+3. Rates: every resource connection in ascending id order, then trader legs (Q12); negative to 0 (D8).
+4. Resolve: the groups of 8.2, Fisher-Yates with counter-based draws (section 9, Q14); claims with
+   `available` and `room` from start-of-step state less claims made (8.3, Q11); `any` and `all` with
+   combined totals; once per connection per step (Q1); gates distributing instantly (6.5, Q10);
+   converters and traders atomic (6.4, 6.7); due delays pushing in arrival order (6.6, Q9).
+5. Commit: amounts, delay queues, gate counters, the next `triggered` from satisfied fired nodes (7.2,
+   D5).
+6. Post: registers in dependency order (Q8), assertions, end conditions; events in the order of section
+   10, one flow per connection (Q2).
+
+Acceptance: every conformance case except the determinism ones; the logo model gives 7, 14, 28, 56.
+
+### E. Trace and native runner (`mekhane.trace`, `mekhane.runners`)
+
+- Canonical JSON (sorted keys, `,` and `:`, UTF-8, newline-terminated), a guard that rejects floats.
+- `diagram_hash` (Q15), header, the step -1 state event, trace hash.
+- `Runner` protocol as in `docs/PLAN.md` (`run`, `stepper`), plus keyword-only `inputs` and
+  `halt_on_violation`; `NativeRunner`; lookup through the `mekhane.runners` entry-point group, the only
+  extension point used in this phase.
+- `RunResult` with one trace per run (Q16); `mekhane.frames.to_frame()` behind the `frames` extra.
+
+Acceptance: `det-01` to `det-03`; trace read back equals trace written.
+
+### F. Command line and conformance suite
+
+- `mekhane validate`, `mekhane run DIAGRAM --steps N --seed S [--param k=v] [--inputs FILE]
+  [--out FILE] [--halt-on-violation]`, `mekhane schema`, `mekhane hash TRACE`. Standard library
+  `argparse` only.
+- `conformance/cases/*.json` for all 55 ids in section 12, each with a written hand derivation, authored
+  from the document without running the engine, plus one case per open question that changes behaviour.
+- `tests/test_conformance.py`, one parametrised test; property checks as in `conformance/README.md`.
+- `tests/test_conservation.py`: hypothesis generates small diagrams of every node kind and checks
+  conservation (8.6) after every step.
+- `examples/`: the logo model and three small teaching diagrams (a renewable commons, a converter chain,
+  a gate split), each as an editor project file.
+
+Acceptance: all of phase 1 in `docs/PLAN.md`: all cases pass, the same seed gives the same trace hash,
+the logo model gives 7, 14, 28, 56.
+
+### G. Thin service (`mekhane_service`, phase 3a)
+
+The API contract is in section 5. FastAPI app, `mekhane-service` console script running uvicorn, CORS
+for the Vite dev server, and the built editor served from `web/dist` when it exists, so one process can
+host both. Tests with FastAPI's test client.
+
+Acceptance: logo stepped three times through `/api/step` gives 56; invalid diagrams give 422 with
+located errors.
+
+### H. Editor (`web/`, phase 3a)
+
+- Canvas: one custom node per kind, with the conventional Machinations shapes drawn in SVG (pool
+  circle, source and drain triangles, converter, gate diamond, delay, trader, register, end, assertion),
+  pool amounts shown live. Resource connections solid with the rate as label; triggers dashed;
+  activators dotted with the condition.
+- Palette: click or drag to add any node kind with valid defaults. Connections drawn by dragging
+  between handles; the kind is chosen in a toolbar (resource, trigger, activator).
+- Inspector: edits every field of the selected node or connection, only the fields that kind accepts.
+- Diagram settings: id, resolution, parameters.
+- Run bar: seed, Reset, Step, Play and Pause with speed, Run N steps; clicking an interactive node while
+  live queues a `click` for the next step; interactive registers get a value box.
+- Results: a line chart of every pool and register over steps, a step scrubber over the last run, an
+  event list, and a violations panel. Validation errors are listed with their location and highlight the
+  node.
+- Files: open an example; import and export a project file; import a bare diagram with an automatic
+  layered layout.
+- Project file: `{"format": "mekhane-project", "version": 1, "diagram": {...}, "layout": {"<node id>":
+  {"x": 0, "y": 0}}}`.
+
+Acceptance: `npm run build` passes; the browser checks of section 2 item 5.
+
+### I. Integration
+
+- `e2e/` Playwright smoke test against the service and the Vite preview build.
+- `README.md`: what mekhane is, quick start for the engine, the command line and the editor.
+- `CLAUDE.md`: scope line updated for phase 3a.
+
+## 5. API contract (phase 3a)
+
+All bodies are JSON. Diagram errors are HTTP 422 with `{"errors": [{"loc": "<path>", "msg": "<sentence>"}]}`.
+
+| Method and path | Request | Response |
+| --- | --- | --- |
+| `GET /api/health` | | `{"engine_version", "schema_version"}` |
+| `GET /api/schema` | | JSON Schema of the diagram |
+| `GET /api/examples` | | `[{"id", "title", "description"}]` |
+| `GET /api/examples/{id}` | | a project file |
+| `POST /api/validate` | `{"diagram"}` | `{"ok": true, "diagram_hash", "errors": []}` or `{"ok": false, "errors": [...]}`, always 200 |
+| `POST /api/init` | `{"diagram", "seed", "params"}` | `{"state", "events", "header"}`: the initial state and the step -1 events |
+| `POST /api/step` | `{"diagram", "state", "params", "inputs": [action, ...]}` | `{"state", "events"}` for one step |
+| `POST /api/run` | `{"diagram", "steps", "seed", "params", "inputs": {"<step>": [action, ...]}, "halt_on_violation"}` | `{"header", "events", "final_state", "trace_hash", "steps_run"}` |
+
+`steps` for `/api/run` is capped at 10,000 in this slice. Invalid inputs (Q17) are 422 as well.
+
+## 6. After the milestone
+
+Ordered; each item is a pull request or a small group of them.
+
+1. **Sign-off pass.** The owner reviews D1 to D8 and Q1 to Q19; any change becomes a semantics edit, a
+   case edit and a code edit together. Phase 0's acceptance test: two people who did not write the
+   semantics each predict five cases from the text alone [CONFIRM who].
+2. **Decisions in `docs/PLAN.md`.** Licence, name, editor-first or AFlow node pack first. Until the
+   licence is chosen, no `LICENSE` file is added.
+3. **Editor depth.** Undo and redo, copy and paste, keyboard shortcuts, run comparison (two traces side
+   by side), a parameter panel that turns any constant into a sweep (needs the batch API below).
+4. **Batch runs.** `runs > 1` and parameter sweeps through the native runner and the API, as data frames
+   in notebooks; this is the native half of phase 2 before radCAD.
+5. **Phase 2 adapters.** `mekhane-radcad` and `mekhane-cadcad` as separate packages in their own
+   environments; equivalence test of final states on all three backends.
+6. **Phase 3 proper.** WebSocket step stream, recordings (run trace, session log, media), share by link,
+   replay without the server, storage and sign-in once decided. A Pyodide spike to run the core in the
+   browser, which could remove the server for single runs.
+7. **Phase 4 libraries.** Components and instance pools, instance resources, units, then the token,
+   commons and AEC libraries and the three reference scenarios.
+8. **Phase 5 hooks.** TRACE source and Hardhat replay, Topologic source and event sink, SpaceTope demand
+   schedule.
+9. **AFlow node pack**, if chosen: the editor's node components already use AFlow's stack.
+
+## 7. Risks for this slice
+
+| Risk | Mitigation |
+| --- | --- |
+| Hand-derived expected values contain mistakes | Each case carries its derivation; a failing case is re-derived from the document before code or case is changed. |
+| Open questions are answered differently at sign-off | Every dependent line of code is marked `# SEMANTICS-OPEN: Q<n>`, and every such question has a case, so a change is found by search and caught by a test. |
+| The editor grows past the slice | The section 4 H list is the whole of it; anything else goes to section 6. |
+| A stateless service sends the whole diagram on every step | Acceptable at teaching sizes; the WebSocket stream of phase 3 removes it. |
+| The service in the same distribution as the core | It is a separate top-level package behind an extra, and no core module imports it. |
