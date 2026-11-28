@@ -286,6 +286,80 @@ go-ahead after phase 2, ideally once phase 4's instance resources exist.
 
 ### Next, in order
 
-1. The sign-off pass on D1 to D8 and Q1 to Q20.
-2. Phase 0's reader test: two people predict five cases from the text alone [CONFIRM who].
-3. Phases 3 and 4 can start now; the TRACE and CryptoTwin simulations follow, as the owner chooses.
+1. Phase 3, editor first (section 9), at the owner's request on 28 November 2026.
+2. The sign-off pass on D1 to D8 and Q1 to Q20, and phase 0's reader test [CONFIRM who].
+3. Phase 4; then the TRACE and CryptoTwin simulations, as the owner chooses.
+
+## 9. Phase 3: record, share, replay, export (editor first)
+
+The owner chose on 28 November 2026 to build the standalone editor first rather than an AFlow node pack.
+The editor keeps AFlow's stack, so a node pack stays possible later.
+
+Acceptance, from `docs/PLAN.md`: a commons model is built in the browser, recorded, shared by link,
+replayed without the server, and exported as video.
+
+### In scope
+
+| Part | What is built |
+| --- | --- |
+| Recording | A recording file: the project (diagram and layout), the seed, parameters and per-step inputs that drove the run, the run trace as canonical JSON Lines, and its SHA-256. The service produces the trace, so its bytes and hash are exactly the engine's. Anyone can re-run the recording and check the hash. |
+| Share by link | The recording, compressed (`deflate-raw`) and base64url-encoded, in the URL fragment: `#rec=...`. A fragment never reaches a server, so sharing needs no storage, no accounts, and reveals nothing to the host. Large recordings fall back to a file. |
+| Replay without the server | A replay mode that reads the trace's states and events, with play, scrub and step, and makes no API call. It works from a share link or a file with the service stopped. Verify re-runs the recording through the service when one is reachable. |
+| Video | WebM recorded in the browser: each replayed step is drawn to a canvas and captured with `MediaRecorder`. The service converts WebM to MP4 or GIF with ffmpeg when it is installed. |
+| Runs and sweeps | Run controls take a number of runs; a parameter panel turns any parameter into a sweep. Charts overlay the runs. |
+| Compare two runs | Load a second recording beside the first: overlaid charts and the first step where they differ. |
+| Live stream | A WebSocket that holds one compiled diagram and its state for the connection and streams steps, so Play no longer resends the diagram each step. The stateless endpoints stay. |
+| Hosting | A container image: the editor built into the service, one process on port 8000. |
+
+### Out of scope, and why
+
+- **Server-side storage, accounts and sign-in:** open decisions in `docs/PLAN.md`. Fragment links do
+  not need them.
+- **Workshop session logs** (timestamped human actions with roles): PLAN requires consent wording and an
+  ethics note before the feature is switched on. A recording keeps only the inputs that drove the run.
+- **Components** (collapsible sub-diagrams): they need schema support from phase 4.
+- **Running the engine in the browser with Pyodide:** a feasibility spike, scheduled after this phase.
+
+### API additions
+
+| Method and path | Request | Response |
+| --- | --- | --- |
+| `POST /api/run` | as before | adds `trace_jsonl`, the trace's exact bytes as text |
+| `POST /api/record` | `{"project", "seed", "params", "inputs", "steps", "title"}` | a recording (format below) |
+| `POST /api/verify` | `{"recording"}` | `{"ok", "trace_hash", "recomputed_hash", "first_difference": null or {"line", "expected", "actual"}}` |
+| `POST /api/sweep` | `{"diagram", "steps", "seed", "runs", "grid": {"<param>": [values]}, "params"}` | `{"runs": [{"index", "seed", "params", "steps_run", "trace_hash", "violations", "series": {"<pool or register>": [value per step, from step -1]}}]}`; at most 500 runs and 200,000 steps in total |
+| `POST /api/convert?to=mp4` or `gif` | the WebM bytes, `Content-Type: video/webm` | the converted video; 503 when ffmpeg is missing; at most 50 MB |
+| `WS /api/live` | messages below | messages below |
+
+WebSocket messages, all JSON. Client to server: `{"op": "start", "diagram", "seed", "params"}`,
+`{"op": "step", "inputs": [...]}`, `{"op": "play", "steps", "interval_ms"}`, `{"op": "pause"}`.
+Server to client: `{"type": "started", "header", "state", "events"}`, `{"type": "step", "state",
+"events"}`, `{"type": "paused"}`, `{"type": "ended"}`, `{"type": "error", "errors": [{"loc", "msg"}]}`.
+A `play` stops at its step count, at the end of the run, or on `pause`; inputs for played steps are not
+accepted.
+
+### Recording format
+
+```json
+{
+  "format": "mekhane-recording",
+  "version": 1,
+  "title": "Renewable commons, catch 3",
+  "project": {"format": "mekhane-project", "version": 1, "diagram": {}, "layout": {}},
+  "run": {"seed": 0, "params": {"catch": 3}, "inputs": {"4": [{"action": "click", "node": "site"}]}, "steps": 20},
+  "trace": "<the JSON Lines trace, header first>",
+  "trace_hash": "<SHA-256 of the trace bytes>"
+}
+```
+
+`mekhane record` and `mekhane verify` do the same from the command line.
+
+### Work breakdown
+
+| Id | Work | Done when |
+| --- | --- | --- |
+| P3-A | Core: `mekhane.recording` (make and verify), `NativeRunner.sweep`, CLI `record` and `verify` | A recording made by the CLI verifies; a tampered one reports the first differing line |
+| P3-B | Service: the API additions above | Tests for each endpoint, including the WebSocket and the size caps |
+| P3-C | Editor: record, share link, replay mode, video, runs and sweeps, compare, live stream | `npm run build` passes; the flows work against the service |
+| P3-D | Container image and compose file | The image builds and serves the editor and API on port 8000 |
+| P3-E | Acceptance test, `e2e/phase3.mjs` | Builds the commons run, records it, opens the share link with every `/api` request blocked, replays to the end, and exports a WebM over 1 KB |

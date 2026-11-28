@@ -19,7 +19,9 @@ Plus phase 3a of `docs/BUILD_PLAN.md`, added at the owner's request on 28 Novemb
 
 Plus phase 2 of `docs/PLAN.md`, added at the owner's request on 28 November 2026: the radCAD and cadCAD adapters in `adapters/`, each a separate package with its own environment. They run diagrams through `mekhane.runners.blocks`; the core never imports radCAD or cadCAD.
 
-Do not start any of these: the rest of phase 3 (WebSocket stream, recordings, sharing, storage, sign-in), instance resources, components, policy nodes, hooks beyond the `Source` and `Sink` protocols in `mekhane.hooks`. If a task seems to need one, stop and say so.
+Plus phase 3 of `docs/PLAN.md`, editor first, as set out in `docs/BUILD_PLAN.md` section 9 (owner's request, 28 November 2026): recordings, share links in the URL fragment, replay without the server, video export, runs and sweeps, run comparison, the WebSocket stream and a container image.
+
+Do not start any of these: server-side storage, accounts or sign-in; workshop session logs (they need consent wording and an ethics note first); instance resources, components, policy nodes; hooks beyond the `Source` and `Sink` protocols in `mekhane.hooks`; an AFlow node pack. If a task seems to need one, stop and say so.
 
 ## Source of truth
 
