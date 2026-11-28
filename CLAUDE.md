@@ -21,13 +21,15 @@ Plus phase 2 of `docs/PLAN.md`, added at the owner's request on 28 November 2026
 
 Plus phase 3 of `docs/PLAN.md`, editor first, as set out in `docs/BUILD_PLAN.md` section 9 (owner's request, 28 November 2026): recordings, share links in the URL fragment, replay without the server, video export, runs and sweeps, run comparison, the WebSocket stream and a container image.
 
-Do not start any of these: server-side storage, accounts or sign-in; workshop session logs (they need consent wording and an ethics note first); instance resources, components, policy nodes; hooks beyond the `Source` and `Sink` protocols in `mekhane.hooks`; an AFlow node pack. If a task seems to need one, stop and say so.
+Phase 3 includes workshop session logs and a library of projects and recordings kept in the browser (owner's decisions, 28 November 2026). Storage is local for now.
+
+Do not start any of these: server-side storage, accounts or sign-in; instance resources, components, policy nodes; hooks beyond the `Source` and `Sink` protocols in `mekhane.hooks`; an AFlow node pack. If a task seems to need one, stop and say so.
 
 ## Source of truth
 
 - `docs/semantics.md` is normative. If code and the document disagree, the code is wrong.
 - If the document is ambiguous or looks wrong, do not guess. Add an entry under "Open questions" in `docs/semantics.md`, implement the most conservative behaviour, mark the code with `# SEMANTICS-OPEN: Q<n>`, and list it in the pull request description.
-- Items tagged `[DECISION Dn]` are provisional defaults awaiting human sign-off. Implement them as written. Do not change them unasked.
+- Decisions D1 to D8 and open questions Q1 to Q20 were signed off by the owner on 28 November 2026. Do not change them unasked; a change needs the owner's agreement and matching conformance cases. New open questions are provisional until signed off.
 - Expected values in conformance cases are derived from the document by hand. Never generate an expected value by running the implementation and pasting its output.
 
 ## Architecture rules

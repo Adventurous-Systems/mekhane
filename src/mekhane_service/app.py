@@ -79,6 +79,7 @@ class RecordRequest(BaseModel):
     params: dict[str, int] | None = None
     inputs: dict[str, list[dict[str, Any]]] = Field(default_factory=dict)
     title: str = Field(default="", max_length=200)
+    session: list[dict[str, Any]] = Field(default_factory=list, max_length=100_000)
 
 
 class VerifyRequest(BaseModel):
@@ -240,7 +241,12 @@ def create_app() -> FastAPI:
                 params=req.params,
                 inputs=_inputs(req.inputs),
                 title=req.title,
+                session=req.session,
             )
+        except ValidationError as e:
+            raise Unprocessable(
+                [{"loc": format_loc(x["loc"]), "msg": str(x["msg"])} for x in e.errors()]
+            ) from None
         except InputError as e:
             raise Unprocessable([{"loc": "inputs", "msg": str(e)}]) from None
         return recording.to_json()

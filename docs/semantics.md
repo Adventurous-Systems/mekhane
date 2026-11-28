@@ -1,6 +1,6 @@
 # Engine semantics, v0.1 (draft)
 
-Status: draft for phases 0 and 1. Normative once signed off. Items tagged `[DECISION Dn]` are provisional defaults that need human sign-off; they are listed again in section 14.
+Status: normative. Signed off by the owner on 28 November 2026, together with decisions D1 to D8 (section 14) and the behaviour chosen for open questions Q1 to Q20 (section 15). Phase 0's reader test, two people predicting five cases from the text alone, is still to be run [CONFIRM].
 
 This document defines what one simulation step does. It is written so that two people can predict the outcome of a conformance case from the text alone. It follows the Micro-Machinations family of semantics where those are clear, and says so where it chooses differently. No compatibility with machinations.io is claimed.
 
@@ -385,7 +385,9 @@ Named here so the schema leaves room; not implemented in v0.1:
 - Converters that accumulate partial inputs.
 - Fractional rates.
 
-## 14. Decisions awaiting sign-off
+## 14. Decisions
+
+Signed off by the owner on 28 November 2026. The tags `[DECISION Dn]` in the text point here. Changing one now needs the owner's agreement and a matching change to the conformance cases.
 
 | Id | Decision | Alternative |
 | --- | --- | --- |
@@ -400,7 +402,9 @@ Named here so the schema leaves room; not implemented in v0.1:
 
 ## 15. Open questions
 
-Sessions add entries here as `Q1`, `Q2`, with the section they concern and the conservative behaviour implemented. Each entry is provisional until a person signs it off, in the same way as a `[DECISION Dn]`. Code that depends on an entry is marked `# SEMANTICS-OPEN: Q<n>`.
+Sessions add entries here as `Q1`, `Q2`, with the section they concern and the conservative behaviour implemented. Code that depends on an entry is marked `# SEMANTICS-OPEN: Q<n>`.
+
+Q1 to Q20 were signed off by the owner on 28 November 2026: the behaviour in their last column is normative. A new entry is provisional until the owner signs it off.
 
 Raised on 28 November 2026, while starting phase 1.
 

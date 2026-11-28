@@ -310,13 +310,13 @@ replayed without the server, and exported as video.
 | Compare two runs | Load a second recording beside the first: overlaid charts and the first step where they differ. |
 | Live stream | A WebSocket that holds one compiled diagram and its state for the connection and streams steps, so Play no longer resends the diagram each step. The stateless endpoints stay. |
 | Hosting | A container image: the editor built into the service, one process on port 8000. |
+| Session log | Added by the owner on 28 November 2026. While logging is on, the editor records timestamped human actions: clicks on interactive nodes, register values set, parameter changes, and step, play, pause and reset, each with the role that acted (a label the participant types) and the step it applied to. The log travels in the recording beside the trace, with its own SHA-256; it never changes the trace. The editor shows plainly whenever actions are being logged. By the owner's decision, the tool has no consent step: consent wording and an ethics note for workshops are handled outside it [CONFIRM before any workshop]. |
+| Local library | Added by the owner on 28 November 2026 ("local for now"). Projects and recordings can be saved in the browser's own storage on this device, listed, reopened and deleted, alongside files and share links. Nothing is stored on the server. |
 
 ### Out of scope, and why
 
 - **Server-side storage, accounts and sign-in:** open decisions in `docs/PLAN.md`. Fragment links do
   not need them.
-- **Workshop session logs** (timestamped human actions with roles): PLAN requires consent wording and an
-  ethics note before the feature is switched on. A recording keeps only the inputs that drove the run.
 - **Components** (collapsible sub-diagrams): they need schema support from phase 4.
 - **Running the engine in the browser with Pyodide:** a feasibility spike, scheduled after this phase.
 
@@ -348,9 +348,16 @@ accepted.
   "project": {"format": "mekhane-project", "version": 1, "diagram": {}, "layout": {}},
   "run": {"seed": 0, "params": {"catch": 3}, "inputs": {"4": [{"action": "click", "node": "site"}]}, "steps": 20},
   "trace": "<the JSON Lines trace, header first>",
-  "trace_hash": "<SHA-256 of the trace bytes>"
+  "trace_hash": "<SHA-256 of the trace bytes>",
+  "session": [{"at": "2026-11-28T14:03:12.481Z", "role": "Hub A", "step": 4, "action": "click", "node": "site"}],
+  "session_hash": "<SHA-256 of the session log as canonical JSON Lines, or null when there is none>"
 }
 ```
+
+Session entries: `at` (ISO 8601 time from the browser), `role`, `step` (the step the action applied to),
+`action` (`click`, `set`, `param`, `step`, `play`, `pause` or `reset`) and, as the action needs, `node`,
+`register`, `param` and `value`. `/api/record` takes the log as `session` and computes `session_hash`;
+`/api/verify` checks it.
 
 `mekhane record` and `mekhane verify` do the same from the command line.
 

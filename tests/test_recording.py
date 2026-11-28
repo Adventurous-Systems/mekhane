@@ -108,3 +108,49 @@ def test_native_sweep_matches_individual_runs() -> None:
     ]
     single = NativeRunner().run(COMMONS["diagram"], steps=6, seed=6, params={"catch": 3}).trace
     assert result.traces[3].to_bytes() == single.to_bytes()
+
+
+SESSION = [
+    {
+        "at": "2026-11-28T14:03:12.481Z",
+        "role": "Hub A",
+        "step": 5,
+        "action": "click",
+        "node": "site",
+    },
+    {"at": "2026-11-28T14:03:15.002Z", "role": "Hub B", "step": 6, "action": "step"},
+]
+
+
+def test_session_log_has_its_own_hash_and_leaves_the_trace_alone() -> None:
+    clicks = {5: [{"action": "click", "node": "site"}]}
+    plain = make_recording(TIMBER, steps=7, inputs=clicks)
+    logged = make_recording(TIMBER, steps=7, inputs=clicks, session=SESSION)
+    assert logged.trace == plain.trace and plain.session_hash is None
+    assert logged.session_hash is not None and len(logged.session_hash) == 64
+    assert verify_recording(logged.to_json()).ok
+    data = logged.to_json()
+    assert data["session"][1] == {
+        "at": "2026-11-28T14:03:15.002Z",
+        "role": "Hub B",
+        "step": 6,
+        "action": "step",
+    }
+    data["session"][0]["role"] = "Hub C"
+    result = verify_recording(data)
+    assert not result.ok and not result.session_ok and result.first_difference is None
+
+
+def test_session_entries_are_validated() -> None:
+    with pytest.raises(ValueError):
+        make_recording(TIMBER, steps=1, session=[{"at": "x", "step": 0, "action": "dance"}])
+    entry = {
+        "at": "2026-11-28T14:04:00Z",
+        "role": "Hub A",
+        "step": 2,
+        "action": "set",
+        "register": "r",
+        "value": 3,
+    }
+    rec = make_recording(TIMBER, steps=1, session=[entry])
+    assert rec.to_json()["session"] == [entry]

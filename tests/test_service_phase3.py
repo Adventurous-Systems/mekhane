@@ -162,3 +162,35 @@ def test_live_pause() -> None:
         assert msg["type"] == "paused"
         ws.send_json({"op": "play", "steps": 0})
         assert ws.receive_json()["type"] == "error"
+
+
+def test_record_with_session_log() -> None:
+    session = [
+        {
+            "at": "2026-11-28T14:03:12.481Z",
+            "role": "Hub A",
+            "step": 5,
+            "action": "click",
+            "node": "site",
+        }
+    ]
+    rec = client.post(
+        "/api/record",
+        json={
+            "project": TIMBER,
+            "steps": 7,
+            "inputs": {"5": [{"action": "click", "node": "site"}]},
+            "session": session,
+        },
+    ).json()
+    assert rec["session"] == session and len(rec["session_hash"]) == 64
+    assert client.post("/api/verify", json={"recording": rec}).json()["session_ok"] is True
+    bad = client.post(
+        "/api/record",
+        json={
+            "project": TIMBER,
+            "steps": 1,
+            "session": [{"at": "x", "step": 0, "action": "dance"}],
+        },
+    )
+    assert bad.status_code == 422
