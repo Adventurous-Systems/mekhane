@@ -27,9 +27,13 @@ class NativeRunner:
         seed: int = 0,
         inputs: InputsByStep | None = None,
         halt_on_violation: bool = False,
+        items: str | None = None,
     ) -> Iterator[StepResult]:
-        """Yield the initial state as step -1, then one result per step until the run ends."""
-        cd = compile_diagram(diagram, params)
+        """Yield the initial state as step -1, then one result per step until the run ends.
+
+        ``items`` overrides the diagram's `items` field: "tracked" or "counted" (semantics 16.12).
+        """
+        cd = compile_diagram(diagram, params, items)
         state, events = initial_state(cd, seed)
         yield StepResult(-1, state, events)
         while not state.ended:
@@ -49,16 +53,23 @@ class NativeRunner:
         seed: int = 0,
         inputs: InputsByStep | None = None,
         halt_on_violation: bool = False,
+        items: str | None = None,
     ) -> RunResult:
         if steps < 0 or runs < 1:
             raise ValueError("steps must be at least 0 and runs at least 1")
-        cd = compile_diagram(diagram, params)
+        cd = compile_diagram(diagram, params, items)
         traces = []
         for i in range(runs):
             # SEMANTICS-OPEN: Q16
             run_seed = seed + i
             trace = Trace(
-                make_header(cd.diagram, seed=run_seed, params=cd.params, backend=self.name)
+                make_header(
+                    cd.diagram,
+                    seed=run_seed,
+                    params=cd.params,
+                    backend=self.name,
+                    items=cd.items_mode,
+                )
             )
             for result in self.stepper(
                 cd, seed=run_seed, inputs=inputs, halt_on_violation=halt_on_violation
@@ -83,10 +94,11 @@ class NativeRunner:
         seed: int = 0,
         inputs: InputsByStep | None = None,
         halt_on_violation: bool = False,
+        items: str | None = None,
     ) -> RunResult:
         """Every combination of ``grid``'s values, each run ``runs`` times with seeds ``seed`` up,
         in the same order as the radCAD and cadCAD runners' sweeps."""
-        base = compile_diagram(diagram, params)
+        base = compile_diagram(diagram, params, items)
         traces = []
         for combo in param_grid(grid):
             cd = compile_diagram(base, {**base.params, **combo}) if combo else base

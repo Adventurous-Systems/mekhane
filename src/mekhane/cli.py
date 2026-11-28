@@ -62,7 +62,9 @@ def cmd_run(args: argparse.Namespace) -> int:
         raw = _load_json(args.inputs)
         inputs = {int(k): list(v) for k, v in raw.items()}
     try:
-        cd = compile_diagram(_diagram_data(_load_json(args.diagram)), _params(args.param))
+        cd = compile_diagram(
+            _diagram_data(_load_json(args.diagram)), _params(args.param), args.items
+        )
         result = get_runner(args.backend).run(
             cd,
             steps=args.steps,
@@ -105,6 +107,7 @@ def cmd_record(args: argparse.Namespace) -> int:
             params=_params(args.param),
             inputs=inputs,
             title=args.title or "",
+            items=args.items,
         )
     except DiagramError as e:
         return _report(e)
@@ -124,6 +127,12 @@ def cmd_verify(args: argparse.Namespace) -> int:
     from mekhane.recording import verify_recording
 
     result = verify_recording(_load_json(args.recording))
+    if result.engine_version_differs:
+        # D19: only the header's engine version may differ from the recording.
+        print(
+            f"recorded by engine {result.recorded_engine_version}, checked by {ENGINE_VERSION}",
+            file=sys.stderr,
+        )
     if result.ok:
         print(f"ok {result.trace_hash}")
         return 0
@@ -151,6 +160,12 @@ def cmd_hash(args: argparse.Namespace) -> int:
     return 0
 
 
+_ITEMS_HELP = (
+    "override the diagram's 'items' field: follow each item, or count item types as amounts "
+    "(only for diagrams without filters)"
+)
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="mekhane", description="Machinations-style simulation engine.")
     p.add_argument("--version", action="version", version=f"mekhane {ENGINE_VERSION}")
@@ -170,6 +185,7 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--out", help="write the trace here instead of standard output")
     r.add_argument("--backend", default="native")
     r.add_argument("--halt-on-violation", action="store_true")
+    r.add_argument("--items", choices=("tracked", "counted"), help=_ITEMS_HELP)
     r.add_argument("--quiet", action="store_true", help="print only the summary line")
     r.set_defaults(func=cmd_run)
 
@@ -182,6 +198,7 @@ def build_parser() -> argparse.ArgumentParser:
     rec.add_argument("--param", action="append", default=[], metavar="NAME=VALUE")
     rec.add_argument("--inputs", help='JSON file: {"<step>": [action, ...]}')
     rec.add_argument("--title")
+    rec.add_argument("--items", choices=("tracked", "counted"), help=_ITEMS_HELP)
     rec.add_argument("--out", help="write the recording here instead of standard output")
     rec.set_defaults(func=cmd_record)
 

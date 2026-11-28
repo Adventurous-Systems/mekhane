@@ -12,6 +12,7 @@ it: workshop details and consent events, under a known wording (docs/ethics/sess
 
 from __future__ import annotations
 
+import json
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -19,10 +20,11 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt
 
+from mekhane import ENGINE_VERSION
 from mekhane.ethics import consent_text, known_versions
 from mekhane.runners.native import NativeRunner
 from mekhane.schema.diagram import Id
-from mekhane.trace.canonical import sha256_hex
+from mekhane.trace.canonical import canonical_json, sha256_hex
 from mekhane.trace.trace import to_jsonl
 
 PROJECT_FORMAT = "mekhane-project"
@@ -36,6 +38,8 @@ class RunSpec(BaseModel):
     params: dict[str, StrictInt] = Field(default_factory=dict)
     inputs: dict[str, list[dict[str, Any]]] = Field(default_factory=dict)
     steps: StrictInt = Field(ge=0)
+    # The run's override of the diagram's `items` field, when it has one (semantics 16.12).
+    items: Literal["tracked", "counted"] | None = None
 
 
 class SessionEntry(BaseModel):
@@ -212,6 +216,8 @@ class Recording(BaseModel):
 
     def to_json(self) -> dict[str, Any]:
         data: dict[str, Any] = self.model_dump(mode="json", by_alias=True)
+        if self.run.items is None:
+            del data["run"]["items"]  # so a recording without the override is written as before
         data["session"] = [
             e.model_dump(mode="json", exclude_none=True, by_alias=True) for e in self.session
         ]
@@ -237,6 +243,11 @@ class Verification:
     stored_trace_hash: str
     recomputed_hash: str
     first_difference: Difference | None
+    # The engine that made the recording, and whether this one is another version. A run that an
+    # older engine recorded verifies when everything but that field of the header matches (D19);
+    # ``recomputed_hash`` is then taken with the recorded version in place.
+    recorded_engine_version: str | None = None
+    engine_version_differs: bool = False
     session_ok: bool = True
     consent_ok: bool = True
     consent_problems: list[str] = field(default_factory=list)
@@ -252,6 +263,9 @@ class Verification:
             "first_difference": None
             if diff is None
             else {"line": diff.line, "expected": diff.expected, "actual": diff.actual},
+            "engine_version": ENGINE_VERSION,
+            "recorded_engine_version": self.recorded_engine_version,
+            "engine_version_differs": self.engine_version_differs,
             "session_ok": self.session_ok,
             "consent_ok": self.consent_ok,
             "consent_problems": list(self.consent_problems),
@@ -281,10 +295,29 @@ def _run_trace(project: Mapping[str, Any], run: RunSpec) -> str:
             seed=run.seed,
             params=run.params or None,
             inputs=_inputs_by_step(run.inputs),
+            items=run.items,
         )
         .trace
     )
     return trace.to_jsonl()
+
+
+def _header_of(trace: str) -> dict[str, Any]:
+    first = trace.split("\n", 1)[0]
+    try:
+        header = json.loads(first)
+    except ValueError:
+        return {}
+    return header if isinstance(header, dict) else {}
+
+
+def _as_recorded(fresh: str, recorded_version: object) -> str:
+    """A fresh trace with the recorded engine version in its header, for comparison (D19)."""
+    header = _header_of(fresh)
+    if not header or not isinstance(recorded_version, str):
+        return fresh
+    rest = fresh.split("\n", 1)[1] if "\n" in fresh else ""
+    return canonical_json({**header, "engine_version": recorded_version}) + "\n" + rest
 
 
 def make_recording(
@@ -298,6 +331,7 @@ def make_recording(
     session: Sequence[SessionEntry | Mapping[str, Any]] = (),
     workshop: Workshop | Mapping[str, Any] | None = None,
     consent: Sequence[ConsentEvent | Mapping[str, Any]] = (),
+    items: Literal["tracked", "counted"] | None = None,
 ) -> Recording:
     """Run the project's diagram and record it. Raises `DiagramError` or `InputError` as a run would,
     and `ConsentError` if the consent events do not cover the session log."""
@@ -307,6 +341,7 @@ def make_recording(
         params=dict(params or {}),
         inputs={str(k): list(v) for k, v in sorted(_inputs_by_step(inputs or {}).items())},
         steps=steps,
+        items=items,
     )
     trace = _run_trace(proj, spec)
     entries = [
@@ -340,6 +375,11 @@ def verify_recording(recording: Recording | Mapping[str, Any]) -> Verification:
     rec = recording if isinstance(recording, Recording) else Recording.model_validate(recording)
     stored = sha256_hex(rec.trace.encode("utf-8"))
     fresh = _run_trace(rec.project, rec.run)
+    recorded_version = _header_of(rec.trace).get("engine_version")
+    differs = isinstance(recorded_version, str) and recorded_version != ENGINE_VERSION
+    if differs:
+        # D19: an older engine's recording verifies when only the header's engine version differs.
+        fresh = _as_recorded(fresh, recorded_version)
     recomputed = sha256_hex(fresh.encode("utf-8"))
     first: Difference | None = None
     if fresh != rec.trace:
@@ -367,4 +407,6 @@ def verify_recording(recording: Recording | Mapping[str, Any]) -> Verification:
         stored_trace_hash=stored,
         recomputed_hash=recomputed,
         first_difference=first,
+        recorded_engine_version=recorded_version if isinstance(recorded_version, str) else None,
+        engine_version_differs=differs,
     )

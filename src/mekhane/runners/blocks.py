@@ -166,16 +166,18 @@ def compile_blocks(
     grid: Mapping[str, Sequence[int]] | None = None,
     inputs: InputsByStep | None = None,
     halt_on_violation: bool = False,
+    items: str | None = None,
 ) -> BlockModel:
     """Compile a diagram for radCAD or cadCAD.
 
     ``params`` overrides diagram parameters for every run. ``grid`` sweeps parameters: every
     combination of its values (in the order the keys are given, the last varying fastest) is run
-    ``runs`` times, with seeds ``seed`` to ``seed + runs - 1``.
+    ``runs`` times, with seeds ``seed`` to ``seed + runs - 1``. ``items`` overrides the diagram's
+    `items` field: "tracked" or "counted" (semantics 16.12).
     """
     if runs < 1:
         raise ValueError("runs must be at least 1")
-    base = compile_diagram(diagram, params)
+    base = compile_diagram(diagram, params, items)
     combos = param_grid(grid)
     compiled: list[CompiledDiagram] = []
     block_runs: list[BlockRun] = []
@@ -234,7 +236,13 @@ def rebuild_result(
     traces: list[Trace] = []
     for run in model.runs:
         trace = Trace(
-            make_header(model.diagram.diagram, seed=run.seed, params=run.params, backend=backend)
+            make_header(
+                model.diagram.diagram,
+                seed=run.seed,
+                params=run.params,
+                backend=backend,
+                items=model.diagram.items_mode,
+            )
         )
         trace.events.extend(run.initial_events)
         final = {**run.initial_state[STATE_VAR], "seed": run.seed}

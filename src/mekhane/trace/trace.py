@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from mekhane import ENGINE_VERSION
-from mekhane.schema.diagram import SCHEMA_VERSION, Diagram
+from mekhane.schema.diagram import Diagram
 from mekhane.schema.state import State
 from mekhane.trace.canonical import canonical_json, diagram_hash, sha256_hex
 
@@ -17,11 +17,18 @@ Event = dict[str, Any]
 
 
 def make_header(
-    diagram: Diagram, *, seed: int, params: Mapping[str, int], backend: str
+    diagram: Diagram,
+    *,
+    seed: int,
+    params: Mapping[str, int],
+    backend: str,
+    items: str | None = None,
 ) -> dict[str, Any]:
-    return {
+    """The first line of a trace. ``items`` is the run's effective mode, "tracked" or "counted";
+    a 0.2 diagram's header carries it, and a 0.1 diagram's header is as it always was (D19)."""
+    header: dict[str, Any] = {
         "kind": "header",
-        "schema_version": SCHEMA_VERSION,
+        "schema_version": diagram.schema_version,
         "engine_version": ENGINE_VERSION,
         "diagram_hash": diagram_hash(diagram),
         "seed": seed,
@@ -29,6 +36,9 @@ def make_header(
         "resolution": diagram.resolution,
         "backend": backend,
     }
+    if diagram.schema_version != "0.1":
+        header["items"] = diagram.items if items is None else items
+    return header
 
 
 def to_jsonl(lines: Iterable[Mapping[str, Any]]) -> str:

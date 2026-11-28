@@ -23,7 +23,7 @@ LOGO: dict[str, Any] = {
 
 def test_health() -> None:
     body = client.get("/api/health").json()
-    assert (body["engine_version"], body["schema_version"]) == ("0.1.0", "0.1")
+    assert (body["engine_version"], body["schema_version"]) == ("0.2.0", "0.2")
     assert isinstance(body["video_conversion"], bool)
 
 

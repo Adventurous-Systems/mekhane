@@ -50,6 +50,7 @@ class Runner(Protocol):
         seed: int = 0,
         inputs: InputsByStep | None = None,
         halt_on_violation: bool = False,
+        items: str | None = None,
     ) -> RunResult: ...
 
     def stepper(
@@ -60,6 +61,7 @@ class Runner(Protocol):
         seed: int = 0,
         inputs: InputsByStep | None = None,
         halt_on_violation: bool = False,
+        items: str | None = None,
     ) -> Iterator[StepResult]: ...
 
 

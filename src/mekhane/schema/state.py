@@ -6,11 +6,25 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt
 
-from mekhane.schema.diagram import Id, NonNegInt, TypeName
+from mekhane.schema.diagram import AttrValue, Id, NonNegInt, TypeName
 
 
 class _Model(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class ItemRecord(_Model):
+    """One live item: its type and a value for every attribute of that type (semantics 16.2)."""
+
+    type: TypeName
+    attrs: dict[str, AttrValue]
+
+    def to_json(self) -> dict[str, Any]:
+        return {"type": self.type, "attrs": dict(self.attrs)}
+
+
+# A delay queue entry is [due_step, amount], with the ids after them for an item type (16.3).
+DelayEntry = tuple[NonNegInt, NonNegInt] | tuple[NonNegInt, NonNegInt, tuple[str, ...]]
 
 
 class State(_Model):
@@ -22,13 +36,20 @@ class State(_Model):
     amounts: dict[Id, dict[TypeName, NonNegInt]]
     registers: dict[Id, StrictInt]
     triggered: tuple[Id, ...] = ()
-    # SEMANTICS-OPEN: Q18. Each queue is a list of [due_step, amount] pairs in arrival order.
-    delays: dict[Id, tuple[tuple[NonNegInt, NonNegInt], ...]] = Field(default_factory=dict)
+    # SEMANTICS-OPEN: Q18. Each queue is a list of entries in arrival order.
+    delays: dict[Id, tuple[DelayEntry, ...]] = Field(default_factory=dict)
     gate_counters: dict[Id, NonNegInt] = Field(default_factory=dict)
     ended: StrictBool = False
+    # Items (semantics 16.3): every live item, and for each pool and item type its ids in pool order.
+    items: dict[str, ItemRecord] = Field(default_factory=dict)
+    held: dict[Id, dict[TypeName, tuple[str, ...]]] = Field(default_factory=dict)
 
     def to_json(self) -> dict[str, Any]:
+        """The state as JSON data. A state without items is written as schema 0.1 wrote it (D19)."""
         data: dict[str, Any] = self.model_dump(mode="json")
+        if not self.items and not self.held:
+            del data["items"]
+            del data["held"]
         return data
 
 
@@ -56,6 +77,9 @@ class FlowEvent(_Model):
     to: Id
     type: TypeName
     amount: NonNegInt
+    # Item types only (semantics 16.11): the ids moved, and the attribute values applied.
+    items: tuple[str, ...] | None = None
+    set: dict[str, AttrValue] | None = None
 
 
 class LossEvent(_Model):
@@ -64,6 +88,7 @@ class LossEvent(_Model):
     node: Id
     type: TypeName
     amount: NonNegInt
+    items: tuple[str, ...] | None = None
 
 
 class TriggerEvent(_Model):
@@ -86,6 +111,11 @@ class StateEvent(_Model):
     step: StrictInt
     amounts: dict[Id, dict[TypeName, NonNegInt]]
     registers: dict[Id, StrictInt]
+    # Tracked runs of diagrams with item types (D18): where every item is, in every state event,
+    # and the full records in the initial one.
+    held: dict[Id, dict[TypeName, tuple[str, ...]]] | None = None
+    queued: dict[Id, tuple[str, ...]] | None = None
+    items: dict[str, ItemRecord] | None = None
 
 
 class EndEvent(_Model):
@@ -103,6 +133,7 @@ class Header(_Model):
     params: dict[Id, StrictInt]
     resolution: str
     backend: str
+    items: Literal["tracked", "counted"] | None = None  # schema 0.2 only (16.11)
 
 
 TraceLine = Annotated[

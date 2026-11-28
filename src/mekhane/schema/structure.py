@@ -13,12 +13,20 @@ from typing import Any
 from pydantic import ValidationError
 
 from mekhane.schema.diagram import (
+    DIAGRAM_ITEM_FIELDS,
     FIREABLE_KINDS,
+    ITEM_FIELDS,
     RESERVED_WORDS,
+    TEXT_MAX,
+    Attribute,
     Connection,
     DelayNode,
     Diagram,
+    EnumAttribute,
     GateNode,
+    IntAttribute,
+    ItemType,
+    Leg,
     Node,
     PoolNode,
     ResourceConnection,
@@ -64,20 +72,31 @@ class DiagramError(ValueError):
         super().__init__("; ".join(f"{i.loc}: {i.msg}" for i in self.issues))
 
 
+# Discriminator tags that follow a named entry rather than a list index: the kind of a declared
+# type, the type of an attribute, and the form of a pool's initial contents.
+_TAGS_AFTER = {
+    "types": ("item", "fungible"),
+    "attributes": ("int", "enum", "string"),
+    "initial": ("count", "listed"),
+}
+
+
 def format_loc(loc: Sequence[int | str]) -> str:
     """Turn a pydantic location into ``nodes[2].max``, dropping discriminator tags."""
     out = ""
-    previous_was_index = False
+    kept: list[int | str] = []
     for part in loc:
         if isinstance(part, int):
             out += f"[{part}]"
-            previous_was_index = True
+            kept.append(part)
             continue
-        if previous_was_index and part in _TAGS:
-            previous_was_index = False
+        if kept and isinstance(kept[-1], int) and part in _TAGS:
+            kept.append("")  # the tag of a node, a connection or an input
+            continue
+        if len(kept) >= 2 and part in _TAGS_AFTER.get(str(kept[-2]), ()):
             continue
         out += f".{part}" if out else part
-        previous_was_index = False
+        kept.append(part)
     return out
 
 
@@ -152,7 +171,7 @@ def structural_issues(diagram: Diagram) -> list[Issue]:
             resource_in.setdefault(c.to, []).append(c)
 
     for n in diagram.nodes:
-        if isinstance(n, PoolNode) and n.max is not None and sum(n.initial.values()) > n.max:
+        if isinstance(n, PoolNode) and n.max is not None and n.initial_total() > n.max:
             issues.append(
                 Issue(_node_loc(diagram, n.id, "initial"), "the initial amount exceeds 'max'")
             )
@@ -198,6 +217,126 @@ def structural_issues(diagram: Diagram) -> list[Issue]:
                         )
 
     issues.extend(_gate_cycle_issues(diagram, nodes, resource_out))
+    issues.extend(_item_issues(diagram, nodes))
+    return issues
+
+
+def _value_issue(decl: Attribute, value: object) -> str | None:
+    """Why ``value`` is not a value of the attribute, or None when it is one (16.1)."""
+    if isinstance(decl, IntAttribute):
+        return None if isinstance(value, int) else "needs an integer"
+    if not isinstance(value, str):
+        return "needs text"
+    if isinstance(decl, EnumAttribute):
+        return None if value in decl.values else f"'{value}' is not one of its values"
+    return None if len(value) <= TEXT_MAX else f"holds more than {TEXT_MAX} characters"
+
+
+def _selection_issues(
+    diagram: Diagram, c: ResourceConnection | Leg, loc: str, origin_is_pool: bool
+) -> list[Issue]:
+    """`filter`, `order` and `set` on one connection or trader leg (semantics 16.13)."""
+    issues: list[Issue] = []
+    if diagram.schema_version == "0.1":
+        for name in ITEM_FIELDS:
+            if name in c.model_fields_set:
+                issues.append(Issue(f"{loc}.{name}", f"'{name}' needs schema_version 0.2"))
+        return issues
+    itype = diagram.item_type(c.type)
+    selecting = [
+        name for name, used in (("filter", c.filter is not None), ("order", bool(c.order))) if used
+    ]
+    for name in selecting:
+        # SEMANTICS-OPEN: D16 is signed off; filters on gate outputs are left for later (16.17).
+        if not origin_is_pool:
+            issues.append(
+                Issue(f"{loc}.{name}", f"'{name}' needs a connection that starts at a pool")
+            )
+        if itype is None:
+            issues.append(
+                Issue(f"{loc}.{name}", f"'{name}' needs an item type; '{c.type}' is fungible")
+            )
+    if c.set and itype is None:
+        issues.append(Issue(f"{loc}.set", f"'set' needs an item type; '{c.type}' is fungible"))
+    if itype is None:
+        return issues
+    for j, key in enumerate(c.order):
+        if key.by not in itype.attributes:
+            issues.append(Issue(f"{loc}.order[{j}].by", f"'{c.type}' has no attribute '{key.by}'"))
+    for name in sorted(c.set):
+        decl = itype.attributes.get(name)
+        if decl is None:
+            issues.append(Issue(f"{loc}.set.{name}", f"'{c.type}' has no attribute '{name}'"))
+        elif not isinstance(decl, IntAttribute):
+            # An int attribute is set to an expression, which the compiler checks.
+            problem = _value_issue(decl, c.set[name])
+            if problem is not None:
+                issues.append(Issue(f"{loc}.set.{name}", f"attribute '{name}' {problem}"))
+    return issues
+
+
+def _initial_item_issues(
+    diagram: Diagram, pool: PoolNode, loc: str, seen: dict[str, str]
+) -> list[Issue]:
+    """A pool's initial item lists (semantics 16.4, 16.13)."""
+    issues: list[Issue] = []
+    for rtype in sorted(pool.initial):
+        listed = pool.initial[rtype]
+        if isinstance(listed, int):
+            continue
+        here = f"{loc}.initial.{rtype}"
+        if diagram.schema_version == "0.1":
+            issues.append(Issue(here, "an initial item list needs schema_version 0.2"))
+            continue
+        itype: ItemType | None = diagram.item_type(rtype)
+        if itype is None:
+            issues.append(
+                Issue(here, f"an initial item list needs an item type; '{rtype}' is fungible")
+            )
+            continue
+        for j, item in enumerate(listed):
+            if item.id in seen:
+                issues.append(
+                    Issue(
+                        f"{here}[{j}].id", f"item id '{item.id}' is already used at {seen[item.id]}"
+                    )
+                )
+            else:
+                seen[item.id] = f"{here}[{j}].id"
+            for name in sorted(item.attrs):
+                decl = itype.attributes.get(name)
+                if decl is None:
+                    issues.append(
+                        Issue(f"{here}[{j}].attrs.{name}", f"'{rtype}' has no attribute '{name}'")
+                    )
+                    continue
+                problem = _value_issue(decl, item.attrs[name])
+                if problem is not None:
+                    issues.append(
+                        Issue(f"{here}[{j}].attrs.{name}", f"attribute '{name}' {problem}")
+                    )
+    return issues
+
+
+def _item_issues(diagram: Diagram, nodes: dict[str, Node]) -> list[Issue]:
+    """The rules of semantics 16.13 that need no expression parser."""
+    issues: list[Issue] = []
+    if diagram.schema_version == "0.1":
+        for name in DIAGRAM_ITEM_FIELDS:
+            if name in diagram.model_fields_set:
+                issues.append(Issue(name, f"'{name}' needs schema_version 0.2"))
+    for i, c in enumerate(diagram.connections):
+        if isinstance(c, ResourceConnection):
+            origin_is_pool = isinstance(nodes.get(c.from_), PoolNode)
+            issues.extend(_selection_issues(diagram, c, f"connections[{i}]", origin_is_pool))
+    seen_items: dict[str, str] = {}
+    for i, n in enumerate(diagram.nodes):
+        if isinstance(n, TraderNode):
+            for j, leg in enumerate(n.legs):
+                # A leg starts at a pool, or is rejected for that above.
+                issues.extend(_selection_issues(diagram, leg, f"nodes[{i}].legs[{j}]", True))
+        elif isinstance(n, PoolNode):
+            issues.extend(_initial_item_issues(diagram, n, f"nodes[{i}]", seen_items))
     return issues
 
 
