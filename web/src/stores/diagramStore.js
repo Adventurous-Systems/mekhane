@@ -1,9 +1,10 @@
 import { create } from 'zustand';
 import { applyNodeChanges, applyEdgeChanges } from '@xyflow/react';
 import * as M from '../lib/model';
-import { api, normaliseErrors } from '../lib/api';
+import { api, apiLocked, normaliseErrors } from '../lib/api';
 import { locateAll } from '../lib/errors';
 import useServiceStore from './serviceStore';
+import useSessionStore from './sessionStore';
 
 const EMPTY = { diagramId: 'untitled', resolution: 'mm', params: [], nodes: [], edges: [], extras: {} };
 
@@ -159,8 +160,21 @@ const useDiagramStore = create((set, get) => {
       commit({ params: s.params.map((p, i) => (i === index ? { ...p, name } : p)) });
       return null;
     },
-    setParamValue: (index, value) => commit((s) => ({ params: s.params.map((p, i) => (i === index ? { ...p, value } : p)) })),
+    setParamValue: (index, value) => {
+      const name = get().params[index]?.name;
+      if (name === undefined || get().params[index].value === value) return;
+      // A parameter change resets the run, so it applies to step 0 of the next one.
+      useSessionStore.getState().log('param', 0, { param: name, value });
+      commit((s) => ({ params: s.params.map((p, i) => (i === index ? { ...p, value } : p)) }));
+    },
     removeParam: (index) => commit((s) => ({ params: s.params.filter((_, i) => i !== index) })),
+    /**
+     * Turn a parameter into a sweep, or back. `sweep` is `{on, text}` with the values as typed. It is
+     * a run setting, not part of the diagram, so it does not reset the run or change the revision.
+     */
+    setParamSweep: (index, patch) => set((s) => ({
+      params: s.params.map((p, i) => (i === index ? { ...p, sweep: { on: false, text: '', ...(p.sweep || {}), ...patch } } : p)),
+    })),
 
     // ------------------------------------------------------------ files
     loadProject: (input, label) => {
@@ -197,6 +211,7 @@ const useDiagramStore = create((set, get) => {
       notice: null,
     })),
     markSaved: () => set({ dirty: false }),
+    markDirty: () => set({ dirty: true }),
     setNotice: (notice) => set({ notice }),
 
     // ------------------------------------------------------------ errors
@@ -219,6 +234,7 @@ let seq = 0;
 async function validateNow() {
   const my = (seq += 1);
   const st = useDiagramStore.getState();
+  if (apiLocked()) return; // replay mode sends nothing
   if (useServiceStore.getState().status !== 'up') {
     st.setValidation({ status: 'unavailable', errors: [], hash: null });
     return;
