@@ -8,8 +8,13 @@ jobs:
   python:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         python: ["3.11", "3.12"]
+    env:
+      # Every uv command must use the matrix version; otherwise `uv run` follows .python-version (3.11)
+      # and rebuilds the environment without the extras.
+      UV_PYTHON: ${{ matrix.python }}
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
@@ -21,9 +26,12 @@ jobs:
   adapters:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         adapter: [mekhane-radcad, mekhane-cadcad]
         python: ["3.11", "3.12"]
+    env:
+      UV_PYTHON: ${{ matrix.python }}
     defaults:
       run:
         working-directory: adapters/${{ matrix.adapter }}
