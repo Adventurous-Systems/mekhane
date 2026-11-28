@@ -247,3 +247,23 @@ Ordered; each item is a pull request or a small group of them.
 | The editor grows past the slice | The section 4 H list is the whole of it; anything else goes to section 6. |
 | A stateless service sends the whole diagram on every step | Acceptable at teaching sizes; the WebSocket stream of phase 3 removes it. |
 | The service in the same distribution as the core | It is a separate top-level package behind an extra, and no core module imports it. |
+
+## 8. Status
+
+Updated 28 November 2026, end of the first session.
+
+| Milestone | State |
+| --- | --- |
+| A. Foundation | Done. CI runs Python 3.11 and 3.12 and the editor build. |
+| B. Schema | Done, with JSON Schema export. |
+| C. Expressions | Done. |
+| D. One step | Done. Every dependent line is marked `# SEMANTICS-OPEN: Q<n>`. |
+| E. Trace and native runner | Done, with the frames extra. |
+| F. Command line and conformance | Command line, examples, harness and hypothesis conservation test done. **The case files are not written**: `conformance/cases/` is empty, so `test_every_section_12_id_has_a_case` fails until they are. They must be derived by hand from `docs/semantics.md`, by someone who does not run the engine. |
+| G. Service | Done. |
+| H. Editor | Done. |
+| I. Integration | Done: `e2e/smoke.mjs` passes against the service and the editor. |
+
+Checks of section 2: items 2 to 6 pass; item 1 passes except the coverage check above.
+
+Next, in order: write the conformance cases (F); then the sign-off pass of section 6 item 1.
