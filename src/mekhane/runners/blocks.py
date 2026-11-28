@@ -21,12 +21,17 @@ How a diagram maps onto the convention:
 
 from __future__ import annotations
 
-import itertools
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from mekhane.runners.protocol import DiagramLike, InputAction, InputsByStep, RunResult
+from mekhane.runners.protocol import (
+    DiagramLike,
+    InputAction,
+    InputsByStep,
+    RunResult,
+    param_grid,
+)
 from mekhane.schema.state import State
 from mekhane.semantics.compile import CompiledDiagram, compile_diagram
 from mekhane.semantics.step import Event, initial_state, step
@@ -171,11 +176,7 @@ def compile_blocks(
     if runs < 1:
         raise ValueError("runs must be at least 1")
     base = compile_diagram(diagram, params)
-    names = list((grid or {}).keys())
-    combos: list[dict[str, int]] = [
-        dict(zip(names, values, strict=True))
-        for values in itertools.product(*[list((grid or {})[n]) for n in names])
-    ]
+    combos = param_grid(grid)
     compiled: list[CompiledDiagram] = []
     block_runs: list[BlockRun] = []
     run_compiled: list[int] = []

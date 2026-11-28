@@ -2,9 +2,15 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Mapping
+from collections.abc import Iterator, Mapping, Sequence
 
-from mekhane.runners.protocol import DiagramLike, InputsByStep, RunResult, StepResult
+from mekhane.runners.protocol import (
+    DiagramLike,
+    InputsByStep,
+    RunResult,
+    StepResult,
+    param_grid,
+)
 from mekhane.semantics.compile import compile_diagram
 from mekhane.semantics.step import initial_state, step
 from mekhane.trace.trace import Trace, make_header
@@ -64,4 +70,33 @@ class NativeRunner:
                 if trace.steps_run >= steps:
                     break
             traces.append(trace)
+        return RunResult(traces)
+
+    def sweep(
+        self,
+        diagram: DiagramLike,
+        *,
+        steps: int,
+        grid: Mapping[str, Sequence[int]] | None = None,
+        runs: int = 1,
+        params: Mapping[str, int] | None = None,
+        seed: int = 0,
+        inputs: InputsByStep | None = None,
+        halt_on_violation: bool = False,
+    ) -> RunResult:
+        """Every combination of ``grid``'s values, each run ``runs`` times with seeds ``seed`` up,
+        in the same order as the radCAD and cadCAD runners' sweeps."""
+        base = compile_diagram(diagram, params)
+        traces = []
+        for combo in param_grid(grid):
+            cd = compile_diagram(base, {**base.params, **combo}) if combo else base
+            result = self.run(
+                cd,
+                steps=steps,
+                runs=runs,
+                seed=seed,
+                inputs=inputs,
+                halt_on_violation=halt_on_violation,
+            )
+            traces.extend(result.traces)
         return RunResult(traces)

@@ -91,6 +91,52 @@ def cmd_run(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_record(args: argparse.Namespace) -> int:
+    from mekhane.recording import make_recording
+
+    inputs: dict[int, list[Any]] = {}
+    if args.inputs:
+        inputs = {int(k): list(v) for k, v in _load_json(args.inputs).items()}
+    try:
+        recording = make_recording(
+            _load_json(args.project),
+            steps=args.steps,
+            seed=args.seed,
+            params=_params(args.param),
+            inputs=inputs,
+            title=args.title or "",
+        )
+    except DiagramError as e:
+        return _report(e)
+    except InputError as e:
+        print(f"input: {e}", file=sys.stderr)
+        return 2
+    text = json.dumps(recording.to_json(), indent=1, ensure_ascii=False) + "\n"
+    if args.out:
+        Path(args.out).write_text(text, encoding="utf-8")
+    else:
+        sys.stdout.write(text)
+    print(f"recorded {recording.run.steps} steps, trace {recording.trace_hash}", file=sys.stderr)
+    return 0
+
+
+def cmd_verify(args: argparse.Namespace) -> int:
+    from mekhane.recording import verify_recording
+
+    result = verify_recording(_load_json(args.recording))
+    if result.ok:
+        print(f"ok {result.trace_hash}")
+        return 0
+    if result.stored_trace_hash != result.trace_hash:
+        print("the stored trace does not match its stored hash", file=sys.stderr)
+    diff = result.first_difference
+    if diff is not None:
+        print(f"re-running differs at trace line {diff.line}", file=sys.stderr)
+        print(f"  recorded: {diff.expected}", file=sys.stderr)
+        print(f"  re-run:   {diff.actual}", file=sys.stderr)
+    return 1
+
+
 def cmd_schema(args: argparse.Namespace) -> int:
     text = json.dumps(diagram_json_schema(), indent=2, sort_keys=True) + "\n"
     if args.out:
@@ -126,6 +172,22 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--halt-on-violation", action="store_true")
     r.add_argument("--quiet", action="store_true", help="print only the summary line")
     r.set_defaults(func=cmd_run)
+
+    rec = sub.add_parser(
+        "record", help="run a project and write a recording that others can verify"
+    )
+    rec.add_argument("project", help="project or diagram JSON file, or - for standard input")
+    rec.add_argument("--steps", type=int, default=10)
+    rec.add_argument("--seed", type=int, default=0)
+    rec.add_argument("--param", action="append", default=[], metavar="NAME=VALUE")
+    rec.add_argument("--inputs", help='JSON file: {"<step>": [action, ...]}')
+    rec.add_argument("--title")
+    rec.add_argument("--out", help="write the recording here instead of standard output")
+    rec.set_defaults(func=cmd_record)
+
+    ver = sub.add_parser("verify", help="re-run a recording and check its trace hash")
+    ver.add_argument("recording")
+    ver.set_defaults(func=cmd_verify)
 
     s = sub.add_parser("schema", help="print the diagram JSON Schema")
     s.add_argument("--out")

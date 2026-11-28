@@ -13,7 +13,7 @@ dependencies = ["pydantic>=2.6,<3"]
 
 [project.optional-dependencies]
 frames = ["pandas>=2.1"]
-service = ["fastapi>=0.110", "uvicorn>=0.29"]
+service = ["fastapi>=0.110", "uvicorn>=0.29", "websockets>=12"]
 
 [project.scripts]
 mekhane = "mekhane.cli:main"

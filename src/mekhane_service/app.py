@@ -1,7 +1,9 @@
-"""A thin, stateless HTTP service over the core (docs/BUILD_PLAN.md, phase 3a).
+"""The HTTP service over the core (docs/BUILD_PLAN.md, phases 3a and 3).
 
-The browser holds the state: `step()` is pure and state is JSON, so each request carries everything
-needed and the service keeps nothing between requests. The core never imports this package.
+The HTTP endpoints are stateless: `step()` is pure and state is JSON, so each request carries
+everything needed and the service keeps nothing between requests. The one exception is the WebSocket
+in `live.py`, which keeps a diagram and its state for as long as its connection is open. Nothing is
+stored on disk. The core never imports this package.
 """
 
 from __future__ import annotations
@@ -13,7 +15,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -21,16 +23,21 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError
 
 from mekhane import ENGINE_VERSION
+from mekhane.recording import as_project, make_recording, verify_recording
 from mekhane.runners import NativeRunner
 from mekhane.schema import SCHEMA_VERSION, DiagramError, State, diagram_json_schema
 from mekhane.schema.structure import format_loc
 from mekhane.semantics import CompiledDiagram, InputError, compile_diagram, initial_state, step
 from mekhane.trace import diagram_hash, make_header
+from mekhane_service import media
+from mekhane_service.live import live
 
 ROOT = Path(__file__).resolve().parents[2]
 EXAMPLES = Path(os.environ.get("MEKHANE_EXAMPLES", ROOT / "examples"))
 WEB_DIST = Path(os.environ.get("MEKHANE_WEB_DIST", ROOT / "web" / "dist"))
 MAX_STEPS = 10_000
+MAX_SWEEP_RUNS = 500
+MAX_SWEEP_STEPS = 200_000
 
 
 class Unprocessable(Exception):
@@ -63,6 +70,35 @@ class RunRequest(BaseModel):
     params: dict[str, int] | None = None
     inputs: dict[str, list[dict[str, Any]]] = Field(default_factory=dict)
     halt_on_violation: bool = False
+
+
+class RecordRequest(BaseModel):
+    project: dict[str, Any]
+    steps: int = Field(default=10, ge=0, le=MAX_STEPS)
+    seed: int = 0
+    params: dict[str, int] | None = None
+    inputs: dict[str, list[dict[str, Any]]] = Field(default_factory=dict)
+    title: str = Field(default="", max_length=200)
+
+
+class VerifyRequest(BaseModel):
+    recording: dict[str, Any]
+
+
+class SweepRequest(BaseModel):
+    diagram: dict[str, Any]
+    steps: int = Field(default=10, ge=0, le=MAX_STEPS)
+    seed: int = 0
+    runs: int = Field(default=1, ge=1, le=MAX_SWEEP_RUNS)
+    grid: dict[str, list[int]] = Field(default_factory=dict)
+    params: dict[str, int] | None = None
+
+
+def _inputs(raw: Mapping[str, Any]) -> dict[int, list[Any]]:
+    try:
+        return {int(k): list(v) for k, v in raw.items()}
+    except ValueError:
+        raise Unprocessable([{"loc": "inputs", "msg": "inputs are keyed by step number"}]) from None
 
 
 def _compile(diagram: Mapping[str, Any], params: Mapping[str, int] | None) -> CompiledDiagram:
@@ -115,8 +151,12 @@ def create_app() -> FastAPI:
         return JSONResponse(status_code=422, content={"errors": errors})
 
     @app.get("/api/health")
-    def health() -> dict[str, str]:
-        return {"engine_version": ENGINE_VERSION, "schema_version": SCHEMA_VERSION}
+    def health() -> dict[str, Any]:
+        return {
+            "engine_version": ENGINE_VERSION,
+            "schema_version": SCHEMA_VERSION,
+            "video_conversion": media.available(),
+        }
 
     @app.get("/api/schema")
     def schema() -> dict[str, Any]:
@@ -163,12 +203,7 @@ def create_app() -> FastAPI:
     @app.post("/api/run")
     def run(req: RunRequest) -> dict[str, Any]:
         cd = _compile(req.diagram, req.params)
-        try:
-            inputs = {int(k): v for k, v in req.inputs.items()}
-        except ValueError:
-            raise Unprocessable(
-                [{"loc": "inputs", "msg": "inputs are keyed by step number"}]
-            ) from None
+        inputs = _inputs(req.inputs)
         try:
             trace = (
                 NativeRunner()
@@ -190,7 +225,108 @@ def create_app() -> FastAPI:
             "final_state": trace.final_state.to_json(),
             "trace_hash": trace.hash,
             "steps_run": trace.steps_run,
+            "trace_jsonl": trace.to_jsonl(),
         }
+
+    @app.post("/api/record")
+    def record(req: RecordRequest) -> dict[str, Any]:
+        project = as_project(req.project)
+        _compile(project.get("diagram") or {}, req.params)
+        try:
+            recording = make_recording(
+                project,
+                steps=req.steps,
+                seed=req.seed,
+                params=req.params,
+                inputs=_inputs(req.inputs),
+                title=req.title,
+            )
+        except InputError as e:
+            raise Unprocessable([{"loc": "inputs", "msg": str(e)}]) from None
+        return recording.to_json()
+
+    @app.post("/api/verify")
+    def verify(req: VerifyRequest) -> dict[str, Any]:
+        run = req.recording.get("run")
+        steps = run.get("steps") if isinstance(run, dict) else None
+        if isinstance(steps, int) and steps > MAX_STEPS:
+            raise Unprocessable(
+                [{"loc": "recording.run.steps", "msg": f"at most {MAX_STEPS} steps"}]
+            )
+        try:
+            result = verify_recording(req.recording)
+        except ValidationError as e:
+            raise Unprocessable(
+                [
+                    {"loc": "recording." + format_loc(x["loc"]), "msg": str(x["msg"])}
+                    for x in e.errors()
+                ]
+            ) from None
+        except DiagramError as e:
+            raise Unprocessable([i.to_json() for i in e.issues]) from None
+        except InputError as e:
+            raise Unprocessable([{"loc": "recording.run.inputs", "msg": str(e)}]) from None
+        return result.to_json()
+
+    @app.post("/api/sweep")
+    def sweep(req: SweepRequest) -> dict[str, Any]:
+        combos = 1
+        for values in req.grid.values():
+            combos *= len(values)
+        total_runs = combos * req.runs
+        if total_runs > MAX_SWEEP_RUNS or total_runs * req.steps > MAX_SWEEP_STEPS:
+            raise Unprocessable(
+                [
+                    {
+                        "loc": "runs",
+                        "msg": f"a sweep is limited to {MAX_SWEEP_RUNS} runs and {MAX_SWEEP_STEPS} steps in total; this one asks for {total_runs} runs of {req.steps} steps",
+                    }
+                ]
+            )
+        cd = _compile(req.diagram, req.params)
+        result = NativeRunner().sweep(
+            cd, steps=req.steps, grid=req.grid, runs=req.runs, seed=req.seed
+        )
+        runs = []
+        for index, trace in enumerate(result.traces):
+            series: dict[str, list[int]] = {
+                v: []
+                for v in [*cd.pools, *sorted([*cd.computed_registers, *cd.interactive_registers])]
+            }
+            violations = 0
+            for e in trace.events:
+                if e["kind"] == "violation":
+                    violations += 1
+                elif e["kind"] == "state":
+                    for pool, held in e["amounts"].items():
+                        series[pool].append(sum(held.values()))
+                    for reg, value in e["registers"].items():
+                        series[reg].append(value)
+            runs.append(
+                {
+                    "index": index,
+                    "seed": trace.header["seed"],
+                    "params": trace.header["params"],
+                    "steps_run": trace.steps_run,
+                    "trace_hash": trace.hash,
+                    "violations": violations,
+                    "series": series,
+                }
+            )
+        return {"runs": runs}
+
+    @app.post("/api/convert")
+    async def convert(request: Request, to: str = Query(...)) -> Response:
+        body = await request.body()
+        try:
+            video = media.convert(body, to)
+        except media.ConversionError as e:
+            return JSONResponse(
+                status_code=e.status, content={"errors": [{"loc": "body", "msg": str(e)}]}
+            )
+        return Response(content=video, media_type=media.MEDIA_TYPES[to])
+
+    app.add_api_websocket_route("/api/live", live)
 
     if WEB_DIST.is_dir():
         app.mount("/", StaticFiles(directory=WEB_DIST, html=True), name="web")
