@@ -23,7 +23,9 @@ Plus phase 3 of `docs/PLAN.md`, editor first, as set out in `docs/BUILD_PLAN.md`
 
 Phase 3 includes workshop session logs, with consent recorded in the tool as set out in `docs/ethics/session-logging.md`, and a library of projects and recordings kept in the browser (owner's decisions, 28 November 2026). Storage is local for now. Session logging is for internal use; the research tier stays switched off until the owner bolts on the ethics process (that document, "Switching on research use"). Consent wording is versioned data in `src/mekhane/ethics/`: never edit a version that has been used; add a new one.
 
-Do not start any of these: server-side storage, accounts or sign-in; instance resources, components, policy nodes; hooks beyond the `Source` and `Sink` protocols in `mekhane.hooks`; an AFlow node pack. If a task seems to need one, stop and say so.
+Phase 4 and phase 5 are planned in `docs/BUILD_PLAN.md` sections 10 and 11; build them iteration by iteration, each starting with its semantics and the owner's sign-off.
+
+Do not start any of these before their iteration: server-side storage, accounts or sign-in; instance resources, components, policy nodes; hooks beyond the `Source` and `Sink` protocols in `mekhane.hooks`; an AFlow node pack. If a task seems to need one, stop and say so.
 
 ## Source of truth
 
