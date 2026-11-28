@@ -1,0 +1,62 @@
+"""The runner protocol: the one interface every backend implements (docs/PLAN.md, "Swappable backends")."""
+
+from __future__ import annotations
+
+from collections.abc import Iterator, Mapping, Sequence
+from dataclasses import dataclass
+from typing import Any, Protocol
+
+from mekhane.schema.diagram import Diagram
+from mekhane.schema.state import ClickInput, SetInput, State
+from mekhane.semantics.compile import CompiledDiagram
+from mekhane.trace.trace import Event, Trace
+
+DiagramLike = Mapping[str, Any] | Diagram | CompiledDiagram
+InputAction = ClickInput | SetInput | Mapping[str, Any]
+InputsByStep = Mapping[int, Sequence[InputAction]]
+
+
+@dataclass(frozen=True)
+class StepResult:
+    """One step: its number, the state after it, and its events. Step -1 is the initial state."""
+
+    step: int
+    state: State
+    events: list[Event]
+
+
+@dataclass
+class RunResult:
+    """One trace per run. Run ``i`` used seed ``seed + i`` (Q16)."""
+
+    traces: list[Trace]
+
+    @property
+    def trace(self) -> Trace:
+        return self.traces[0]
+
+
+class Runner(Protocol):
+    name: str
+
+    def run(
+        self,
+        diagram: DiagramLike,
+        *,
+        steps: int,
+        runs: int = 1,
+        params: Mapping[str, int] | None = None,
+        seed: int = 0,
+        inputs: InputsByStep | None = None,
+        halt_on_violation: bool = False,
+    ) -> RunResult: ...
+
+    def stepper(
+        self,
+        diagram: DiagramLike,
+        *,
+        params: Mapping[str, int] | None = None,
+        seed: int = 0,
+        inputs: InputsByStep | None = None,
+        halt_on_violation: bool = False,
+    ) -> Iterator[StepResult]: ...

@@ -1,0 +1,20 @@
+{
+  "format": "mekhane-project",
+  "version": 1,
+  "title": "Machinations logo",
+  "description": "An automatic source feeds pool p at a rate equal to p's own amount, so p doubles each step: 7, 14, 28, 56.",
+  "diagram": {
+    "schema_version": "0.1",
+    "id": "logo",
+    "resolution": "mm",
+    "params": {},
+    "nodes": [
+      {"id": "s", "kind": "source", "activation": "automatic"},
+      {"id": "p", "kind": "pool", "initial": {"_": 7}}
+    ],
+    "connections": [
+      {"id": "f", "kind": "resource", "from": "s", "to": "p", "rate": "p"}
+    ]
+  },
+  "layout": {"s": {"x": 80, "y": 160}, "p": {"x": 340, "y": 160}}
+}
