@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import useSessionStore, { fillWording, WORKSHOP_FIELDS } from '../../stores/sessionStore';
+import useSessionStore, { fieldsFor, fillWording, PURPOSES, RESEARCH_OFF } from '../../stores/sessionStore';
+import useServiceStore from '../../stores/serviceStore';
 
 function Modal({ title, children, onClose, testid, labelledBy }) {
   useEffect(() => {
@@ -17,28 +18,60 @@ function Modal({ title, children, onClose, testid, labelledBy }) {
   );
 }
 
-/** Asked once, when logging is first switched on: the details the consent wording names. */
+/**
+ * Asked once, when logging is first switched on: the purpose, then the details the consent wording
+ * for that purpose names. Research is offered only when the service runs in research mode.
+ */
 export function WorkshopDialog() {
   const open = useSessionStore((s) => s.workshopOpen);
   const saved = useSessionStore((s) => s.workshop);
   const save = useSessionStore((s) => s.saveWorkshop);
   const cancel = useSessionStore((s) => s.cancelWorkshop);
+  const loadWording = useSessionStore((s) => s.loadWording);
+  const wordingError = useSessionStore((s) => s.wordingError);
+  const researchMode = useServiceStore((s) => s.health?.research_mode === true);
+  const [purpose, setPurpose] = useState('internal');
+  const wording = useSessionStore((s) => s.wordings[purpose]);
   const [form, setForm] = useState({});
   const [problem, setProblem] = useState(null);
-  useEffect(() => { if (open) { setForm(saved || {}); setProblem(null); } }, [open, saved]);
+  useEffect(() => {
+    if (!open) return;
+    setForm(saved || {});
+    setPurpose(saved?.purpose === 'research' && researchMode ? 'research' : 'internal');
+    setProblem(null);
+  }, [open, saved, researchMode]);
+  useEffect(() => { if (open) loadWording(purpose); }, [open, purpose, loadWording]);
   if (!open) return null;
+  const fields = wording ? fieldsFor(purpose, wording) : [];
   const submit = (e) => {
     e.preventDefault();
-    setProblem(save(form));
+    setProblem(save(form, purpose));
   };
   return (
-    <Modal title="Workshop details" onClose={cancel} testid="workshop-dialog" labelledBy="workshop-dialog-title">
+    <Modal title="Session details" onClose={cancel} testid="workshop-dialog" labelledBy="workshop-dialog-title">
       <form className="modal__form" onSubmit={submit}>
+        <fieldset className="consent__items" data-testid="workshop-purpose">
+          <legend>Purpose</legend>
+          {PURPOSES.map((p) => {
+            const off = p.key === 'research' && !researchMode;
+            return (
+              <label key={p.key} className={`consent__item ${off ? 'consent__item--off' : ''}`}>
+                <input type="radio" name="purpose" value={p.key} checked={purpose === p.key} disabled={off}
+                       onChange={() => setPurpose(p.key)} data-testid={`workshop-purpose-${p.key}`} />
+                <span>
+                  <strong>{p.label}</strong>{p.key === 'internal' ? ' (default)' : ''}. {p.hint}
+                  {off && <span className="field__hint" data-testid="workshop-research-off"> Not available: {RESEARCH_OFF}.</span>}
+                </span>
+              </label>
+            );
+          })}
+        </fieldset>
         <p className="field__note">
-          Before any action is logged, each role is shown the consent wording, which names these details. Logging
-          stays off until they are filled in.
+          Each role is shown the consent wording for this purpose before any action is logged under it, and the
+          wording names these details. Logging stays off until they are filled in.
         </p>
-        {WORKSHOP_FIELDS.map((f) => (
+        {!wording && <p className={`field__note ${wordingError ? 'field__note--bad' : ''}`} role="status">{wordingError || 'Loading the wording…'}</p>}
+        {fields.map((f) => (
           <label key={f.key} className="field">
             <span className="field__label">{f.label}{f.required ? ' (required)' : ' (optional)'}</span>
             <input className="field__input" value={form[f.key] || ''} required={f.required} maxLength={f.key.endsWith('date') || f.key.endsWith('deadline') ? 100 : 200}
@@ -46,11 +79,11 @@ export function WorkshopDialog() {
             {f.hint && <span className="field__hint">{f.hint}</span>}
           </label>
         ))}
-        <p className="field__hint">A blank optional field shows in the wording as [not stated].</p>
+        {fields.some((f) => !f.required) && <p className="field__hint">A blank optional detail shows in the wording as [not stated].</p>}
         {problem && <p className="field__problem" role="alert">{problem}</p>}
         <div className="modal__buttons">
           <button type="button" className="btn" onClick={cancel} data-testid="workshop-cancel">Cancel</button>
-          <button type="submit" className="btn btn--primary" data-testid="workshop-save">Save and start logging</button>
+          <button type="submit" className="btn btn--primary" disabled={!wording} data-testid="workshop-save">Save and start logging</button>
         </div>
       </form>
     </Modal>
@@ -63,7 +96,7 @@ export function WorkshopDialog() {
  */
 export function ConsentDialog() {
   const role = useSessionStore((s) => s.consentFor);
-  const wording = useSessionStore((s) => s.wording);
+  const wording = useSessionStore((s) => s.wordings[s.workshop?.purpose || 'internal']);
   const wordingError = useSessionStore((s) => s.wordingError);
   const workshop = useSessionStore((s) => s.workshop);
   const grant = useSessionStore((s) => s.grant);
@@ -88,7 +121,7 @@ export function ConsentDialog() {
   const fill = (t) => fillWording(t, workshop);
   return (
     <Modal onClose={close} testid="consent-dialog" labelledBy="consent-dialog-title">
-      <p className="consent__role">For the role <strong data-testid="consent-role">{role}</strong></p>
+      <p className="consent__role">For the role <strong data-testid="consent-role">{role}</strong>, in {workshop?.purpose === 'research' ? 'a research' : 'an internal'} session</p>
       <h2 className="modal__title" id="consent-dialog-title">{fill(text.title)}</h2>
       <div className="consent__text">
         {(text.sections || []).map((sec, i) => (

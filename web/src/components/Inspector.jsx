@@ -23,8 +23,8 @@ function PoolInitial({ node, update }) {
         <tbody>
           {rows.map((r, i) => (
             <tr key={i}>
-              <td><input className="field__input field__input--mono" value={r.type} spellCheck={false} onChange={(e) => set(i, { type: e.target.value })} /></td>
-              <td><IntInput value={r.amount} min={0} onChange={(v) => set(i, { amount: v })} /></td>
+              <td><input className="field__input field__input--mono" value={r.type} spellCheck={false} onChange={(e) => set(i, { type: e.target.value })} data-testid={`pool-initial-${i}-type`} /></td>
+              <td><IntInput value={r.amount} min={0} onChange={(v) => set(i, { amount: v })} testid={`pool-initial-${i}-amount`} /></td>
               <td><button type="button" className="btn btn--icon" title="Remove this type" onClick={() => update({ initial: rows.filter((_, j) => j !== i) })}>&times;</button></td>
             </tr>
           ))}
@@ -107,7 +107,7 @@ function NodeInspector({ node }) {
       {kind === 'pool' && (
         <>
           <PoolInitial node={node} update={update} />
-          <IntField label="Capacity (max)" value={data.max} min={0} allowEmpty placeholder="no limit" onChange={(v) => update({ max: v })} />
+          <IntField label="Capacity (max)" value={data.max} min={0} allowEmpty placeholder="no limit" onChange={(v) => update({ max: v })} testid="inspector-max" />
           <CurrentAmounts id={id} />
         </>
       )}
@@ -137,7 +137,7 @@ function NodeInspector({ node }) {
         </>
       )}
       {(kind === 'end' || kind === 'assertion') && (
-        <TextField label="Condition" value={data.condition} onChange={(v) => update({ condition: v })}
+        <TextField label="Condition" value={data.condition} onChange={(v) => update({ condition: v })} testid="inspector-condition"
                    hint={kind === 'end' ? 'The run stops after a step in which this holds.' : 'A violation is recorded after each step in which this does not hold.'} />
       )}
       {kind === 'assertion' && <TextField label="Message" value={data.message} mono={false} onChange={(v) => update({ message: v })} />}

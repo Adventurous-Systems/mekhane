@@ -5,14 +5,39 @@ import { api } from '../lib/api';
 const COALESCE = { set: 'register', param: 'param' };
 const COALESCE_MS = 4000;
 
-export const WORKSHOP_FIELDS = [
-  { key: 'title', label: 'Workshop title', required: true },
-  { key: 'organiser', label: 'Organiser', required: true },
-  { key: 'contact', label: 'Contact', required: true, hint: 'An email address or phone number participants can use after the workshop.' },
-  { key: 'approval', label: 'Approval reference', required: false, hint: 'The ethics approval reference, if there is one.' },
-  { key: 'withdrawal_deadline', label: 'Withdrawal deadline', required: false, hint: 'Until when participants can ask for deletion, for example 26 December 2026.' },
-  { key: 'retention_date', label: 'Retention date', required: false, hint: 'When the recording will be deleted.' },
+/**
+ * Why logging is for: internal sessions now; research once the owner has bolted on the ethics process
+ * and the service runs in research mode (docs/ethics/session-logging.md, "Switching on research use").
+ */
+export const PURPOSES = [
+  { key: 'internal', label: 'Internal session', hint: 'Testing models and the tool with the team and its partners. Nothing is published or used as research data.' },
+  { key: 'research', label: 'Research session', hint: 'Results may be published, quoted or used as research data.' },
 ];
+export const RESEARCH_OFF = 'needs the ethics process; see docs/ethics/session-logging.md';
+
+/** Session details. `placeholder` is the name the consent wording uses for the field. */
+export const WORKSHOP_FIELDS = [
+  { key: 'title', label: 'Session title', placeholder: 'workshop_title', required: true },
+  { key: 'organiser', label: 'Organiser', placeholder: 'organiser', required: true },
+  { key: 'contact', label: 'Contact', placeholder: 'contact', required: true, hint: 'An email address or phone number participants can use.' },
+  { key: 'approval', label: 'Approval reference', hint: 'The ethics approval reference. A research recording without one is refused.' },
+  { key: 'withdrawal_deadline', label: 'Withdrawal deadline', placeholder: 'withdrawal_deadline', hint: 'Until when participants can ask for deletion, for example 26 December 2026.' },
+  { key: 'retention_date', label: 'Deletion date', placeholder: 'retention_date', hint: 'When the recording will be deleted, for example six months on.' },
+];
+
+/**
+ * The details to ask for under `purpose`: title, organiser and contact always; the others only when
+ * the wording for that purpose names them; the approval reference only for research, where it is
+ * required.
+ */
+export function fieldsFor(purpose, wording) {
+  const named = new Set(wording?.text?.placeholders || []);
+  return WORKSHOP_FIELDS
+    .filter((f) => (f.key === 'approval' ? purpose === 'research' : f.required || named.has(f.placeholder)))
+    .map((f) => (f.key === 'approval' ? { ...f, required: true } : f));
+}
+
+export const purposeLabel = (purpose) => PURPOSES.find((p) => p.key === purpose)?.label || purpose || 'not stated';
 
 /** The latest consent event for `role`, by time, or null. */
 export function latestConsent(consent, role) {
@@ -43,10 +68,7 @@ export function shareableSession(session = [], consent = []) {
 
 /** The consent wording with the workshop details filled in; a blank optional field shows as such. */
 export function fillWording(text, workshop) {
-  const values = {
-    workshop_title: workshop?.title, organiser: workshop?.organiser, contact: workshop?.contact,
-    withdrawal_deadline: workshop?.withdrawal_deadline, retention_date: workshop?.retention_date,
-  };
+  const values = Object.fromEntries(WORKSHOP_FIELDS.filter((f) => f.placeholder).map((f) => [f.placeholder, workshop?.[f.key]]));
   return String(text).replace(/\{([a-z_]+)\}/g, (m, key) => (key in values ? (values[key]?.trim() || '[not stated]') : m));
 }
 
@@ -64,10 +86,10 @@ const useSessionStore = create((set, get) => ({
   logging: false,
   role: '',
   entries: [],
-  workshop: null, // {title, organiser, contact, approval, withdrawal_deadline, retention_date}
+  workshop: null, // {purpose, title, organiser, contact, and the other details its wording names}
   consent: [], // grant and withdraw events, in the order they happened
   declined: [], // roles that chose not to be recorded in this tab; never saved anywhere
-  wording: null, // {version, text_hash, text} from GET /api/consent
+  wordings: {}, // purpose -> {purpose, version, text_hash, text} from GET /api/consent?purpose=
   wordingError: null,
   workshopOpen: false,
   consentFor: null, // the role being asked, while the consent dialog is open
@@ -80,9 +102,13 @@ const useSessionStore = create((set, get) => ({
     get().askIfNeeded();
   },
   cancelWorkshop: () => set({ workshopOpen: false }),
-  saveWorkshop: (details) => {
-    const workshop = Object.fromEntries(WORKSHOP_FIELDS.map(({ key }) => [key, String(details[key] ?? '').trim()]));
-    const missing = WORKSHOP_FIELDS.filter((f) => f.required && !workshop[f.key]).map((f) => f.label.toLowerCase());
+  /** Keep the session details for `purpose`; only the fields its wording asks for are kept. */
+  saveWorkshop: (details, purpose = 'internal') => {
+    const wording = get().wordings[purpose];
+    if (!wording) return 'The consent wording for this purpose has not loaded, so logging cannot start.';
+    const fields = fieldsFor(purpose, wording);
+    const workshop = { purpose, ...Object.fromEntries(fields.map(({ key }) => [key, String(details[key] ?? '').trim()])) };
+    const missing = fields.filter((f) => f.required && !workshop[f.key]).map((f) => f.label.toLowerCase());
     if (missing.length) return `Fill in the ${missing.join(', ')}.`;
     set({ workshop, workshopOpen: false, logging: true });
     get().askIfNeeded();
@@ -107,21 +133,27 @@ const useSessionStore = create((set, get) => ({
     set((s) => ({ consentFor: role, declined: s.declined.filter((r) => r !== role) }));
     await get().loadWording();
   },
-  loadWording: async () => {
-    if (get().wording) return get().wording;
+  /** The wording for `purpose` (the session's, by default), fetched once from the service. */
+  loadWording: async (purpose = get().workshop?.purpose || 'internal') => {
+    if (get().wordings[purpose]) return get().wordings[purpose];
     try {
-      const wording = await api('/api/consent');
-      set({ wording, wordingError: null });
+      const wording = await api(`/api/consent?purpose=${encodeURIComponent(purpose)}`);
+      set((s) => ({ wordings: { ...s.wordings, [purpose]: wording }, wordingError: null }));
       return wording;
     } catch (e) {
-      set({ wordingError: `The consent wording comes from the service, which did not answer (${e.message}). Nothing is logged until it can be shown.` });
+      set({
+        wordingError: e.status === 403
+          ? `The service does not offer the ${purpose} wording: ${e.message}`
+          : `The consent wording comes from the service, which did not answer (${e.message}). Nothing is logged until it can be shown.`,
+      });
       return null;
     }
   },
 
   /** The role agreed: record a grant of the ticked statements under the wording shown. */
   grant: (items, team) => {
-    const { consentFor: role, wording } = get();
+    const { consentFor: role, wordings, workshop } = get();
+    const wording = wordings[workshop?.purpose || 'internal'];
     if (!role || !wording) return;
     const event = { at: new Date().toISOString(), role, event: 'grant', text_hash: wording.text_hash, items: [...items], team: !!team };
     set((s) => ({ consent: [...s.consent, event], consentFor: null }));

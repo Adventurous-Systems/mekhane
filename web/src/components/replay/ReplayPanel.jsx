@@ -2,7 +2,7 @@ import { useState } from 'react';
 import useReplayStore from '../../stores/replayStore';
 import useServiceStore, { canConvert } from '../../stores/serviceStore';
 import { linkFor, linkTooLong } from '../../stores/recordStore';
-import { latestConsent, WORKSHOP_FIELDS } from '../../stores/sessionStore';
+import { latestConsent, purposeLabel, WORKSHOP_FIELDS } from '../../stores/sessionStore';
 import { downloadRecording, formatSize } from '../../lib/recording';
 
 const short = (h) => (h ? `${String(h).slice(0, 12)}…` : '–');
@@ -154,10 +154,11 @@ function ConsentSummary() {
   const roles = [...new Set(consent.map((e) => e.role))].sort();
   return (
     <section className="inspector__section" data-testid="replay-consent">
-      <h3 className="panel-title">Workshop and consent</h3>
+      <h3 className="panel-title">Session and consent</h3>
       {workshop && (
         <table className="kv kv--readonly kv--details" data-testid="replay-workshop">
           <tbody>
+            <Row label="Purpose" testid="replay-purpose">{purposeLabel(workshop.purpose)}</Row>
             {WORKSHOP_FIELDS.filter((f) => workshop[f.key]).map((f) => <Row key={f.key} label={f.label}>{workshop[f.key]}</Row>)}
           </tbody>
         </table>

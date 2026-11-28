@@ -277,3 +277,4 @@ code, .mono { font-family: var(--mono); font-size: 12px; }
 .sweep-tip__head { font-weight: 600; margin-bottom: 2px; }
 .sweep-tip__row { display: grid; grid-template-columns: 14px 1fr auto; gap: 6px; align-items: center; }
 .tabs__btn .badge:not(.badge--error):not(.badge--warn) { background: var(--surface-2); color: var(--ink-2); }
+.consent__item--off { color: var(--ink-3); cursor: default; }

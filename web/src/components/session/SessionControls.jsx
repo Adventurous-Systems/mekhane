@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import useSessionStore, { latestConsent, loggingState, WORKSHOP_FIELDS } from '../../stores/sessionStore';
+import useSessionStore, { latestConsent, loggingState, purposeLabel, WORKSHOP_FIELDS } from '../../stores/sessionStore';
 
 /** A free-text role name that takes effect on Enter or when the box loses focus. */
 function RoleInput() {
@@ -64,12 +64,13 @@ function SessionMenu() {
           {workshop ? (
             <table className="kv kv--readonly kv--details">
               <tbody>
+                <tr><td className="muted">Purpose</td><td>{purposeLabel(workshop.purpose)}</td></tr>
                 {WORKSHOP_FIELDS.filter((f) => workshop[f.key]).map((f) => (
                   <tr key={f.key}><td className="muted">{f.label}</td><td>{workshop[f.key]}</td></tr>
                 ))}
               </tbody>
             </table>
-          ) : <p className="menu__note">No workshop details yet. Switch on Log session to enter them.</p>}
+          ) : <p className="menu__note">No session details yet. Switch on Log session to enter them.</p>}
           <p className="menu__note">{entries.length} action{entries.length === 1 ? '' : 's'} logged. A recording saved now carries them, with the consent records.</p>
           {roles.map((role) => {
             const latest = latestConsent(consent, role);
