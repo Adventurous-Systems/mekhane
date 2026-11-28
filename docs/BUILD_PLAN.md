@@ -250,20 +250,42 @@ Ordered; each item is a pull request or a small group of them.
 
 ## 8. Status
 
-Updated 28 November 2026, end of the first session.
+Updated 28 November 2026.
 
 | Milestone | State |
 | --- | --- |
-| A. Foundation | Done. CI runs Python 3.11 and 3.12 and the editor build. |
+| A. Foundation | Done. CI runs Python 3.11 and 3.12, the editor build, and each adapter in its own environment. |
 | B. Schema | Done, with JSON Schema export. |
 | C. Expressions | Done. |
 | D. One step | Done. Every dependent line is marked `# SEMANTICS-OPEN: Q<n>`. |
-| E. Trace and native runner | Done, with the frames extra. |
-| F. Command line and conformance | Command line, examples, harness and hypothesis conservation test done. **The case files are not written**: `conformance/cases/` is empty, so `test_every_section_12_id_has_a_case` fails until they are. They must be derived by hand from `docs/semantics.md`, by someone who does not run the engine. |
+| E. Trace and native runner | Done, with the frames extra and a cadCAD-convention frame. |
+| F. Command line and conformance | Done: 86 hand-derived cases (all 54 ids of section 12, 12 for open questions, 20 rejections), written from the document by an agent that never read or ran the engine. All pass. The author raised Q20 (operator precedence). |
 | G. Service | Done. |
 | H. Editor | Done. |
 | I. Integration | Done: `e2e/smoke.mjs` passes against the service and the editor. |
 
-Checks of section 2: items 2 to 6 pass; item 1 passes except the coverage check above.
+All six checks of section 2 pass.
 
-Next, in order: write the conformance cases (F); then the sign-off pass of section 6 item 1.
+### Phase 2: backends (done, at the owner's request)
+
+- `mekhane.runners.blocks` compiles a diagram into the state-update-block convention radCAD and cadCAD
+  share, and rebuilds their result rows into mekhane traces. It imports neither library.
+- `adapters/mekhane-radcad` (radCAD 0.14.0, GPL-3.0, numpy 1.26.3) and `adapters/mekhane-cadcad`
+  (cadCAD 0.5.3, MIT, numpy 2) are separate packages, each with its own environment and lock, registered
+  as runners `radcad` and `cadcad`. `mekhane run --backend radcad` works from an adapter's environment.
+- Acceptance: on every example and every runnable conformance diagram, both backends give the same
+  events and final state as the native runner; a 1,000-run sweep through radCAD completes in about
+  9 s on 4 cores. Not yet done: a cross-environment check in CI that compares the three backends'
+  outputs directly (equality to native on each side implies it).
+
+### Phase 5 groundwork
+
+`mekhane.hooks` defines the `Source` and `Sink` protocols and their entry-point groups. Surveys of
+TRACE-public and CryptoTwin1 are in `docs/research/`. The simulations themselves wait for the owner's
+go-ahead after phase 2, ideally once phase 4's instance resources exist.
+
+### Next, in order
+
+1. The sign-off pass on D1 to D8 and Q1 to Q20.
+2. Phase 0's reader test: two people predict five cases from the text alone [CONFIRM who].
+3. Phases 3 and 4 can start now; the TRACE and CryptoTwin simulations follow, as the owner chooses.

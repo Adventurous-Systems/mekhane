@@ -10,8 +10,8 @@ assertions is advanced one step at a time by a pure function, `step(diagram, sta
 random draw is a counter-based function of the seed, so the same diagram, seed and inputs always give a
 byte-identical trace.
 
-Status: phase 1 (core engine and native runner) and phase 3a (a thin service and a browser editor), as
-set out in [`docs/BUILD_PLAN.md`](docs/BUILD_PLAN.md). The semantics are a draft awaiting sign-off: see
+Status: phase 1 (core engine and native runner), phase 2 (radCAD and cadCAD backends) and phase 3a (a
+thin service and a browser editor), as set out in [`docs/BUILD_PLAN.md`](docs/BUILD_PLAN.md). The semantics are a draft awaiting sign-off: see
 the decisions and open questions in sections 14 and 15 of [`docs/semantics.md`](docs/semantics.md).
 
 ## Quick start
@@ -48,6 +48,17 @@ print(result.trace.hash)
 frame = to_frame(result)
 ```
 
+### On radCAD or cadCAD
+
+Each backend is a separate package with its own environment (radCAD is GPL-3.0 and pins numpy 1.26.3):
+
+```sh
+cd adapters/mekhane-radcad && uv sync
+uv run mekhane run ../../examples/commons.json --steps 20 --backend radcad
+```
+
+The same diagram and seed give the same events and final state on every backend.
+
 ## Command line
 
 | Command | Does |
@@ -66,6 +77,7 @@ frame = to_frame(result)
 | `docs/BUILD_PLAN.md` | The build plan for the first engine and editor, and what follows. |
 | `src/mekhane/` | The core: `schema`, `semantics`, `trace`, `runners`, `frames`, `cli`. Depends on pydantic only. |
 | `src/mekhane_service/` | The stateless HTTP API (extra `service`). |
+| `adapters/` | The radCAD and cadCAD backends, each its own package and environment. |
 | `web/` | The editor: React 18, Vite, `@xyflow/react`, zustand. |
 | `conformance/` | Conformance cases as data, with their format. |
 | `examples/` | Example diagrams as editor project files. |

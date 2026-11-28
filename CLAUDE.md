@@ -17,7 +17,9 @@ Phases 0 and 1 of `docs/PLAN.md`: schema, `step()`, native runner, trace, comman
 
 Plus phase 3a of `docs/BUILD_PLAN.md`, added at the owner's request on 28 November 2026: the thin stateless service in `src/mekhane_service/` and the editor in `web/`, limited to the lists in `docs/BUILD_PLAN.md` sections 4 G and 4 H.
 
-Do not start any of these: radCAD or cadCAD adapters, the rest of phase 3 (WebSocket stream, recordings, sharing, storage, sign-in), instance resources, components, policy nodes, hooks. If a task seems to need one, stop and say so.
+Plus phase 2 of `docs/PLAN.md`, added at the owner's request on 28 November 2026: the radCAD and cadCAD adapters in `adapters/`, each a separate package with its own environment. They run diagrams through `mekhane.runners.blocks`; the core never imports radCAD or cadCAD.
+
+Do not start any of these: the rest of phase 3 (WebSocket stream, recordings, sharing, storage, sign-in), instance resources, components, policy nodes, hooks beyond the `Source` and `Sink` protocols in `mekhane.hooks`. If a task seems to need one, stop and say so.
 
 ## Source of truth
 
@@ -52,6 +54,7 @@ Do not start any of these: radCAD or cadCAD adapters, the rest of phase 3 (WebSo
 - Tests: `uv run pytest -q`
 - Lint and format: `uv run ruff check . && uv run ruff format --check .`
 - Types: `uv run mypy --strict` (the files are listed in `pyproject.toml`)
+- Adapters, in each of `adapters/mekhane-radcad` and `adapters/mekhane-cadcad`: `uv sync && uv run pytest -q && uv run mypy --strict`
 - Editor: `cd web && npm ci && npm run build`
 
 All of these must pass before pushing.

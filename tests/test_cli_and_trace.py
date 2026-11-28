@@ -70,3 +70,13 @@ def test_frames() -> None:
     assert list(frame["step"][:5]) == [-1, 0, 1, 2, 3]
     assert {"run", "seed", "fish", "fish._", "landed"} <= set(frame.columns)
     assert frame["fish"].iloc[0] == 20
+
+
+def test_cadcad_frame() -> None:
+    from mekhane.frames import to_cadcad_frame
+
+    logo = json.loads(LOGO.read_text())["diagram"]
+    frame = to_cadcad_frame(NativeRunner().run(logo, steps=3, runs=2))
+    assert list(frame.columns[:6]) == ["simulation", "subset", "run", "substep", "timestep", "seed"]
+    assert list(frame[frame["subset"] == 0]["p"]) == [7, 14, 28, 56]
+    assert list(frame[frame["subset"] == 0]["timestep"]) == [0, 1, 2, 3]

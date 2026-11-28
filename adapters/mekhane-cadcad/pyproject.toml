@@ -1,0 +1,37 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mekhane-cadcad"
+version = "0.1.0"
+description = "Run mekhane diagrams on cadCAD, for teams with existing cadCAD models and tooling"
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+authors = [{ name = "Adventurous Systems Ltd" }]
+dependencies = ["mekhane", "cadCAD==0.5.3"]
+
+[project.entry-points."mekhane.runners"]
+cadcad = "mekhane_cadcad.runner:CadcadRunner"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11"]
+
+[tool.uv.sources]
+mekhane = { path = "../..", editable = true }
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mekhane_cadcad"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["src"]
+
+[[tool.mypy.overrides]]
+module = ["cadCAD", "cadCAD.*"]
+ignore_missing_imports = true
