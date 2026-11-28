@@ -13,3 +13,6 @@ node_modules/
 web/dist/
 e2e/screenshots/
 .DS_Store
+
+# IFC models are downloaded by examples/ifc/fetch.sh, not committed
+examples/ifc/models/

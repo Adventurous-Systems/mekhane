@@ -470,8 +470,11 @@ Acceptance: from two IFC files, a recorded run accounts for every component of A
 downcycled or landfilled. TRACE passport events and token rewards match the run. `mekhane verify`
 passes, and the replay shows A coming apart and B going up.
 
-Data needed: two IFC models. CryptoTwin ships `Ifc2x3_Duplex_Architecture.ifc` (licence to check
-[CONFIRM]); the second model is to be chosen [CONFIRM].
+Data: two openly licensed IFC models, chosen on 28 November 2026 and described in
+`examples/ifc/README.md`. Building A, the donor, is Esplan's "Maleva 18" apartment block (IFC2X3,
+CC BY 4.0), which carries a weight and volume for most components. Building B, the receiver, is RWTH
+Aachen's DigitalHub (IFC4, MIT). `examples/ifc/fetch.sh` downloads both and checks their SHA-256. The
+Duplex that CryptoTwin ships is CC BY 4.0 as republished by buildingSMART and is the fallback receiver.
 
 ### Scenario 2: a neighbourhood's circular economy
 
