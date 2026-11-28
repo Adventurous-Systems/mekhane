@@ -35,11 +35,8 @@ dev = [
 [tool.hatch.build.targets.wheel]
 packages = ["src/mekhane", "src/mekhane_service"]
 
-[tool.uv.workspace]
-members = ["packages/*"]
-
 [tool.pytest.ini_options]
-testpaths = ["tests", "packages"]
+testpaths = ["tests"]
 addopts = "-q --import-mode=importlib"
 
 [tool.ruff]
@@ -55,5 +52,5 @@ ignore = ["E501"]
 [tool.mypy]
 python_version = "3.11"
 strict = true
-files = ["src", "packages/mekhane-tracesim/src", "packages/mekhane-cryptotwin/src"]
+files = ["src"]
 plugins = ["pydantic.mypy"]

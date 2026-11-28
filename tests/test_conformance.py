@@ -121,7 +121,8 @@ def _check_property(case: Mapping[str, Any], trace: Any, prop: Mapping[str, Any]
     elif kind == "deterministic":
         assert _run(case).hash == trace.hash
     elif kind == "seed_sensitive":
-        assert _run(case, seed=prop["other_seed"]).hash != trace.hash
+        # The header carries the seed, so compare the events after it.
+        assert _run(case, seed=prop["other_seed"]).events != trace.events
     elif kind == "order_invariant":
         d = dict(case["diagram"])
         d["nodes"] = list(reversed(d["nodes"]))

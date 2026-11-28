@@ -47,8 +47,8 @@ Do not start any of these: radCAD or cadCAD adapters, the rest of phase 3 (WebSo
 
 ## Tooling
 
-- Python 3.11 and 3.12. Layout: `src/mekhane/`, `tests/`, `conformance/cases/`, and hook packages in `packages/` (a uv workspace).
-- Environment: `uv sync --all-extras --all-packages` (install uv with `pip install uv` if it is missing).
+- Python 3.11 and 3.12. Layout: `src/mekhane/`, `tests/`, `conformance/cases/`; backend adapters in `adapters/`, each its own uv project with its own environment and lock.
+- Environment: `uv sync --all-extras` (install uv with `pip install uv` if it is missing). An adapter: `cd adapters/<name> && uv sync`.
 - Tests: `uv run pytest -q`
 - Lint and format: `uv run ruff check . && uv run ruff format --check .`
 - Types: `uv run mypy --strict` (the files are listed in `pyproject.toml`)

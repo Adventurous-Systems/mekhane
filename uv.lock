@@ -16,13 +16,6 @@ resolution-markers = [
     "python_full_version < '3.12' and sys_platform != 'emscripten' and sys_platform != 'win32'",
 ]
 
-[manifest]
-members = [
-    "mekhane",
-    "mekhane-cryptotwin",
-    "mekhane-tracesim",
-]
-
 [[package]]
 name = "annotated-doc"
 version = "0.0.7"
@@ -475,28 +468,6 @@ dev = [
     { name = "pytest", specifier = ">=8" },
     { name = "ruff", specifier = ">=0.6" },
 ]
-
-[[package]]
-name = "mekhane-cryptotwin"
-version = "0.1.0"
-source = { editable = "packages/mekhane-cryptotwin" }
-dependencies = [
-    { name = "mekhane" },
-]
-
-[package.metadata]
-requires-dist = [{ name = "mekhane", editable = "." }]
-
-[[package]]
-name = "mekhane-tracesim"
-version = "0.1.0"
-source = { editable = "packages/mekhane-tracesim" }
-dependencies = [
-    { name = "mekhane" },
-]
-
-[package.metadata]
-requires-dist = [{ name = "mekhane", editable = "." }]
 
 [[package]]
 name = "mypy"

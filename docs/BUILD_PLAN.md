@@ -12,8 +12,8 @@ browser editor running together, then iterates from there.
 - `CLAUDE.md` and `PLAN.md` refer to `docs/PLAN.md` and `docs/semantics.md`, so the first commit moves
   the two documents into `docs/` and renames the draft to `CLAUDE.md`. No content was changed by the
   move.
-- `docs/semantics.md` v0.1 is a draft: decisions D1 to D8 await sign-off, and section 12 lists 55
-  conformance case ids. Reading it to build the engine raised nineteen questions, recorded as Q1 to Q19
+- `docs/semantics.md` v0.1 is a draft: decisions D1 to D8 await sign-off, and section 12 lists 54
+  conformance case ids. Reading it to build the engine raised nineteen questions, recorded as Q1 to Q19 (a twentieth, Q20, came from the conformance case author)
   in its section 15 with the conservative behaviour implemented for each.
 
 ## 2. Target: milestone "engine and editor running"
@@ -149,7 +149,7 @@ Acceptance: `det-01` to `det-03`; trace read back equals trace written.
 - `mekhane validate`, `mekhane run DIAGRAM --steps N --seed S [--param k=v] [--inputs FILE]
   [--out FILE] [--halt-on-violation]`, `mekhane schema`, `mekhane hash TRACE`. Standard library
   `argparse` only.
-- `conformance/cases/*.json` for all 55 ids in section 12, each with a written hand derivation, authored
+- `conformance/cases/*.json` for all 54 ids in section 12, each with a written hand derivation, authored
   from the document without running the engine, plus one case per open question that changes behaviour.
 - `tests/test_conformance.py`, one parametrised test; property checks as in `conformance/README.md`.
 - `tests/test_conservation.py`: hypothesis generates small diagrams of every node kind and checks

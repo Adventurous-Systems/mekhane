@@ -68,7 +68,7 @@ facts.
 | --- | --- | --- |
 | `conservation` | none | After every step and for every type: amount held (pools plus delay queues) equals initial plus created minus destroyed. Created counts flows out of sources and converters; destroyed counts flows into drains and converters, and losses. |
 | `deterministic` | none | Running the case twice gives the same trace hash. |
-| `seed_sensitive` | `other_seed` | Running with `other_seed` gives a different trace hash. |
+| `seed_sensitive` | `other_seed` | Running with `other_seed` gives different events after the header (the header alone always differs, since it carries the seed). |
 | `order_invariant` | none | Reversing the `nodes` and `connections` lists of the diagram gives the same trace hash. |
 | `flow_bounds` | `conn`, `min`, `max` | In every step, the amount moved on `conn` (0 if it has no `flow` event) is within `min..max`. |
 | `amount_bounds` | `pool`, `min`, `max` | After every step, the pool's total is within `min..max`. |
