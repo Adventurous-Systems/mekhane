@@ -164,7 +164,14 @@ def test_live_pause() -> None:
         assert ws.receive_json()["type"] == "error"
 
 
-def test_record_with_session_log() -> None:
+def test_consent_text_is_served() -> None:
+    body = client.get("/api/consent").json()
+    assert body["version"] == 1 and len(body["text_hash"]) == 64
+    assert [i["key"] for i in body["text"]["items"] if i["required"]] == ["log", "replay"]
+
+
+def test_record_with_session_log_and_consent() -> None:
+    text_hash = client.get("/api/consent").json()["text_hash"]
     session = [
         {
             "at": "2026-11-28T14:03:12.481Z",
@@ -174,17 +181,34 @@ def test_record_with_session_log() -> None:
             "node": "site",
         }
     ]
-    rec = client.post(
-        "/api/record",
-        json={
-            "project": TIMBER,
-            "steps": 7,
-            "inputs": {"5": [{"action": "click", "node": "site"}]},
-            "session": session,
-        },
-    ).json()
-    assert rec["session"] == session and len(rec["session_hash"]) == 64
-    assert client.post("/api/verify", json={"recording": rec}).json()["session_ok"] is True
+    workshop = {
+        "title": "Reuse hub game",
+        "organiser": "A. Organiser",
+        "contact": "organiser@example.org",
+    }
+    consent = [
+        {
+            "at": "2026-11-28T14:00:00Z",
+            "role": "Hub A",
+            "event": "grant",
+            "text_hash": text_hash,
+            "items": ["log", "replay", "share"],
+        }
+    ]
+    body = {
+        "project": TIMBER,
+        "steps": 7,
+        "inputs": {"5": [{"action": "click", "node": "site"}]},
+        "session": session,
+        "workshop": workshop,
+        "consent": consent,
+    }
+    rec = client.post("/api/record", json=body).json()
+    assert rec["session"] == session and len(rec["consent_hash"]) == 64
+    verdict = client.post("/api/verify", json={"recording": rec}).json()
+    assert verdict["ok"] and verdict["consent_ok"] and verdict["shareable"]
+    refused = client.post("/api/record", json={**body, "consent": []})
+    assert refused.status_code == 422 and refused.json()["errors"][0]["loc"] == "consent"
     bad = client.post(
         "/api/record",
         json={

@@ -6,17 +6,20 @@ section 9). The trace is produced here, by the engine, so its bytes are exactly 
 run is deterministic, anyone holding the recording can re-run it and compare.
 
 A recording may also carry a session log: timestamped human actions, with the role that acted. It has
-its own SHA-256 and never changes the trace.
+its own SHA-256 and never changes the trace. A session log is accepted only with the consent that covers
+it: workshop details and consent events, under a known wording (docs/ethics/session-logging.md).
 """
 
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt
 
+from mekhane.ethics import consent_text, known_versions
 from mekhane.runners.native import NativeRunner
 from mekhane.schema.diagram import Id
 from mekhane.trace.canonical import sha256_hex
@@ -58,6 +61,128 @@ def session_hash(entries: Sequence[SessionEntry]) -> str | None:
     return sha256_hex(to_jsonl(lines).encode("utf-8"))
 
 
+class Workshop(BaseModel):
+    """The details the consent wording names; entered by the facilitator."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    title: str = Field(min_length=1, max_length=200)
+    organiser: str = Field(min_length=1, max_length=200)
+    contact: str = Field(min_length=1, max_length=200)
+    approval: str = Field(default="", max_length=200)
+    withdrawal_deadline: str = Field(default="", max_length=100)
+    retention_date: str = Field(default="", max_length=100)
+
+
+class ConsentEvent(BaseModel):
+    """A role's grant or withdrawal of consent, with the fingerprint of the wording it was shown."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    at: str = Field(min_length=1, max_length=40)
+    role: str = Field(min_length=1, max_length=100)
+    event: Literal["grant", "withdraw"]
+    text_hash: str = Field(min_length=64, max_length=64)
+    items: list[Literal["log", "replay", "share", "quote"]] = Field(default_factory=list)
+    team: bool = False
+
+
+class ConsentError(ValueError):
+    """A session log that its consent events do not cover. ``problems`` lists every problem."""
+
+    def __init__(self, problems: Sequence[str]) -> None:
+        self.problems = list(problems)
+        super().__init__("; ".join(self.problems))
+
+
+def consent_hash(workshop: Workshop | None, events: Sequence[ConsentEvent]) -> str | None:
+    """SHA-256 over the workshop details and the consent events, as canonical JSON Lines."""
+    if workshop is None and not events:
+        return None
+    lines: list[dict[str, Any]] = [
+        {"workshop": workshop.model_dump(mode="json") if workshop else None}
+    ]
+    lines.extend(e.model_dump(mode="json") for e in events)
+    return sha256_hex(to_jsonl(lines).encode("utf-8"))
+
+
+def _time(text: str) -> datetime | None:
+    try:
+        return datetime.fromisoformat(text)
+    except ValueError:
+        return None
+
+
+def consent_problems(
+    session: Sequence[SessionEntry], workshop: Workshop | None, events: Sequence[ConsentEvent]
+) -> list[str]:
+    """Every way the consent events fail to cover the session log; empty when they cover it.
+
+    Rules (docs/ethics/session-logging.md, part 3): each event uses a known wording and agrees to its
+    required statements; each logged action's role has, at or before the action, a latest event that
+    is a grant; a role whose latest event is a withdrawal has no logged actions; workshop details are
+    present whenever there is consent or a log.
+    """
+    problems: list[str] = []
+    if (session or events) and workshop is None:
+        problems.append("the workshop details are missing")
+    versions = known_versions()
+    timed: list[tuple[datetime, ConsentEvent]] = []
+    for i, e in enumerate(events):
+        version = versions.get(e.text_hash)
+        if version is None:
+            problems.append(
+                f"consent event {i + 1} ({e.role}) uses a wording this tool does not know"
+            )
+            continue
+        text = consent_text(version)
+        keys = {item["key"] for item in text["items"]}
+        required = {item["key"] for item in text["items"] if item["required"]}
+        if e.event == "grant" and not required <= set(e.items):
+            missing = ", ".join(sorted(required - set(e.items)))
+            problems.append(
+                f"consent event {i + 1} ({e.role}) lacks the required statements: {missing}"
+            )
+        if not set(e.items) <= keys:
+            problems.append(f"consent event {i + 1} ({e.role}) names statements the wording lacks")
+        when = _time(e.at)
+        if when is None:
+            problems.append(f"consent event {i + 1} ({e.role}) has a time that is not ISO 8601")
+            continue
+        timed.append((when, e))
+    timed.sort(key=lambda pair: pair[0])
+    latest: dict[str, ConsentEvent] = {}
+    for _, e in timed:
+        latest[e.role] = e
+    for i, entry in enumerate(session):
+        when = _time(entry.at)
+        if when is None:
+            problems.append(f"logged action {i + 1} has a time that is not ISO 8601")
+            continue
+        before = [e for t, e in timed if e.role == entry.role and t <= when]
+        if not before or before[-1].event != "grant":
+            problems.append(
+                f"logged action {i + 1} by role '{entry.role}' at {entry.at} is not covered by a grant"
+            )
+    for role, e in sorted(latest.items()):
+        if e.event == "withdraw" and any(entry.role == role for entry in session):
+            problems.append(
+                f"role '{role}' withdrew consent, but its logged actions are still here"
+            )
+    return problems
+
+
+def shareable(session: Sequence[SessionEntry], events: Sequence[ConsentEvent]) -> bool:
+    """True when every role in the log granted 'share' in its latest consent event."""
+    timed = [(t, e) for e in events if (t := _time(e.at)) is not None]
+    timed.sort(key=lambda pair: pair[0])
+    latest: dict[str, ConsentEvent] = {}
+    for _, e in timed:
+        latest[e.role] = e
+    roles = {entry.role for entry in session}
+    return all(r in latest and "share" in latest[r].items for r in roles)
+
+
 class Recording(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -70,6 +195,9 @@ class Recording(BaseModel):
     trace_hash: str
     session: list[SessionEntry] = Field(default_factory=list)
     session_hash: str | None = None
+    workshop: Workshop | None = None
+    consent: list[ConsentEvent] = Field(default_factory=list)
+    consent_hash: str | None = None
 
     def to_json(self) -> dict[str, Any]:
         data: dict[str, Any] = self.model_dump(mode="json", by_alias=True)
@@ -88,7 +216,10 @@ class Difference:
 
 @dataclass(frozen=True)
 class Verification:
-    """``ok`` when the stored hash matches the stored trace and a fresh run reproduces it."""
+    """``ok`` when nothing was altered: the stored trace matches its hash, a fresh run reproduces it,
+    and the session log and consent records match theirs. ``consent_ok`` says separately whether the
+    consent records cover the session log, and ``shareable`` whether every logged role agreed to wider
+    sharing."""
 
     ok: bool
     trace_hash: str
@@ -96,6 +227,9 @@ class Verification:
     recomputed_hash: str
     first_difference: Difference | None
     session_ok: bool = True
+    consent_ok: bool = True
+    consent_problems: list[str] = field(default_factory=list)
+    shareable: bool = True
 
     def to_json(self) -> dict[str, Any]:
         diff = self.first_difference
@@ -108,6 +242,9 @@ class Verification:
             if diff is None
             else {"line": diff.line, "expected": diff.expected, "actual": diff.actual},
             "session_ok": self.session_ok,
+            "consent_ok": self.consent_ok,
+            "consent_problems": list(self.consent_problems),
+            "shareable": self.shareable,
         }
 
 
@@ -148,8 +285,11 @@ def make_recording(
     inputs: Mapping[str, Sequence[Any]] | Mapping[int, Sequence[Any]] | None = None,
     title: str = "",
     session: Sequence[SessionEntry | Mapping[str, Any]] = (),
+    workshop: Workshop | Mapping[str, Any] | None = None,
+    consent: Sequence[ConsentEvent | Mapping[str, Any]] = (),
 ) -> Recording:
-    """Run the project's diagram and record it. Raises `DiagramError` or `InputError` as a run would."""
+    """Run the project's diagram and record it. Raises `DiagramError` or `InputError` as a run would,
+    and `ConsentError` if the consent events do not cover the session log."""
     proj = as_project(project)
     spec = RunSpec(
         seed=seed,
@@ -161,6 +301,15 @@ def make_recording(
     entries = [
         e if isinstance(e, SessionEntry) else SessionEntry.model_validate(e) for e in session
     ]
+    details = (
+        workshop
+        if isinstance(workshop, Workshop) or workshop is None
+        else Workshop.model_validate(workshop)
+    )
+    events = [e if isinstance(e, ConsentEvent) else ConsentEvent.model_validate(e) for e in consent]
+    problems = consent_problems(entries, details, events)
+    if problems:
+        raise ConsentError(problems)
     return Recording(
         title=title,
         project=proj,
@@ -169,6 +318,9 @@ def make_recording(
         trace_hash=sha256_hex(trace.encode("utf-8")),
         session=entries,
         session_hash=session_hash(entries),
+        workshop=details,
+        consent=events,
+        consent_hash=consent_hash(details, events),
     )
 
 
@@ -189,10 +341,17 @@ def verify_recording(recording: Recording | Mapping[str, Any]) -> Verification:
                 first = Difference(line=i + 1, expected=old, actual=new)
                 break
     session_ok = session_hash(rec.session) == rec.session_hash
-    ok = stored == rec.trace_hash and recomputed == rec.trace_hash and session_ok
+    consent_intact = consent_hash(rec.workshop, rec.consent) == rec.consent_hash
+    problems = consent_problems(rec.session, rec.workshop, rec.consent)
+    if not consent_intact:
+        problems.insert(0, "the consent records do not match their stored hash")
+    ok = stored == rec.trace_hash and recomputed == rec.trace_hash and session_ok and consent_intact
     return Verification(
         ok=ok,
         session_ok=session_ok,
+        consent_ok=not problems,
+        consent_problems=problems,
+        shareable=shareable(rec.session, rec.consent),
         trace_hash=rec.trace_hash,
         stored_trace_hash=stored,
         recomputed_hash=recomputed,

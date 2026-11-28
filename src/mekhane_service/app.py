@@ -23,7 +23,8 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError
 
 from mekhane import ENGINE_VERSION
-from mekhane.recording import as_project, make_recording, verify_recording
+from mekhane.ethics import CURRENT_VERSION, consent_text, text_hash
+from mekhane.recording import ConsentError, as_project, make_recording, verify_recording
 from mekhane.runners import NativeRunner
 from mekhane.schema import SCHEMA_VERSION, DiagramError, State, diagram_json_schema
 from mekhane.schema.structure import format_loc
@@ -80,6 +81,8 @@ class RecordRequest(BaseModel):
     inputs: dict[str, list[dict[str, Any]]] = Field(default_factory=dict)
     title: str = Field(default="", max_length=200)
     session: list[dict[str, Any]] = Field(default_factory=list, max_length=100_000)
+    workshop: dict[str, Any] | None = None
+    consent: list[dict[str, Any]] = Field(default_factory=list, max_length=10_000)
 
 
 class VerifyRequest(BaseModel):
@@ -176,6 +179,12 @@ def create_app() -> FastAPI:
             )
         return json.loads((EXAMPLES / f"{example_id}.json").read_text(encoding="utf-8"))
 
+    @app.get("/api/consent")
+    def consent() -> dict[str, Any]:
+        """The current consent wording for session logs, and its fingerprint."""
+        text = consent_text(CURRENT_VERSION)
+        return {"version": CURRENT_VERSION, "text_hash": text_hash(text), "text": text}
+
     @app.post("/api/validate")
     def validate(req: ValidateRequest) -> dict[str, Any]:
         try:
@@ -242,7 +251,11 @@ def create_app() -> FastAPI:
                 inputs=_inputs(req.inputs),
                 title=req.title,
                 session=req.session,
+                workshop=req.workshop,
+                consent=req.consent,
             )
+        except ConsentError as e:
+            raise Unprocessable([{"loc": "consent", "msg": m} for m in e.problems]) from None
         except ValidationError as e:
             raise Unprocessable(
                 [{"loc": format_loc(x["loc"]), "msg": str(x["msg"])} for x in e.errors()]

@@ -8,7 +8,8 @@ from pathlib import Path
 import pytest
 
 from mekhane.cli import main
-from mekhane.recording import make_recording, verify_recording
+from mekhane.ethics import consent_text, text_hash
+from mekhane.recording import ConsentError, make_recording, verify_recording
 from mekhane.runners import NativeRunner
 from mekhane.runners.protocol import param_grid
 
@@ -110,6 +111,12 @@ def test_native_sweep_matches_individual_runs() -> None:
     assert result.traces[3].to_bytes() == single.to_bytes()
 
 
+HASH = text_hash(consent_text())
+WORKSHOP = {
+    "title": "Reuse hub game",
+    "organiser": "A. Organiser",
+    "contact": "organiser@example.org",
+}
 SESSION = [
     {
         "at": "2026-11-28T14:03:12.481Z",
@@ -120,25 +127,118 @@ SESSION = [
     },
     {"at": "2026-11-28T14:03:15.002Z", "role": "Hub B", "step": 6, "action": "step"},
 ]
+CONSENT = [
+    {
+        "at": "2026-11-28T14:00:00Z",
+        "role": "Hub A",
+        "event": "grant",
+        "text_hash": HASH,
+        "items": ["log", "replay", "share"],
+    },
+    {
+        "at": "2026-11-28T14:00:30Z",
+        "role": "Hub B",
+        "event": "grant",
+        "text_hash": HASH,
+        "items": ["log", "replay"],
+        "team": True,
+    },
+]
+CLICKS = {5: [{"action": "click", "node": "site"}]}
 
 
-def test_session_log_has_its_own_hash_and_leaves_the_trace_alone() -> None:
-    clicks = {5: [{"action": "click", "node": "site"}]}
-    plain = make_recording(TIMBER, steps=7, inputs=clicks)
-    logged = make_recording(TIMBER, steps=7, inputs=clicks, session=SESSION)
-    assert logged.trace == plain.trace and plain.session_hash is None
-    assert logged.session_hash is not None and len(logged.session_hash) == 64
-    assert verify_recording(logged.to_json()).ok
-    data = logged.to_json()
-    assert data["session"][1] == {
+def logged(**overrides: object) -> dict[str, object]:
+    args: dict[str, object] = {
+        "steps": 7,
+        "inputs": CLICKS,
+        "session": SESSION,
+        "workshop": WORKSHOP,
+        "consent": CONSENT,
+    }
+    args.update(overrides)
+    return make_recording(TIMBER, **args).to_json()  # type: ignore[arg-type]
+
+
+def test_session_log_with_consent_has_its_own_hashes_and_leaves_the_trace_alone() -> None:
+    plain = make_recording(TIMBER, steps=7, inputs=CLICKS)
+    rec = logged()
+    assert rec["trace"] == plain.trace and plain.session_hash is None and plain.consent_hash is None
+    assert len(rec["session_hash"]) == 64 and len(rec["consent_hash"]) == 64
+    result = verify_recording(rec)
+    assert result.ok and result.consent_ok and not result.shareable  # Hub B did not grant 'share'
+    assert rec["session"][1] == {
         "at": "2026-11-28T14:03:15.002Z",
         "role": "Hub B",
         "step": 6,
         "action": "step",
     }
-    data["session"][0]["role"] = "Hub C"
-    result = verify_recording(data)
+
+
+def test_tampering_with_the_log_or_the_consent_is_caught() -> None:
+    rec = logged()
+    rec["session"][0]["role"] = "Hub C"
+    result = verify_recording(rec)
     assert not result.ok and not result.session_ok and result.first_difference is None
+    rec = logged()
+    rec["consent"][1]["items"] = ["log", "replay", "share"]
+    result = verify_recording(rec)
+    assert not result.ok and "do not match their stored hash" in result.consent_problems[0]
+
+
+def test_every_role_sharing_makes_the_recording_shareable() -> None:
+    grants = [{**c, "items": ["log", "replay", "share"]} for c in CONSENT]
+    assert verify_recording(logged(consent=grants)).shareable
+
+
+@pytest.mark.parametrize(
+    ("consent", "workshop", "fragment"),
+    [
+        ([], WORKSHOP, "not covered by a grant"),
+        (CONSENT[:1], WORKSHOP, "role 'Hub B'"),
+        (CONSENT, None, "workshop details are missing"),
+        ([{**CONSENT[0], "text_hash": "0" * 64}, CONSENT[1]], WORKSHOP, "does not know"),
+        (
+            [{**CONSENT[0], "items": ["log"]}, CONSENT[1]],
+            WORKSHOP,
+            "lacks the required statements: replay",
+        ),
+        (
+            [{**CONSENT[0], "at": "2026-11-28T14:03:13Z"}, CONSENT[1]],
+            WORKSHOP,
+            "not covered by a grant",
+        ),
+        (
+            [
+                *CONSENT,
+                {
+                    "at": "2026-11-28T14:05:00Z",
+                    "role": "Hub A",
+                    "event": "withdraw",
+                    "text_hash": HASH,
+                },
+            ],
+            WORKSHOP,
+            "withdrew consent",
+        ),
+    ],
+)
+def test_logs_not_covered_by_consent_are_refused(
+    consent: object, workshop: object, fragment: str
+) -> None:
+    with pytest.raises(ConsentError) as info:
+        logged(consent=consent, workshop=workshop)
+    assert any(fragment in p for p in info.value.problems), info.value.problems
+
+
+def test_withdrawal_with_the_role_removed_is_accepted() -> None:
+    withdraw = {
+        "at": "2026-11-28T14:05:00Z",
+        "role": "Hub B",
+        "event": "withdraw",
+        "text_hash": HASH,
+    }
+    rec = logged(session=SESSION[:1], consent=[*CONSENT, withdraw])
+    assert verify_recording(rec).consent_ok
 
 
 def test_session_entries_are_validated() -> None:
@@ -152,5 +252,5 @@ def test_session_entries_are_validated() -> None:
         "register": "r",
         "value": 3,
     }
-    rec = make_recording(TIMBER, steps=1, session=[entry])
+    rec = make_recording(TIMBER, steps=1, session=[entry], workshop=WORKSHOP, consent=CONSENT[:1])
     assert rec.to_json()["session"] == [entry]

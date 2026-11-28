@@ -310,7 +310,7 @@ replayed without the server, and exported as video.
 | Compare two runs | Load a second recording beside the first: overlaid charts and the first step where they differ. |
 | Live stream | A WebSocket that holds one compiled diagram and its state for the connection and streams steps, so Play no longer resends the diagram each step. The stateless endpoints stay. |
 | Hosting | A container image: the editor built into the service, one process on port 8000. |
-| Session log | Added by the owner on 28 November 2026. While logging is on, the editor records timestamped human actions: clicks on interactive nodes, register values set, parameter changes, and step, play, pause and reset, each with the role that acted (a label the participant types) and the step it applied to. The log travels in the recording beside the trace, with its own SHA-256; it never changes the trace. The editor shows plainly whenever actions are being logged. By the owner's decision, the tool has no consent step: consent wording and an ethics note for workshops are handled outside it [CONFIRM before any workshop]. |
+| Session log | Added by the owner on 28 November 2026. While logging is on, the editor records timestamped human actions: clicks on interactive nodes, register values set, parameter changes, and step, play, pause and reset, each with the role that acted (a label the participant types) and the step it applied to. The log travels in the recording beside the trace, with its own SHA-256; it never changes the trace. The editor shows plainly whenever actions are being logged. Consent is recorded in the tool (owner's request, 28 November 2026): each role sees the wording in `docs/ethics/session-logging.md`, its grant or withdrawal is saved with the wording's fingerprint, and a recording whose consent does not cover its log is refused. The ethics note's `[CONFIRM]` items must be settled before any workshop. |
 | Local library | Added by the owner on 28 November 2026 ("local for now"). Projects and recordings can be saved in the browser's own storage on this device, listed, reopened and deleted, alongside files and share links. Nothing is stored on the server. |
 
 ### Out of scope, and why
@@ -358,6 +358,12 @@ Session entries: `at` (ISO 8601 time from the browser), `role`, `step` (the step
 `action` (`click`, `set`, `param`, `step`, `play`, `pause` or `reset`) and, as the action needs, `node`,
 `register`, `param` and `value`. `/api/record` takes the log as `session` and computes `session_hash`;
 `/api/verify` checks it.
+
+With a session log, a recording also carries `workshop` (title, organiser, contact, approval reference,
+withdrawal deadline, retention date), `consent` (grant and withdraw events, each with the fingerprint of
+the wording shown) and `consent_hash`. `GET /api/consent` serves the current wording and its
+fingerprint. The rules, and what `verify` reports (`consent_ok`, `consent_problems`, `shareable`), are in
+`docs/ethics/session-logging.md`, part 3.
 
 `mekhane record` and `mekhane verify` do the same from the command line.
 
