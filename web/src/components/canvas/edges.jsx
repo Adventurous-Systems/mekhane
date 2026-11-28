@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { EdgeLabelRenderer, useInternalNode } from '@xyflow/react';
 import useRunStore from '../../stores/runStore';
 import useDiagramStore from '../../stores/diagramStore';
+import useReplayStore, { replayActive } from '../../stores/replayStore';
 import { SHAPE_SIZE } from '../shapes';
 
 const RADIUS = 31; // distance from a shape's centre at which an edge starts or ends
@@ -59,6 +60,7 @@ export const MkEdge = memo(function MkEdge({ id, source, target, data, selected,
   const flashKey = useRunStore((s) => s.display?.step);
   const error = useDiagramStore((s) => !!s.errorTargets[`edge:${id}`]);
   const select = useDiagramStore((s) => s.select);
+  const readOnly = useReplayStore(replayActive);
   if (!ends) return null;
   const { d, label } = geometry(ends[0], ends[1], data?.offset || 0, source === target);
   const kind = data?.kind || 'resource';
@@ -81,7 +83,7 @@ export const MkEdge = memo(function MkEdge({ id, source, target, data, selected,
             className={`mk-edge-label mk-edge-label--${kind} nodrag nopan ${selected ? 'mk-edge-label--selected' : ''} ${error ? 'mk-edge-label--error' : ''}`}
             style={{ transform: `translate(-50%, -50%) translate(${label.x}px, ${label.y}px)` }}
             data-testid={`edge-${id}-label`}
-            onClick={() => select('edge', id)}
+            onClick={() => { if (!readOnly) select('edge', id); }}
           >
             {text !== null && <span className="mk-edge-label__rate">{text}</span>}
             {kind === 'resource' && afterStep && (

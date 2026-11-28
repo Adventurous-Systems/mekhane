@@ -6,6 +6,7 @@ import {
 import '@xyflow/react/dist/style.css';
 import useDiagramStore from '../../stores/diagramStore';
 import useRunStore from '../../stores/runStore';
+import useReplayStore, { replayActive } from '../../stores/replayStore';
 import { isInteractive } from '../../lib/model';
 import { nodeTypes } from './nodes';
 import { edgeTypes } from './edges';
@@ -82,6 +83,8 @@ export default function Canvas() {
   const layoutVersion = useDiagramStore((s) => s.layoutVersion);
   const live = useRunStore((s) => !!s.state && !s.ended);
   const toggleClick = useRunStore((s) => s.toggleClick);
+  // Replay mode shows the recorded project read-only: nothing can be moved, connected or deleted.
+  const readOnly = useReplayStore(replayActive);
   const { screenToFlowPosition, fitView } = useReactFlow();
 
   const flowEdges = useMemo(() => decorate(edges, nodes, errorTargets), [edges, nodes, errorTargets]);
@@ -100,21 +103,21 @@ export default function Canvas() {
   }, [live, toggleClick]);
 
   const onDragOver = useCallback((e) => {
-    if (e.dataTransfer.types.includes('application/x-mekhane-kind')) {
+    if (!readOnly && e.dataTransfer.types.includes('application/x-mekhane-kind')) {
       e.preventDefault();
       e.dataTransfer.dropEffect = 'copy';
     }
-  }, []);
+  }, [readOnly]);
   const onDrop = useCallback((e) => {
     const kind = e.dataTransfer.getData('application/x-mekhane-kind');
-    if (!kind) return;
+    if (!kind || readOnly) return;
     e.preventDefault();
     const p = screenToFlowPosition({ x: e.clientX, y: e.clientY });
     addNode(kind, { x: p.x - 44, y: p.y - 28 });
-  }, [screenToFlowPosition, addNode]);
+  }, [screenToFlowPosition, addNode, readOnly]);
 
   return (
-    <div className="canvas" data-testid="canvas" onDragOver={onDragOver} onDrop={onDrop}>
+    <div className={`canvas ${readOnly ? 'canvas--readonly' : ''}`} data-testid="canvas" data-readonly={readOnly ? 'true' : 'false'} onDragOver={onDragOver} onDrop={onDrop}>
       <ReactFlow
         nodes={nodes}
         edges={flowEdges}
@@ -122,20 +125,25 @@ export default function Canvas() {
         edgeTypes={edgeTypes}
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
-        onConnect={onConnect}
+        onConnect={readOnly ? undefined : onConnect}
         onSelectionChange={setSelectionFromFlow}
-        onNodeClick={onNodeClick}
+        onNodeClick={readOnly ? undefined : onNodeClick}
+        nodesDraggable={!readOnly}
+        nodesConnectable={!readOnly}
+        elementsSelectable={!readOnly}
+        edgesFocusable={!readOnly}
+        nodesFocusable={!readOnly}
         connectionMode={ConnectionMode.Loose}
         connectionRadius={36}
         connectionLineStyle={{ stroke: KIND_COLOURS[connectKind], strokeWidth: 1.75, strokeDasharray: connectKind === 'trigger' ? '6 4' : connectKind === 'activator' ? '1.5 4' : undefined }}
-        deleteKeyCode={['Backspace', 'Delete']}
+        deleteKeyCode={readOnly ? null : ['Backspace', 'Delete']}
         minZoom={0.2}
         maxZoom={2.5}
         fitView
       >
         <Background variant={BackgroundVariant.Dots} gap={22} size={1} color="#cfd5dc" />
         <Controls showInteractive={false} position="bottom-left" />
-        <Panel position="top-center" className="connect-bar" data-testid="connect-kind">
+        {!readOnly && <Panel position="top-center" className="connect-bar" data-testid="connect-kind">
           <span className="connect-bar__label">Connect with</span>
           {['resource', 'trigger', 'activator'].map((k) => (
             <button
@@ -153,9 +161,9 @@ export default function Canvas() {
               {k}
             </button>
           ))}
-        </Panel>
+        </Panel>}
       </ReactFlow>
-      {!nodes.length && (
+      {!nodes.length && !readOnly && (
         <div className="canvas__empty">
           Add nodes from the palette, or open an example. Drag from a node&rsquo;s right-hand handle to another node to connect them.
         </div>

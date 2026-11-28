@@ -2,8 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import useRunStore from '../stores/runStore';
 import useDiagramStore from '../stores/diagramStore';
+import useReplayStore, { replayActive } from '../stores/replayStore';
+import useSweepStore from '../stores/sweepStore';
 import { describeEvent } from '../lib/activity';
 import { poolTotal } from '../lib/model';
+import SweepView from './SweepView';
 
 // Categorical slots in fixed order (validated reference palette, light mode). A ninth series is not
 // given a generated hue: it is drawn in neutral grey and hidden until the reader turns it on.
@@ -21,18 +24,20 @@ function useSeries() {
   }, [key]);
 }
 
-function Chart({ series, rows, hidden, toggle }) {
+const CMP = '~cmp';
+
+function Chart({ series, rows, hidden, toggle, compareTitle }) {
   const display = useRunStore((s) => s.display);
   const history = useRunStore((s) => s.history);
   const setView = useRunStore((s) => s.setView);
   const visible = series.filter((s) => !hidden.has(s.id));
   const dots = rows.length <= 40;
   const valueAt = (id) => {
-    const row = display ? rows[display.index] : null;
+    const row = display ? rows.find((r) => r.step === display.step) : null;
     return row ? row[id] : undefined;
   };
   return (
-    <div className="chart">
+    <div className="chart" data-testid="chart-area">
       <div className="chart__legend" role="list">
         {series.map((s) => (
           <button key={s.id} type="button" role="listitem" className={`legend-item ${hidden.has(s.id) ? 'legend-item--off' : ''}`}
@@ -43,8 +48,14 @@ function Chart({ series, rows, hidden, toggle }) {
             {valueAt(s.id) !== undefined && <span className="legend-item__value">{valueAt(s.id)}</span>}
           </button>
         ))}
+        {compareTitle && (
+          <span className="legend-item legend-item--note" data-testid="chart-compare-key">
+            <svg width="18" height="4" aria-hidden="true"><line x1="0" y1="2" x2="18" y2="2" stroke="#5b6776" strokeWidth="2" strokeDasharray="4 3" /></svg>
+            dashed: {compareTitle}
+          </span>
+        )}
       </div>
-      <div className="chart__plot" data-testid="chart" data-points={rows.length}>
+      <div className="chart__plot" data-testid="chart" data-points={rows.length} data-compare={compareTitle ? 'true' : 'false'}>
         <ResponsiveContainer width="100%" height="100%">
           <LineChart
             data={rows}
@@ -73,6 +84,11 @@ function Chart({ series, rows, hidden, toggle }) {
                     dot={dots ? { r: 4, strokeWidth: 2, stroke: '#ffffff', fill: s.colour } : false}
                     activeDot={{ r: 5, strokeWidth: 2, stroke: '#ffffff' }} isAnimationActive={false} connectNulls />
             ))}
+            {compareTitle && visible.map((s) => (
+              <Line key={`${s.id}${CMP}`} type="linear" dataKey={`${s.id}${CMP}`} name={`${s.id} (compared)`} stroke={s.colour} strokeWidth={2}
+                    strokeDasharray="6 4" strokeOpacity={0.85} dot={false} activeDot={{ r: 4, strokeWidth: 2, stroke: '#ffffff' }}
+                    isAnimationActive={false} connectNulls />
+            ))}
           </LineChart>
         </ResponsiveContainer>
       </div>
@@ -82,14 +98,18 @@ function Chart({ series, rows, hidden, toggle }) {
 
 function Table({ series, rows }) {
   const display = useRunStore((s) => s.display);
+  const history = useRunStore((s) => s.history);
   const setView = useRunStore((s) => s.setView);
   return (
     <div className="table-wrap">
       <table className="data-table">
         <thead><tr><th>Step</th>{series.map((s) => <th key={s.id} className="mono">{s.id}</th>)}</tr></thead>
         <tbody>
-          {rows.map((r, i) => (
-            <tr key={r.step} className={display?.index === i ? 'data-table__row--on' : ''} onClick={() => setView(i)}>
+          {rows.map((r) => (
+            <tr key={r.step} className={display?.step === r.step ? 'data-table__row--on' : ''} onClick={() => {
+              const i = history.findIndex((h) => h.step === r.step);
+              if (i >= 0) setView(i);
+            }}>
               <td className="num">{r.step < 0 ? 'start' : r.step}</td>
               {series.map((s) => <td key={s.id} className="num">{r[s.id] ?? ''}</td>)}
             </tr>
@@ -128,7 +148,7 @@ function EventList() {
       {events.length === 0 && <p className="muted pad">Nothing moved.</p>}
       {events.map((e, i) => (
         // Events of one step have no id; their order is the trace order.
-        <div key={i} className="list__row">
+        <div key={i} className="list__row" data-testid="event" data-kind={e.kind}>
           <span className={`tag tag--${e.kind}`}>{e.kind}</span>
           <span className="mono">{describeEvent(e)}</span>
         </div>
@@ -193,22 +213,79 @@ function Errors({ errors }) {
   );
 }
 
+const timeOf = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+/** What a session entry did, in a few words. */
+function describeAction(e) {
+  switch (e.action) {
+    case 'click': return `clicked ${e.node}`;
+    case 'set': return `set ${e.register} = ${e.value}`;
+    case 'param': return `changed parameter ${e.param} to ${e.value}`;
+    default: return e.action;
+  }
+}
+
+/** Replay mode: the session log beside the steps, with the entries for the step on show marked. */
+function SessionList() {
+  const session = useReplayStore((s) => s.session);
+  const display = useRunStore((s) => s.display);
+  const step = display?.step;
+  const onStep = session.filter((e) => e.step === step).length;
+  return (
+    <div className="list" data-testid="session-list">
+      <p className="list__head">
+        {session.length} logged action{session.length === 1 ? '' : 's'}
+        {step !== undefined && step >= 0 ? `; ${onStep} applied to step ${step}` : ''}
+      </p>
+      {session.map((e, i) => (
+        // Entries have no id; their order is the log's.
+        <div key={i} className={`list__row ${e.step === step ? 'list__row--on' : ''}`} data-testid="session-entry" data-role={e.role}
+             data-step={e.step} data-current={e.step === step ? 'true' : 'false'}>
+          <span className="tag">step {e.step}</span>
+          <span className="mono muted" title={e.at}>{Number.isNaN(Date.parse(e.at)) ? e.at : timeOf.format(new Date(e.at))}</span>
+          <span><strong>{e.role || 'no role'}</strong> {describeAction(e)}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function Results() {
   const history = useRunStore((s) => s.history);
   const eventsByStep = useRunStore((s) => s.eventsByStep);
   const runError = useRunStore((s) => s.error);
   const validation = useDiagramStore((s) => s.validation);
   const runErrors = useDiagramStore((s) => s.runErrors);
+  const replay = useReplayStore(replayActive);
+  const compare = useReplayStore((s) => s.compare);
+  const session = useReplayStore((s) => s.session);
+  const exporting = useReplayStore((s) => s.video.status === 'recording');
+  const sweepShown = useSweepStore((s) => s.show);
+  const sweepAny = useSweepStore((s) => s.status !== 'idle');
   const series = useSeries();
   const [mode, setMode] = useState('chart');
   const [tab, setTab] = useState('events');
   const [hidden, setHidden] = useState(() => new Set());
+  const compareHistory = compare && !compare.error ? compare.history : null;
 
-  const rows = useMemo(() => history.map((h) => {
-    const row = { step: h.step };
-    for (const s of series) row[s.id] = s.kind === 'pool' ? poolTotal(h.amounts?.[s.id]) : h.registers?.[s.id];
-    return row;
-  }), [history, series]);
+  // One row per step; a compared recording adds its values under `<id>~cmp`, over the union of steps.
+  const rows = useMemo(() => {
+    const valueOf = (h, s) => (s.kind === 'pool' ? poolTotal(h.amounts?.[s.id]) : h.registers?.[s.id]);
+    const bySteps = new Map();
+    for (const h of history) {
+      const row = { step: h.step };
+      for (const s of series) row[s.id] = valueOf(h, s);
+      bySteps.set(h.step, row);
+    }
+    if (compareHistory) {
+      for (const h of compareHistory) {
+        const row = bySteps.get(h.step) || { step: h.step };
+        for (const s of series) row[`${s.id}${CMP}`] = valueOf(h, s);
+        bySteps.set(h.step, row);
+      }
+    }
+    return [...bySteps.values()].sort((a, b) => a.step - b.step);
+  }, [history, series, compareHistory]);
 
   const violations = useMemo(() => {
     const out = [];
@@ -226,46 +303,69 @@ export default function Results() {
   }, [series]);
 
   const errors = useMemo(() => uniqueErrors(runErrors, validation.errors), [runErrors, validation.errors]);
-  const errorCount = errors.length + (runError && !runErrors.length ? 1 : 0);
+  const errorCount = replay ? 0 : errors.length + (runError && !runErrors.length ? 1 : 0);
   const prevErrors = useRef(0);
   useEffect(() => {
     if (errorCount > 0 && prevErrors.current === 0) setTab('errors');
     prevErrors.current = errorCount;
   }, [errorCount]);
+  // A tab that does not exist in this mode falls back to the events.
+  const shownTab = (tab === 'errors' && replay) || (tab === 'session' && !(replay && session.length)) ? 'events' : tab;
 
   const toggle = (id) => setHidden((h) => { const n = new Set(h); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const showSweep = !replay && sweepShown && sweepAny;
+  const chartMode = exporting ? 'chart' : mode;
 
   return (
     <section className="results" aria-label="Results">
       <div className="results__main">
         <div className="results__bar">
-          <h2 className="panel-title">Pools and registers over steps</h2>
-          <div className="seg seg--small">
-            <button type="button" className={`seg__btn ${mode === 'chart' ? 'seg__btn--on' : ''}`} onClick={() => setMode('chart')}>Chart</button>
-            <button type="button" className={`seg__btn ${mode === 'table' ? 'seg__btn--on' : ''}`} onClick={() => setMode('table')}>Table</button>
-          </div>
-          <Scrubber />
+          {!replay && sweepAny ? (
+            <div className="seg seg--small" role="tablist" aria-label="Results to show">
+              <button type="button" className={`seg__btn ${!showSweep ? 'seg__btn--on' : ''}`} onClick={() => useSweepStore.getState().setShow(false)} data-testid="results-view-run">Run</button>
+              <button type="button" className={`seg__btn ${showSweep ? 'seg__btn--on' : ''}`} onClick={() => useSweepStore.getState().setShow(true)} data-testid="results-view-sweep">Sweep</button>
+            </div>
+          ) : null}
+          <h2 className="panel-title">{showSweep ? 'Runs overlaid' : 'Pools and registers over steps'}</h2>
+          {!showSweep && (
+            <div className="seg seg--small">
+              <button type="button" className={`seg__btn ${chartMode === 'chart' ? 'seg__btn--on' : ''}`} onClick={() => setMode('chart')}>Chart</button>
+              <button type="button" className={`seg__btn ${chartMode === 'table' ? 'seg__btn--on' : ''}`} onClick={() => setMode('table')} data-testid="results-table">Table</button>
+            </div>
+          )}
+          {!showSweep && <Scrubber />}
         </div>
-        {!history.length
-          ? <p className="muted pad">Step or run the diagram to plot every pool and register here.</p>
-          : !series.length
-            ? <p className="muted pad">The diagram has no pools or registers to plot.</p>
-            : mode === 'chart' ? <Chart series={series} rows={rows} hidden={hidden} toggle={toggle} /> : <Table series={series} rows={rows} />}
+        {showSweep ? <SweepView />
+          : !history.length
+            ? <p className="muted pad">Step or run the diagram to plot every pool and register here.</p>
+            : !series.length
+              ? <p className="muted pad">The diagram has no pools or registers to plot.</p>
+              : chartMode === 'chart'
+                ? <Chart series={series} rows={rows} hidden={hidden} toggle={toggle} compareTitle={compareHistory ? compare.title : null} />
+                : <Table series={series} rows={rows} />}
       </div>
       <div className="results__side">
         <div className="tabs" role="tablist">
-          <button type="button" role="tab" aria-selected={tab === 'events'} className={`tabs__btn ${tab === 'events' ? 'tabs__btn--on' : ''}`} onClick={() => setTab('events')}>Events</button>
-          <button type="button" role="tab" aria-selected={tab === 'violations'} className={`tabs__btn ${tab === 'violations' ? 'tabs__btn--on' : ''}`} onClick={() => setTab('violations')} data-testid="tab-violations">
+          <button type="button" role="tab" aria-selected={shownTab === 'events'} className={`tabs__btn ${shownTab === 'events' ? 'tabs__btn--on' : ''}`} onClick={() => setTab('events')} data-testid="tab-events">Events</button>
+          <button type="button" role="tab" aria-selected={shownTab === 'violations'} className={`tabs__btn ${shownTab === 'violations' ? 'tabs__btn--on' : ''}`} onClick={() => setTab('violations')} data-testid="tab-violations">
             Violations{violations.length ? <span className="badge badge--warn">{violations.length}</span> : null}
           </button>
-          <button type="button" role="tab" aria-selected={tab === 'errors'} className={`tabs__btn ${tab === 'errors' ? 'tabs__btn--on' : ''}`} onClick={() => setTab('errors')} data-testid="tab-errors">
-            Errors{errorCount ? <span className="badge badge--error">{errorCount}</span> : null}
-          </button>
+          {replay && session.length > 0 && (
+            <button type="button" role="tab" aria-selected={shownTab === 'session'} className={`tabs__btn ${shownTab === 'session' ? 'tabs__btn--on' : ''}`} onClick={() => setTab('session')} data-testid="tab-session">
+              Session<span className="badge">{session.length}</span>
+            </button>
+          )}
+          {!replay && (
+            <button type="button" role="tab" aria-selected={shownTab === 'errors'} className={`tabs__btn ${shownTab === 'errors' ? 'tabs__btn--on' : ''}`} onClick={() => setTab('errors')} data-testid="tab-errors">
+              Errors{errorCount ? <span className="badge badge--error">{errorCount}</span> : null}
+            </button>
+          )}
         </div>
         <div className="tabs__panel">
-          {tab === 'events' && <EventList />}
-          {tab === 'violations' && <Violations violations={violations} />}
-          {tab === 'errors' && <Errors errors={errors} />}
+          {shownTab === 'events' && <EventList />}
+          {shownTab === 'violations' && <Violations violations={violations} />}
+          {shownTab === 'session' && <SessionList />}
+          {shownTab === 'errors' && <Errors errors={errors} />}
         </div>
       </div>
     </section>

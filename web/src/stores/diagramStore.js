@@ -261,6 +261,9 @@ function scheduleValidation() {
   timer = setTimeout(validateNow, 350);
 }
 
+/** Check the diagram again soon, for example on leaving replay mode, where checking was skipped. */
+export const revalidate = () => scheduleValidation();
+
 useDiagramStore.subscribe((s, prev) => { if (s.revision !== prev.revision) scheduleValidation(); });
 useServiceStore.subscribe((s, prev) => { if (s.status !== prev.status) scheduleValidation(); });
 

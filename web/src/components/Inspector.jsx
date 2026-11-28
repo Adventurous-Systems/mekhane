@@ -5,6 +5,9 @@ import {
   isInteractive, poolTotal,
 } from '../lib/model';
 import { IdField, IdInput, IntField, IntInput, SelectField, TextField } from './fields';
+import useSweepStore from '../stores/sweepStore';
+import useServiceStore from '../stores/serviceStore';
+import { parseValues, sweepSize } from '../lib/sweep';
 import { ShapeIcon } from './shapes';
 
 const EXPR_HINT = 'Integer expression: pool ids give amounts, $name a parameter.';
@@ -192,6 +195,37 @@ function EdgeInspector({ edge }) {
   );
 }
 
+/** Run sweep: every parameter switched to a sweep becomes an axis of the grid. */
+function SweepRunner({ params }) {
+  const runs = useRunStore((s) => s.runs);
+  const steps = useRunStore((s) => s.runSteps);
+  const status = useSweepStore((s) => s.status);
+  const down = useServiceStore((s) => s.status === 'down');
+  const swept = params.filter((p) => p.sweep?.on);
+  if (!swept.length) {
+    return params.length ? <p className="field__hint">Tick Sweep beside a parameter to run it over a list of values.</p> : null;
+  }
+  const grid = {};
+  let problem = null;
+  for (const p of swept) {
+    const r = parseValues(p.sweep.text);
+    if (r.problem) { problem = `${p.name}: ${r.problem}`; break; }
+    grid[p.name] = r.values;
+  }
+  const size = problem ? null : sweepSize(grid, runs, steps);
+  return (
+    <div className="field" data-testid="sweep-runner">
+      <button type="button" className="btn btn--primary" disabled={!!problem || !!size?.problem || status === 'busy' || down}
+              onClick={() => useSweepStore.getState().run(grid)} data-testid="run-sweep">
+        {status === 'busy' ? 'Running the sweep…' : 'Run sweep'}
+      </button>
+      <span className={`field__hint ${problem || size?.problem ? 'field__hint--warn' : ''}`} data-testid="sweep-size">
+        {problem || size.problem || `${size.total} run${size.total === 1 ? '' : 's'} of ${steps} steps: ${size.points} value${size.points === 1 ? '' : 's'}${swept.length > 1 ? ' combined' : ''} × ${runs} run${runs === 1 ? '' : 's'} each (set in the run bar).`}
+      </span>
+    </div>
+  );
+}
+
 function DiagramSettings() {
   const diagramId = useDiagramStore((s) => s.diagramId);
   const resolution = useDiagramStore((s) => s.resolution);
@@ -202,6 +236,7 @@ function DiagramSettings() {
   const renameParam = useDiagramStore((s) => s.renameParam);
   const setParamValue = useDiagramStore((s) => s.setParamValue);
   const removeParam = useDiagramStore((s) => s.removeParam);
+  const setParamSweep = useDiagramStore((s) => s.setParamSweep);
   return (
     <div className="inspector__body">
       <div className="inspector__head"><h2 className="panel-title">Diagram</h2></div>
@@ -217,21 +252,37 @@ function DiagramSettings() {
       <div className="field">
         <span className="field__label">Parameters</span>
         {params.length ? (
-          <table className="kv">
-            <thead><tr><th>Name</th><th>Value</th><th aria-label="Remove" /></tr></thead>
+          <table className="kv kv--params">
+            <thead><tr><th>Name</th><th>Value</th><th title="Sweep this parameter over a list of values">Sweep</th><th aria-label="Remove" /></tr></thead>
             <tbody>
-              {params.map((p, i) => (
-                    <tr key={i}>
-                  <td><IdInput value={p.name} onCommit={(v) => renameParam(i, v)} /></td>
-                  <td><IntInput value={p.value} onChange={(v) => setParamValue(i, v)} /></td>
-                  <td><button type="button" className="btn btn--icon" title="Remove this parameter" onClick={() => removeParam(i)}>&times;</button></td>
-                </tr>
-              ))}
+              {params.map((p, i) => {
+                const sweeping = !!p.sweep?.on;
+                const parsed = sweeping ? parseValues(p.sweep.text) : null;
+                return (
+                  <tr key={i}>
+                    <td><IdInput value={p.name} onCommit={(v) => renameParam(i, v)} testid={`param-${p.name}-name`} /></td>
+                    <td>
+                      {sweeping ? (
+                        <input className={`field__input field__input--mono ${parsed.problem && p.sweep.text ? 'field__input--bad' : ''}`} value={p.sweep.text}
+                               placeholder="1, 2, 3 or 1..5" spellCheck={false} data-testid={`param-${p.name}-values`}
+                               title={parsed.problem || `${parsed.values.length} value${parsed.values.length === 1 ? '' : 's'}`}
+                               onChange={(e) => setParamSweep(i, { text: e.target.value })} />
+                      ) : <IntInput value={p.value} onChange={(v) => setParamValue(i, v)} testid={`param-${p.name}-value`} />}
+                    </td>
+                    <td className="kv__check">
+                      <input type="checkbox" checked={sweeping} aria-label={`Sweep ${p.name}`} data-testid={`param-${p.name}-sweep`}
+                             onChange={(e) => setParamSweep(i, e.target.checked ? { on: true, text: p.sweep?.text || String(p.value) } : { on: false })} />
+                    </td>
+                    <td><button type="button" className="btn btn--icon" title="Remove this parameter" onClick={() => removeParam(i)}>&times;</button></td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         ) : <span className="field__hint">None. Expressions read a parameter as $name.</span>}
         <button type="button" className="btn btn--small" onClick={addParam} data-testid="add-param">Add a parameter</button>
       </div>
+      <SweepRunner params={params} />
       <p className="field__note">Select a node or connection to edit it.</p>
     </div>
   );

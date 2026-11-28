@@ -14,16 +14,17 @@ export default defineConfig({
       },
     },
   },
+  // `ws: true` forwards the live stream's WebSocket (/api/live) as well as plain requests.
   server: {
     port: 5173,
     proxy: {
-      '/api': { target: 'http://localhost:8000', changeOrigin: true },
+      '/api': { target: 'http://localhost:8000', changeOrigin: true, ws: true },
     },
   },
   preview: {
     port: 5173,
     proxy: {
-      '/api': { target: 'http://localhost:8000', changeOrigin: true },
+      '/api': { target: 'http://localhost:8000', changeOrigin: true, ws: true },
     },
   },
 });

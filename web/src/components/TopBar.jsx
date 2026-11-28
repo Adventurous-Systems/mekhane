@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import useDiagramStore from '../stores/diagramStore';
 import useServiceStore from '../stores/serviceStore';
+import useReplayStore, { replayActive } from '../stores/replayStore';
 import { api } from '../lib/api';
 import { serialiseProject } from '../lib/model';
+import { isRecording, saveBlob } from '../lib/recording';
+import LibraryMenu from './LibraryMenu';
 
-const confirmDiscard = () => !useDiagramStore.getState().dirty
+export const confirmDiscard = () => useReplayStore.getState().status !== 'off' || !useDiagramStore.getState().dirty
   || window.confirm('Discard the unsaved changes to the current diagram? Export first to keep them.');
 
 function ExamplesMenu() {
@@ -67,6 +70,7 @@ function ExamplesMenu() {
 
 function FileButtons() {
   const fileRef = useRef(null);
+  const replay = useReplayStore(replayActive);
   const loadProject = useDiagramStore((s) => s.loadProject);
   const newDiagram = useDiagramStore((s) => s.newDiagram);
   const markSaved = useDiagramStore((s) => s.markSaved);
@@ -83,30 +87,26 @@ function FileButtons() {
       setNotice({ level: 'error', title: `Could not open ${file.name}`, lines: [`The file is not valid JSON: ${err.message}`] });
       return;
     }
+    // A recording opens replay mode; anything else is a project or a bare diagram for the editor.
+    if (isRecording(json)) { useReplayStore.getState().open(json, file.name); return; }
+    useReplayStore.getState().close();
     loadProject(json, file.name);
   };
 
   const exportProject = () => {
     const s = useDiagramStore.getState();
     const text = `${JSON.stringify(serialiseProject(s), null, 2)}\n`;
-    const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${s.diagramId || 'diagram'}.json`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    saveBlob(new Blob([text], { type: 'application/json' }), `${s.diagramId || 'diagram'}.json`);
     markSaved();
   };
 
   return (
     <>
-      <button type="button" className="btn" onClick={() => { if (confirmDiscard()) newDiagram(); }} data-testid="new">New</button>
+      {!replay && <button type="button" className="btn" onClick={() => { if (confirmDiscard()) newDiagram(); }} data-testid="new">New</button>}
       <button type="button" className="btn" onClick={() => { if (confirmDiscard()) fileRef.current?.click(); }} data-testid="import"
-              title="Open a project file, or a bare diagram (laid out automatically)">Import</button>
+              title="Open a project file, a bare diagram (laid out automatically) or a recording (opens replay mode)">Import</button>
       <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={onFile} data-testid="import-file" />
-      <button type="button" className="btn" onClick={exportProject} data-testid="export" title="Save the diagram and layout as a project file">Export</button>
+      {!replay && <button type="button" className="btn" onClick={exportProject} data-testid="export" title="Save the diagram and layout as a project file">Export</button>}
     </>
   );
 }
@@ -132,19 +132,23 @@ export default function TopBar() {
   const dirty = useDiagramStore((s) => s.dirty);
   const status = useServiceStore((s) => s.status);
   const health = useServiceStore((s) => s.health);
+  const replay = useReplayStore(replayActive);
+  const statusText = status === 'up' ? `service ${health?.engine_version ?? ''}`.trim()
+    : status === 'down' ? 'service unreachable' : replay ? 'service not contacted' : 'checking service…';
   return (
     <header className="topbar">
       <span className="topbar__brand">mekhane</span>
-      <span className="topbar__diagram mono" title="Diagram id">{diagramId}{dirty ? ' *' : ''}</span>
-      <ValidationPill />
+      <span className="topbar__diagram mono" title="Diagram id">{diagramId}{dirty && !replay ? ' *' : ''}</span>
+      {replay ? <span className="pill pill--replay" data-testid="replay-pill">replay, read-only</span> : <ValidationPill />}
       <nav className="topbar__files" aria-label="Files">
         <FileButtons />
-        <ExamplesMenu />
+        {!replay && <ExamplesMenu />}
+        <LibraryMenu />
       </nav>
       <span className="topbar__spacer" />
       <span className={`pill pill--${status === 'up' ? 'ok' : status === 'down' ? 'bad' : 'muted'}`} data-testid="service-status"
             title={health ? `engine ${health.engine_version}, schema ${health.schema_version}` : undefined}>
-        {status === 'up' ? `service ${health?.engine_version ?? ''}`.trim() : status === 'down' ? 'service unreachable' : 'checking service…'}
+        {statusText}
       </span>
     </header>
   );
