@@ -45,12 +45,20 @@ saves a full-page screenshot in the system's temporary folder and prints its pat
 
 ## What `phase3.mjs` checks
 
-It runs twice, once for each consent choice, then checks the library:
+It runs twice, then checks the library:
 
-1. Opens the editor, loads the commons example, and sets parameter `catch` to 3.
-2. Switches on Log session, fills in the workshop details, types the role `Hub A`, and agrees to the
-   consent wording: to logging and replay only in the first run, and to sharing as well in the second.
-   It checks that Agree stays disabled until the required statements are ticked.
+1. Builds the commons model. In the first run it builds it in the browser, as `docs/PLAN.md` asks:
+   from the palette, a source `regrowth` (automatic), a pool `fish` (initial 20, max 40), two
+   automatic pools `boat_a` and `boat_b`, and an end condition `collapse` (`fish == 0`), each id and
+   value set in the inspector; the diagram id `commons` and a parameter `catch` = 3; and three
+   resource connections drawn by dragging from one node's handle to another's, `regrowth` to `fish` at
+   `fish / 5` and `fish` to each boat at `$catch`. It waits until the service finds the diagram valid.
+   In the second run it loads the commons example and sets `catch` to 3.
+2. Switches on Log session and checks the session purpose defaults to internal, and that an internal
+   session asks for no approval reference or withdrawal deadline. It fills in the session details,
+   types the role `Hub A`, and agrees to the consent wording: to logging and replay only in the first
+   run, and to sharing as well in the second. It checks that Agree stays disabled until the required
+   statements are ticked.
 3. Runs the live session for up to 8 steps: one Step, then Play at 10 steps per second until 8 steps
    have run or the run ends. With catch 3 the fish stock collapses and the end condition stops the run
    after 6 steps. It checks the run used the WebSocket at `/api/live`, not the HTTP fallback.
@@ -62,7 +70,8 @@ It runs twice, once for each consent choice, then checks the library:
    not, including WebSockets.
 6. Plays the replay to the last step, and checks that pool `fish` shows 0 and that an `end` event is
    listed. In the first run it checks there are no session entries and that the replay says the log
-   was left out; in the second, that the Session tab lists at least one entry for `Hub A`.
+   was left out; in the second, that the Session tab lists at least one entry for `Hub A` and that the
+   consent summary gives the purpose as internal.
 7. Exports a WebM and checks the downloaded file is larger than 1 KB, then checks that the replay made
    no attempt to reach `/api`.
 8. Library: saves the project to the local library, reloads the page, reopens it from the library and
@@ -84,15 +93,19 @@ without breaking them.
 
 - `smoke.mjs`: `examples`, `example-logo`, `step`, `run-status` (with `data-step`), `node-p-amount`,
   `chart` (with `data-points`), `service-status`.
-- `phase3.mjs`: `examples`, `example-commons`, `node-fish-amount`, `param-catch-value`;
-  `session-toggle`, `workshop-dialog`, `workshop-title`, `workshop-organiser`, `workshop-contact`,
-  `workshop-save`, `session-role`, `consent-dialog`, `consent-item-log`, `consent-item-replay`,
+- `phase3.mjs`: `service-status`, `palette-source`, `palette-pool`, `palette-end`, `inspector-id`,
+  `inspector-activation`, `pool-initial-0-amount`, `inspector-max`, `inspector-condition`,
+  `inspector-rate`, `node-<id>` (and its handles), `edge-<id>-label`, `canvas`, `diagram-id`,
+  `add-param`, `param-param_1-name`, `validation`; `examples`, `example-commons`, `node-fish-amount`,
+  `param-catch-value`; `session-toggle`, `workshop-dialog`, `workshop-purpose-internal`,
+  `workshop-purpose-research`, `workshop-approval`, `workshop-withdrawal_deadline`, `workshop-title`,
+  `workshop-organiser`, `workshop-contact`, `workshop-save`, `session-role`, `consent-dialog`, `consent-item-log`, `consent-item-replay`,
   `consent-item-share`, `consent-agree`, `logging-badge` (with `data-state`); `speed`, `step`, `play`,
   `pause`, `run-status` (with `data-step`, `data-ended` and `data-transport`); `save-recording`,
   `record-save`, `record-result`, `record-mismatch`, `download-recording`, `share-link`,
   `copy-share-link`, `copy-status`, `share-log-omitted`, `record-close`; `replay-banner`,
   `replay-title`, `canvas` (with `data-readonly`), `replay-play`, `replay-step` (with `data-index` and
   `data-last`), `tab-events`, `events`, `event` (with `data-kind`), `tab-session`, `session-entry`
-  (with `data-role`), `replay-log-omitted`, `export-video`; `library`, `library-kind-project`,
+  (with `data-role`), `replay-log-omitted`, `replay-purpose`, `export-video`; `library`, `library-kind-project`,
   `library-title`, `library-save`, `library-item` (with `data-title`), `library-open`,
   `library-delete`.

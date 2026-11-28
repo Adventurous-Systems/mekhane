@@ -386,17 +386,24 @@ everything logged since logging was switched on, including runs before the recor
 
 ### Status of phase 3
 
-Done on 28 November 2026. `e2e/phase3.mjs` passes against the editor served by the service: the
-commons example is loaded with its catch set to 3, run live over the WebSocket with logging and consent,
-recorded, shared by link, opened with every `/api` request blocked and replayed to the end (fish 0, an
-end event, no request made), and exported as WebM (VP9, 1280 by 720). It runs twice, once with consent
-to logging and replay only (the session log is left out of the link) and once with sharing (it is
-included), and checks that the browser library reopens a project after a reload. `e2e/smoke.mjs` still
-passes.
+Done on 28 November 2026. `e2e/phase3.mjs` passes against the editor served by the service, which is
+PLAN's acceptance test:
 
-Not covered by the script: building the commons model from the palette rather than loading it. The
-palette was checked by hand in phase 3a. The container image's ffmpeg step is untested here (the
-Debian mirror is blocked in this environment).
+1. It builds the commons model in the browser from the palette (nodes, values and connections set by
+   hand, with the parameter catch at 3).
+2. It runs that model live over the WebSocket, with logging under the internal purpose and consent.
+3. It records the run and shares it by link.
+4. It opens the link with every `/api` request blocked and replays it to the end: fish 0, an end event,
+   and no request made.
+5. It exports the replay as WebM (VP9, 1280 by 720).
+
+A second variant loads the commons example with consent to sharing and checks that the session log
+travels in the link. The script also checks that the browser library reopens a project after a reload.
+`e2e/smoke.mjs` still passes. CI builds and runs the container image and converts a WebM to MP4 inside
+it.
+
+Session logging is set up for internal use; the research tier stays off until the ethics process is
+bolted on (`docs/ethics/session-logging.md`).
 
 ## 10. Phase 4: libraries, in iterations
 

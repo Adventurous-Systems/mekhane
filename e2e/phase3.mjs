@@ -1,9 +1,12 @@
-// Phase 3 acceptance test (docs/BUILD_PLAN.md section 9, P3-E): build the commons run in the browser,
-// log it under a role with consent, record it, open the share link in a page where every /api
-// request is blocked, replay it to the end, and export a WebM over 1 KB. Two variants: the role
-// agrees to logging and replay only, so the link must leave the session log out and say so; then
-// the role agrees to sharing as well, so the replay must list its logged actions. Last, a project
-// saved to the local library must reopen after a page reload.
+// Phase 3 acceptance test (docs/BUILD_PLAN.md section 9, P3-E; docs/PLAN.md phase 3): build the
+// commons model in the browser, log it under a role with consent, record it, open the share link in a
+// page where every /api request is blocked, replay it to the end, and export a WebM over 1 KB.
+//
+// Two variants. In the first, the model is built from the palette, every value set in the inspector
+// and every connection drawn by dragging between handles; the role agrees to logging and replay only,
+// so the link must leave the session log out and say so. In the second, the commons example is loaded
+// and the role agrees to sharing as well, so the replay must list its logged actions. Both use the
+// internal purpose. Last, a project saved to the local library must reopen after a page reload.
 //
 // Needs the service on port 8000 and the editor on port 5173 (or MEKHANE_WEB_URL). Uses the
 // Playwright library already installed on the machine; it installs nothing. See e2e/README.md.
@@ -86,11 +89,91 @@ async function openCommons(page) {
   console.log('  loaded the commons example and set catch to 3');
 }
 
-/** Switch logging on, fill the workshop details, and grant consent for the role. */
+/** Wait until the editor has heard from the service. */
+async function waitForService(page) {
+  try {
+    await waitFor(page, () => document.querySelector('[data-testid="service-status"]')?.classList.contains('pill--ok'));
+  } catch {
+    throw new Error(`The service did not answer (status: ${await text(page, 'service-status').catch(() => '?')}). Is mekhane-service running?`);
+  }
+}
+
+/** Add a node from the palette and give it its id in the inspector. */
+async function addNode(page, kind, id) {
+  await page.getByTestId(`palette-${kind}`).click();
+  const box = page.getByTestId('inspector-id');
+  await box.fill(id);
+  await box.press('Enter');
+  await page.getByTestId(`node-${id}`).waitFor({ state: 'visible' });
+}
+
+/** Draw a resource connection by dragging from one node's handle to another's, then set its rate. */
+async function connect(page, from, to, rate) {
+  const before = await page.locator('[data-testid^="edge-"][data-testid$="-label"]').count();
+  await page.getByTestId(`node-${from}`).hover();
+  const a = await page.locator(`${testid(`node-${from}`)} .react-flow__handle.source`).boundingBox();
+  const b = await page.locator(`${testid(`node-${to}`)} .react-flow__handle.target`).boundingBox();
+  check(a && b, `The handles of ${from} or ${to} are not on screen`);
+  await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+  await page.mouse.down();
+  await page.mouse.move((a.x + b.x) / 2, (a.y + b.y) / 2 + 20, { steps: 8 });
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 8 });
+  await page.mouse.up();
+  await waitFor(page, (n) => document.querySelectorAll('[data-testid^="edge-"][data-testid$="-label"]').length > n, before);
+  // The new connection is selected, so the inspector edits it.
+  await page.getByTestId('inspector-rate').fill(rate);
+}
+
+/** Build the commons model from the palette, as a person would, with catch set to 3. */
+async function buildCommons(page) {
+  await page.goto(URL);
+  await waitForService(page);
+  await addNode(page, 'source', 'regrowth');
+  await page.getByTestId('inspector-activation').selectOption('automatic');
+  await addNode(page, 'pool', 'fish');
+  await page.getByTestId('pool-initial-0-amount').fill('20');
+  await page.getByTestId('inspector-max').fill('40');
+  for (const boat of ['boat_a', 'boat_b']) {
+    await addNode(page, 'pool', boat);
+    await page.getByTestId('inspector-activation').selectOption('automatic');
+  }
+  await addNode(page, 'end', 'collapse');
+  await page.getByTestId('inspector-condition').fill('fish == 0');
+  console.log('  built the nodes from the palette: regrowth, fish, boat_a, boat_b, collapse');
+
+  // Clicking empty canvas clears the selection, so the inspector shows the diagram's settings.
+  await page.locator(`${testid('canvas')} .react-flow__pane`).click({ position: { x: 24, y: 24 } });
+  await page.getByTestId('diagram-id').fill('commons');
+  await page.getByTestId('diagram-id').press('Enter');
+  await page.getByTestId('add-param').click();
+  await page.getByTestId('param-param_1-name').fill('catch');
+  await page.getByTestId('param-param_1-name').press('Enter');
+  await page.getByTestId('param-catch-value').fill('3');
+  console.log('  set the diagram id to commons and added the parameter catch = 3');
+
+  await connect(page, 'regrowth', 'fish', 'fish / 5');
+  await connect(page, 'fish', 'boat_a', '$catch');
+  await connect(page, 'fish', 'boat_b', '$catch');
+  console.log('  drew regrowth -> fish at fish / 5, fish -> boat_a and fish -> boat_b at $catch');
+  await page.locator(`${testid('canvas')} .react-flow__pane`).click({ position: { x: 24, y: 24 } });
+  try {
+    await waitFor(page, () => document.querySelector('[data-testid="validation"]')?.textContent?.trim() === 'valid');
+  } catch {
+    throw new Error(`The built diagram is not valid: ${await text(page, 'validation').catch(() => '?')}`);
+  }
+  check(await text(page, 'node-fish-amount') === '20', 'The built pool fish does not start at 20');
+  console.log('  the service finds the built diagram valid; fish reads 20');
+}
+
+/** Switch logging on for an internal session, fill its details, and grant consent for the role. */
 async function startLogging(page, items) {
   // The switch stays off until the workshop details are saved, so click it rather than check it.
   await page.getByTestId('session-toggle').click();
   await page.getByTestId('workshop-dialog').waitFor({ state: 'visible' });
+  check(await page.getByTestId('workshop-purpose-internal').isChecked(), 'The session purpose does not default to internal');
+  const research = await page.getByTestId('workshop-purpose-research').isDisabled() ? 'research is switched off' : 'research is available';
+  check(!(await page.getByTestId('workshop-approval').count()), 'An internal session asks for an approval reference');
+  check(!(await page.getByTestId('workshop-withdrawal_deadline').count()), 'An internal session asks for a withdrawal deadline');
   await page.getByTestId('workshop-title').fill('Phase 3 acceptance workshop');
   await page.getByTestId('workshop-organiser').fill('mekhane test team');
   await page.getByTestId('workshop-contact').fill('test@example.org');
@@ -103,7 +186,7 @@ async function startLogging(page, items) {
   for (const key of items) await page.getByTestId(`consent-item-${key}`).check();
   await page.getByTestId('consent-agree').click();
   await waitFor(page, () => document.querySelector('[data-testid="logging-badge"]')?.dataset.state === 'on');
-  console.log(`  logging as ${ROLE}, consent: ${items.join(', ')} (badge: ${await text(page, 'logging-badge')})`);
+  console.log(`  internal session (${research}); logging as ${ROLE}, consent: ${items.join(', ')} (badge: ${await text(page, 'logging-badge')})`);
 }
 
 /** One Step, then Play until LIVE_STEPS steps have run or the run ends. */
@@ -182,7 +265,9 @@ async function replay(link, { expectSession }) {
     const entries = await page.locator(`${testid('session-entry')}[data-role="${ROLE}"]`).count();
     check(entries > 0, `The replay lists no session entry for ${ROLE}`);
     check(!(await page.getByTestId('replay-log-omitted').count()), 'The replay says the session log was left out, though it is there');
-    console.log(`  the replay lists ${entries} session entr${entries === 1 ? 'y' : 'ies'} for ${ROLE}`);
+    const purpose = await text(page, 'replay-purpose');
+    check(purpose.startsWith('Internal'), `The replay's consent summary gives the purpose as "${purpose}", not internal`);
+    console.log(`  the replay lists ${entries} session entr${entries === 1 ? 'y' : 'ies'} for ${ROLE}; purpose: ${purpose}`);
   } else {
     check(!(await page.getByTestId('tab-session').count()), 'The replay lists session entries, though the role did not agree to sharing');
     check(await page.getByTestId('replay-log-omitted').isVisible(), 'The replay does not say the session log was left out');
@@ -205,10 +290,11 @@ async function replay(link, { expectSession }) {
   await page.close();
 }
 
-async function variant(name, items, expectSession) {
+async function variant(name, build, items, expectSession) {
   console.log(`Variant: ${name}`);
   const page = await newPage();
-  await openCommons(page);
+  if (build === 'palette') await buildCommons(page);
+  else await openCommons(page);
   await startLogging(page, items);
   await runLive(page);
   const link = await record(page, { expectOmitted: !expectSession });
@@ -244,11 +330,11 @@ async function library(page) {
 let failed = false;
 try {
   console.log(`Opening ${URL}`);
-  await variant('consent to logging and replay only', ['log', 'replay'], false);
-  const page = await variant('consent to sharing as well', ['log', 'replay', 'share'], true);
+  await variant('built from the palette; consent to logging and replay only', 'palette', ['log', 'replay'], false);
+  const page = await variant('the commons example; consent to sharing as well', 'example', ['log', 'replay', 'share'], true);
   await library(page);
   check(pageErrors.length === 0, `The pages raised errors: ${pageErrors.join(' | ')}`);
-  console.log('PASS: recorded, shared by link, replayed with /api blocked to fish 0 and an end event, exported a WebM over 1 KB; consent governs the session log in the link; the library reopens a project after a reload');
+  console.log('PASS: built the commons model in the browser, recorded it, shared it by link, replayed it with /api blocked to fish 0 and an end event, and exported a WebM over 1 KB; consent governs the session log in the link; the library reopens a project after a reload');
 } catch (e) {
   failed = true;
   const shot = join(tmpdir(), `mekhane-phase3-${Date.now()}.png`);

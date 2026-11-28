@@ -133,7 +133,7 @@ export. Verify is disabled once the service is known to be unreachable. Edit a c
 with the project in the editor.
 
 The replay panel lists the run's details, offers the file and a share link again (under the same
-consent rule), shows the workshop details and a consent summary per role, and has Compare: Compare
+consent rule), shows the session's purpose and details and a consent summary per role, and has Compare: Compare
 with... loads a second recording, its lines are drawn dashed over the first in the same colours, and
 the panel says either "identical" or the first step whose state event differs. When the recording
 carries a session log, a Session tab beside the events lists each entry (step, time, role, action) and
@@ -152,12 +152,22 @@ the service's own message is shown if it refuses, for example 503 without ffmpeg
 
 ### Session log and consent
 
-For workshops (see `docs/ethics/session-logging.md`). Tick Log session in the run bar: the
-facilitator first fills in the workshop details (title, organiser and contact required; approval
-reference, withdrawal deadline and retention date optional). Type the role acting now, such as
-"Hub A". Before anything is logged under a role, it is shown the consent wording from `/api/consent`,
-word for word with the workshop details filled in (a blank optional detail shows as "[not stated]"),
-with its four statements as tick boxes, required ones marked, and the team box. Agree is enabled once
+For workshops (see `docs/ethics/session-logging.md`, which sets out two tiers). Tick Log session in
+the run bar: the facilitator first chooses the purpose and fills in the session details.
+
+- **Internal session** is selected by default and is the tier in use: title, organiser and contact
+  are required, and the deletion date is optional.
+- **Research session** stays disabled, with the reason ("needs the ethics process; see
+  docs/ethics/session-logging.md"), unless `/api/health` reports `research_mode` (the service runs
+  with `MEKHANE_RESEARCH_MODE=on`). For research the approval reference is required.
+
+The form asks only for the details the chosen wording names (its `placeholders`), so an internal
+session is not asked for a withdrawal deadline or an approval reference. The purpose is kept in the
+session details and sent to `/api/record` inside `workshop`. Type the role acting now, such as
+"Hub A". Before anything is logged under a role, it is shown the consent wording for the session's
+purpose from `/api/consent?purpose=internal|research`, word for word with the session details filled
+in (a blank optional detail shows as "[not stated]"), with its statements as tick boxes, required ones
+marked, and the team box. Agree is enabled once
 the required statements are ticked and records a grant with the ticked statements, the team box and
 the wording's fingerprint; Do not record this role records nothing and logs nothing for that role.
 
