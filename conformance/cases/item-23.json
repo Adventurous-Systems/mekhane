@@ -1,0 +1,390 @@
+{
+  "id": "item-23",
+  "rule": "16.15, 16.8, Q24, Q25, D13",
+  "title": "The tokenising example of 16.15: a one-to-one converter keeps the id and changes the type; attributes are kept, defaulted and dropped",
+  "derivation": "mint is one-to-one: among its item connections, take (in) and issue (out) are the only ones, each with literal rate 1; fee is fungible and does not count. Step 0 (mint is pull-all): it takes b1 and 2 cash; b1 leaves along issue as a token with the same id. At commit: no incoming set; type becomes token; grade a is kept because token declares an enum grade with the value a; storey and ifc_type are dropped (token does not declare them); mass_kg is new, so its default 0, then the outgoing set makes it 120; status takes its default, the first value, listed. So b1 = token {grade a, mass_kg 120, status listed}. yard = [b2]; cash 5 - 2 = 3; registry = [b1]. Step 1: the same for b2. Its grade c is not a value of token's grade, so it takes token's default, b. b2 = token {grade b, mass_kg 120, status listed}. yard empty; cash 1; registry = [b1, b2]. Step 2: yard is empty and cash holds 1 < 2, so the converter does nothing. Conservation counts step 0 as one beam destroyed and one token created (16.14).",
+  "diagram": {
+    "schema_version": "0.2",
+    "id": "tokenise",
+    "resolution": "sorted",
+    "types": {
+      "beam": {
+        "kind": "item",
+        "attributes": {
+          "grade": {
+            "type": "enum",
+            "values": [
+              "a",
+              "b",
+              "c"
+            ],
+            "default": "c"
+          },
+          "storey": {
+            "type": "int"
+          },
+          "ifc_type": {
+            "type": "string"
+          }
+        }
+      },
+      "token": {
+        "kind": "item",
+        "attributes": {
+          "grade": {
+            "type": "enum",
+            "values": [
+              "a",
+              "b"
+            ],
+            "default": "b"
+          },
+          "mass_kg": {
+            "type": "int"
+          },
+          "status": {
+            "type": "enum",
+            "values": [
+              "listed",
+              "sold"
+            ]
+          }
+        }
+      }
+    },
+    "nodes": [
+      {
+        "id": "yard",
+        "kind": "pool",
+        "initial": {
+          "beam": [
+            {
+              "id": "b1",
+              "attrs": {
+                "grade": "a",
+                "storey": 1,
+                "ifc_type": "IfcBeam"
+              }
+            },
+            {
+              "id": "b2",
+              "attrs": {
+                "grade": "c",
+                "storey": 2,
+                "ifc_type": "IfcBeam"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "cash",
+        "kind": "pool",
+        "initial": {
+          "_": 5
+        }
+      },
+      {
+        "id": "mint",
+        "kind": "converter",
+        "activation": "automatic"
+      },
+      {
+        "id": "registry",
+        "kind": "pool"
+      }
+    ],
+    "connections": [
+      {
+        "id": "take",
+        "kind": "resource",
+        "from": "yard",
+        "to": "mint",
+        "type": "beam",
+        "rate": "1"
+      },
+      {
+        "id": "fee",
+        "kind": "resource",
+        "from": "cash",
+        "to": "mint",
+        "rate": "2"
+      },
+      {
+        "id": "issue",
+        "kind": "resource",
+        "from": "mint",
+        "to": "registry",
+        "type": "token",
+        "rate": "1",
+        "set": {
+          "mass_kg": "120"
+        }
+      }
+    ]
+  },
+  "seed": 0,
+  "steps": 3,
+  "expect": {
+    "amounts": {
+      "-1": {
+        "yard": {
+          "beam": 2
+        },
+        "cash": {
+          "_": 5
+        },
+        "registry": 0
+      },
+      "0": {
+        "yard": {
+          "beam": 1
+        },
+        "cash": {
+          "_": 3
+        },
+        "registry": {
+          "token": 1
+        }
+      },
+      "1": {
+        "yard": 0,
+        "cash": {
+          "_": 1
+        },
+        "registry": {
+          "token": 2
+        }
+      },
+      "2": {
+        "yard": 0,
+        "cash": {
+          "_": 1
+        },
+        "registry": {
+          "token": 2
+        }
+      }
+    },
+    "held": {
+      "-1": {
+        "yard": {
+          "beam": [
+            "b1",
+            "b2"
+          ]
+        },
+        "registry": {}
+      },
+      "0": {
+        "yard": {
+          "beam": [
+            "b2"
+          ]
+        },
+        "registry": {
+          "token": [
+            "b1"
+          ]
+        }
+      },
+      "1": {
+        "yard": {},
+        "registry": {
+          "token": [
+            "b1",
+            "b2"
+          ]
+        }
+      },
+      "2": {
+        "yard": {},
+        "registry": {
+          "token": [
+            "b1",
+            "b2"
+          ]
+        }
+      }
+    },
+    "items": {
+      "-1": {
+        "b1": {
+          "type": "beam",
+          "attrs": {
+            "grade": "a",
+            "storey": 1,
+            "ifc_type": "IfcBeam"
+          }
+        },
+        "b2": {
+          "type": "beam",
+          "attrs": {
+            "grade": "c",
+            "storey": 2,
+            "ifc_type": "IfcBeam"
+          }
+        }
+      },
+      "0": {
+        "b1": {
+          "type": "token",
+          "attrs": {
+            "grade": "a",
+            "mass_kg": 120,
+            "status": "listed"
+          }
+        },
+        "b2": {
+          "type": "beam",
+          "attrs": {
+            "grade": "c",
+            "storey": 2,
+            "ifc_type": "IfcBeam"
+          }
+        }
+      },
+      "1": {
+        "b1": {
+          "type": "token",
+          "attrs": {
+            "grade": "a",
+            "mass_kg": 120,
+            "status": "listed"
+          }
+        },
+        "b2": {
+          "type": "token",
+          "attrs": {
+            "grade": "b",
+            "mass_kg": 120,
+            "status": "listed"
+          }
+        }
+      },
+      "2": {
+        "b1": {
+          "type": "token",
+          "attrs": {
+            "grade": "a",
+            "mass_kg": 120,
+            "status": "listed"
+          }
+        },
+        "b2": {
+          "type": "token",
+          "attrs": {
+            "grade": "b",
+            "mass_kg": 120,
+            "status": "listed"
+          }
+        }
+      }
+    },
+    "events_include": [
+      {
+        "kind": "flow",
+        "step": 0,
+        "conn": "take",
+        "type": "beam",
+        "items": [
+          "b1"
+        ],
+        "amount": 1
+      },
+      {
+        "kind": "flow",
+        "step": 0,
+        "conn": "fee",
+        "type": "_",
+        "amount": 2
+      },
+      {
+        "kind": "flow",
+        "step": 0,
+        "conn": "issue",
+        "type": "token",
+        "items": [
+          "b1"
+        ],
+        "amount": 1,
+        "set": {
+          "grade": "a",
+          "mass_kg": 120,
+          "status": "listed"
+        }
+      },
+      {
+        "kind": "state",
+        "step": 0,
+        "held": {
+          "registry": {
+            "token": [
+              "b1"
+            ]
+          },
+          "yard": {
+            "beam": [
+              "b2"
+            ]
+          }
+        }
+      },
+      {
+        "kind": "flow",
+        "step": 1,
+        "conn": "take",
+        "type": "beam",
+        "items": [
+          "b2"
+        ],
+        "amount": 1
+      },
+      {
+        "kind": "flow",
+        "step": 1,
+        "conn": "issue",
+        "type": "token",
+        "items": [
+          "b2"
+        ],
+        "amount": 1,
+        "set": {
+          "grade": "b",
+          "mass_kg": 120,
+          "status": "listed"
+        }
+      },
+      {
+        "kind": "state",
+        "step": 1,
+        "held": {
+          "registry": {
+            "token": [
+              "b1",
+              "b2"
+            ]
+          }
+        }
+      }
+    ],
+    "properties": [
+      {
+        "kind": "identity"
+      },
+      {
+        "kind": "conservation"
+      },
+      {
+        "kind": "deterministic"
+      },
+      {
+        "kind": "no_event",
+        "match": {
+          "kind": "flow",
+          "step": 2
+        }
+      }
+    ]
+  }
+}

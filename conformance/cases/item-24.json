@@ -1,0 +1,244 @@
+{
+  "id": "item-24",
+  "rule": "16.8, Q24, Q25",
+  "title": "A one-to-one converter between connections of the same type keeps every attribute, then applies set",
+  "derivation": "conv has one item connection in (take, beam, rate 1, set storey 5) and one out (give, beam, rate 1, set grade b): it is one-to-one. yard = [b1 {a, storey 1, IfcBeam}, b2 {c, storey 2, IfcColumn}]. Step 0: b1 is taken and leaves with the same id. At commit, in order: (1) take's set gives storey 5; (2) type beam again; (3) every attribute is kept, since the new type declares the same names and types and grade a is a declared value; (4) give's set makes grade b. So b1 = {grade b, storey 5, ifc_type IfcBeam}. Step 1: b2 = {grade b, storey 5, ifc_type IfcColumn}. Step 2: yard empty, nothing happens. Events: take carries set {storey: 5}; give carries the item's full attributes: {grade: b, storey: 5, ifc_type: IfcBeam}. out = [b1, b2].",
+  "diagram": {
+    "schema_version": "0.2",
+    "id": "item_24",
+    "resolution": "sorted",
+    "types": {
+      "beam": {
+        "kind": "item",
+        "attributes": {
+          "grade": {
+            "type": "enum",
+            "values": [
+              "a",
+              "b",
+              "c"
+            ],
+            "default": "c"
+          },
+          "storey": {
+            "type": "int"
+          },
+          "ifc_type": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "nodes": [
+      {
+        "id": "yard",
+        "kind": "pool",
+        "initial": {
+          "beam": [
+            {
+              "id": "b1",
+              "attrs": {
+                "grade": "a",
+                "storey": 1,
+                "ifc_type": "IfcBeam"
+              }
+            },
+            {
+              "id": "b2",
+              "attrs": {
+                "grade": "c",
+                "storey": 2,
+                "ifc_type": "IfcColumn"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "conv",
+        "kind": "converter",
+        "activation": "automatic"
+      },
+      {
+        "id": "out",
+        "kind": "pool"
+      }
+    ],
+    "connections": [
+      {
+        "id": "take",
+        "kind": "resource",
+        "from": "yard",
+        "to": "conv",
+        "type": "beam",
+        "rate": "1",
+        "set": {
+          "storey": "5"
+        }
+      },
+      {
+        "id": "give",
+        "kind": "resource",
+        "from": "conv",
+        "to": "out",
+        "type": "beam",
+        "rate": "1",
+        "set": {
+          "grade": "b"
+        }
+      }
+    ]
+  },
+  "seed": 0,
+  "steps": 3,
+  "expect": {
+    "amounts": {
+      "-1": {
+        "yard": 2,
+        "out": 0
+      },
+      "0": {
+        "yard": 1,
+        "out": 1
+      },
+      "1": {
+        "yard": 0,
+        "out": 2
+      },
+      "2": {
+        "yard": 0,
+        "out": 2
+      }
+    },
+    "held": {
+      "0": {
+        "yard": {
+          "beam": [
+            "b2"
+          ]
+        },
+        "out": {
+          "beam": [
+            "b1"
+          ]
+        }
+      },
+      "1": {
+        "yard": {},
+        "out": {
+          "beam": [
+            "b1",
+            "b2"
+          ]
+        }
+      }
+    },
+    "items": {
+      "-1": {
+        "b1": {
+          "type": "beam",
+          "attrs": {
+            "grade": "a",
+            "storey": 1,
+            "ifc_type": "IfcBeam"
+          }
+        }
+      },
+      "0": {
+        "b1": {
+          "type": "beam",
+          "attrs": {
+            "grade": "b",
+            "storey": 5,
+            "ifc_type": "IfcBeam"
+          }
+        },
+        "b2": {
+          "type": "beam",
+          "attrs": {
+            "grade": "c",
+            "storey": 2,
+            "ifc_type": "IfcColumn"
+          }
+        }
+      },
+      "1": {
+        "b1": {
+          "type": "beam",
+          "attrs": {
+            "grade": "b",
+            "storey": 5,
+            "ifc_type": "IfcBeam"
+          }
+        },
+        "b2": {
+          "type": "beam",
+          "attrs": {
+            "grade": "b",
+            "storey": 5,
+            "ifc_type": "IfcColumn"
+          }
+        }
+      }
+    },
+    "events_include": [
+      {
+        "kind": "flow",
+        "step": 0,
+        "conn": "take",
+        "items": [
+          "b1"
+        ],
+        "amount": 1,
+        "set": {
+          "storey": 5
+        }
+      },
+      {
+        "kind": "flow",
+        "step": 0,
+        "conn": "give",
+        "items": [
+          "b1"
+        ],
+        "amount": 1,
+        "set": {
+          "grade": "b",
+          "storey": 5,
+          "ifc_type": "IfcBeam"
+        }
+      },
+      {
+        "kind": "flow",
+        "step": 1,
+        "conn": "give",
+        "items": [
+          "b2"
+        ],
+        "set": {
+          "grade": "b",
+          "storey": 5,
+          "ifc_type": "IfcColumn"
+        }
+      }
+    ],
+    "properties": [
+      {
+        "kind": "identity"
+      },
+      {
+        "kind": "conservation"
+      },
+      {
+        "kind": "deterministic"
+      },
+      {
+        "kind": "no_event",
+        "match": {
+          "kind": "flow",
+          "step": 2
+        }
+      }
+    ]
+  }
+}

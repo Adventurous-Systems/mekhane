@@ -1,0 +1,74 @@
+{
+  "id": "item-invalid-49",
+  "rule": "16.13, 16.2",
+  "title": "Rejected: an item id longer than 64 characters",
+  "derivation": "yard lists an id of 65 characters; the limit is 64. Every other part of the diagram is valid, so validation must reject it for this reason alone.",
+  "diagram": {
+    "schema_version": "0.2",
+    "id": "inv",
+    "resolution": "sorted",
+    "types": {
+      "beam": {
+        "kind": "item",
+        "attributes": {
+          "grade": {
+            "type": "enum",
+            "values": [
+              "a",
+              "b",
+              "c"
+            ],
+            "default": "c"
+          },
+          "storey": {
+            "type": "int"
+          },
+          "tag": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "nodes": [
+      {
+        "id": "yard",
+        "kind": "pool",
+        "initial": {
+          "beam": [
+            {
+              "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            }
+          ]
+        }
+      },
+      {
+        "id": "site",
+        "kind": "pool",
+        "activation": "automatic"
+      }
+    ],
+    "connections": [
+      {
+        "id": "mv",
+        "kind": "resource",
+        "from": "yard",
+        "to": "site",
+        "type": "beam",
+        "rate": "1",
+        "filter": "@grade == 'a'",
+        "order": [
+          {
+            "by": "storey",
+            "dir": "asc"
+          }
+        ],
+        "set": {
+          "grade": "b"
+        }
+      }
+    ]
+  },
+  "seed": 0,
+  "steps": 1,
+  "error": "diagram"
+}

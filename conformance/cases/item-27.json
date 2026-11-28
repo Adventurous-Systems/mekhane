@@ -1,0 +1,176 @@
+{
+  "id": "item-27",
+  "rule": "16.5, Q20, Q21",
+  "title": "A filter compares a string attribute with a text literal, combined with and, or and not",
+  "derivation": "Filter: @ifc_type == 'IfcBeam' and not @storey == 1 or @ifc_type == 'IfcSlab'. By Q20, or is loosest, then and, then not, then comparison, so this is ((A and (not B)) or C) with A = ifc_type is IfcBeam, B = storey is 1, C = ifc_type is IfcSlab. yard = [b1 IfcBeam s1, b2 IfcColumn s1, b3 IfcBeam s2, b4 IfcSlab s3, b5 IfcBeam s3, b6 IfcColumn s2]. b1: A 1, B 1, so A and not B = 0, C 0: no. b2: A 0, C 0: no. b3: A 1, B 0: yes. b4: A 0, C 1: yes. b5: A 1, B 0: yes. b6: A 0, C 0: no. mv has rate all, so step 0 moves b3, b4, b5 in pool order. yard keeps b1, b2, b6. Step 1: no candidates, nothing moves.",
+  "diagram": {
+    "schema_version": "0.2",
+    "id": "item_27",
+    "resolution": "sorted",
+    "types": {
+      "part": {
+        "kind": "item",
+        "attributes": {
+          "ifc_type": {
+            "type": "string"
+          },
+          "storey": {
+            "type": "int"
+          }
+        }
+      }
+    },
+    "nodes": [
+      {
+        "id": "yard",
+        "kind": "pool",
+        "initial": {
+          "part": [
+            {
+              "id": "b1",
+              "attrs": {
+                "ifc_type": "IfcBeam",
+                "storey": 1
+              }
+            },
+            {
+              "id": "b2",
+              "attrs": {
+                "ifc_type": "IfcColumn",
+                "storey": 1
+              }
+            },
+            {
+              "id": "b3",
+              "attrs": {
+                "ifc_type": "IfcBeam",
+                "storey": 2
+              }
+            },
+            {
+              "id": "b4",
+              "attrs": {
+                "ifc_type": "IfcSlab",
+                "storey": 3
+              }
+            },
+            {
+              "id": "b5",
+              "attrs": {
+                "ifc_type": "IfcBeam",
+                "storey": 3
+              }
+            },
+            {
+              "id": "b6",
+              "attrs": {
+                "ifc_type": "IfcColumn",
+                "storey": 2
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "site",
+        "kind": "pool",
+        "activation": "automatic"
+      }
+    ],
+    "connections": [
+      {
+        "id": "mv",
+        "kind": "resource",
+        "from": "yard",
+        "to": "site",
+        "type": "part",
+        "rate": "all",
+        "filter": "@ifc_type == 'IfcBeam' and not @storey == 1 or @ifc_type == 'IfcSlab'"
+      }
+    ]
+  },
+  "seed": 0,
+  "steps": 2,
+  "expect": {
+    "amounts": {
+      "-1": {
+        "yard": 6,
+        "site": 0
+      },
+      "0": {
+        "yard": 3,
+        "site": 3
+      },
+      "1": {
+        "yard": 3,
+        "site": 3
+      }
+    },
+    "held": {
+      "0": {
+        "yard": {
+          "part": [
+            "b1",
+            "b2",
+            "b6"
+          ]
+        },
+        "site": {
+          "part": [
+            "b3",
+            "b4",
+            "b5"
+          ]
+        }
+      },
+      "1": {
+        "yard": {
+          "part": [
+            "b1",
+            "b2",
+            "b6"
+          ]
+        },
+        "site": {
+          "part": [
+            "b3",
+            "b4",
+            "b5"
+          ]
+        }
+      }
+    },
+    "events_include": [
+      {
+        "kind": "flow",
+        "step": 0,
+        "conn": "mv",
+        "type": "part",
+        "items": [
+          "b3",
+          "b4",
+          "b5"
+        ],
+        "amount": 3
+      }
+    ],
+    "properties": [
+      {
+        "kind": "identity"
+      },
+      {
+        "kind": "conservation"
+      },
+      {
+        "kind": "deterministic"
+      },
+      {
+        "kind": "no_event",
+        "match": {
+          "kind": "flow",
+          "step": 1
+        }
+      }
+    ]
+  }
+}

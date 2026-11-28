@@ -1,0 +1,219 @@
+{
+  "id": "item-19",
+  "rule": "16.5, 16.6, 6.7, Q12",
+  "title": "A trader swaps a named item for a fungible amount, both legs or neither; a leg may carry a filter",
+  "derivation": "t is an automatic trader. Leg 0 (conn t[0]): seller to buyer, beam, rate 1, filter @storey >= 2. Leg 1 (conn t[1]): buyer to seller, cash, rate 3. seller = [b1 s1, b2 s2, b3 s3]; buyer holds 5 cash. Step 0: leg 0's candidates are b2, b3 (storey >= 2); taking the first 1 gives b2. Leg 1: buyer has 5 cash, needs 3. Both can move in full, so both move: seller = [b1, b3] with 3 cash; buyer = [b2] with 2 cash. Step 1: leg 0 could take b3, but leg 1 needs 3 and buyer holds only 2, so neither moves. Step 2: the same. State is unchanged after step 0.",
+  "diagram": {
+    "schema_version": "0.2",
+    "id": "item_19",
+    "resolution": "sorted",
+    "types": {
+      "beam": {
+        "kind": "item",
+        "attributes": {
+          "grade": {
+            "type": "enum",
+            "values": [
+              "a",
+              "b",
+              "c"
+            ],
+            "default": "c"
+          },
+          "storey": {
+            "type": "int"
+          }
+        }
+      }
+    },
+    "nodes": [
+      {
+        "id": "seller",
+        "kind": "pool",
+        "initial": {
+          "beam": [
+            {
+              "id": "b1",
+              "attrs": {
+                "storey": 1
+              }
+            },
+            {
+              "id": "b2",
+              "attrs": {
+                "storey": 2
+              }
+            },
+            {
+              "id": "b3",
+              "attrs": {
+                "storey": 3
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "buyer",
+        "kind": "pool",
+        "initial": {
+          "cash": 5
+        }
+      },
+      {
+        "id": "t",
+        "kind": "trader",
+        "activation": "automatic",
+        "legs": [
+          {
+            "from": "seller",
+            "to": "buyer",
+            "type": "beam",
+            "rate": "1",
+            "filter": "@storey >= 2"
+          },
+          {
+            "from": "buyer",
+            "to": "seller",
+            "type": "cash",
+            "rate": "3"
+          }
+        ]
+      }
+    ],
+    "connections": []
+  },
+  "seed": 0,
+  "steps": 3,
+  "expect": {
+    "amounts": {
+      "-1": {
+        "seller": {
+          "beam": 3
+        },
+        "buyer": {
+          "cash": 5
+        }
+      },
+      "0": {
+        "seller": {
+          "beam": 2,
+          "cash": 3
+        },
+        "buyer": {
+          "beam": 1,
+          "cash": 2
+        }
+      },
+      "1": {
+        "seller": {
+          "beam": 2,
+          "cash": 3
+        },
+        "buyer": {
+          "beam": 1,
+          "cash": 2
+        }
+      },
+      "2": {
+        "seller": {
+          "beam": 2,
+          "cash": 3
+        },
+        "buyer": {
+          "beam": 1,
+          "cash": 2
+        }
+      }
+    },
+    "held": {
+      "0": {
+        "seller": {
+          "beam": [
+            "b1",
+            "b3"
+          ]
+        },
+        "buyer": {
+          "beam": [
+            "b2"
+          ]
+        }
+      },
+      "1": {
+        "seller": {
+          "beam": [
+            "b1",
+            "b3"
+          ]
+        },
+        "buyer": {
+          "beam": [
+            "b2"
+          ]
+        }
+      },
+      "2": {
+        "seller": {
+          "beam": [
+            "b1",
+            "b3"
+          ]
+        },
+        "buyer": {
+          "beam": [
+            "b2"
+          ]
+        }
+      }
+    },
+    "events_include": [
+      {
+        "kind": "flow",
+        "step": 0,
+        "conn": "t[0]",
+        "from": "seller",
+        "to": "buyer",
+        "type": "beam",
+        "items": [
+          "b2"
+        ],
+        "amount": 1
+      },
+      {
+        "kind": "flow",
+        "step": 0,
+        "conn": "t[1]",
+        "from": "buyer",
+        "to": "seller",
+        "type": "cash",
+        "amount": 3
+      }
+    ],
+    "properties": [
+      {
+        "kind": "identity"
+      },
+      {
+        "kind": "conservation"
+      },
+      {
+        "kind": "deterministic"
+      },
+      {
+        "kind": "no_event",
+        "match": {
+          "kind": "flow",
+          "step": 1
+        }
+      },
+      {
+        "kind": "no_event",
+        "match": {
+          "kind": "flow",
+          "step": 2
+        }
+      }
+    ]
+  }
+}

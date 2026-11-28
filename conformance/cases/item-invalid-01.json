@@ -1,0 +1,47 @@
+{
+  "id": "item-invalid-01",
+  "rule": "16.13, D19",
+  "title": "Rejected: types in a diagram whose schema_version is 0.1",
+  "derivation": "The diagram is a plain valid 0.1 diagram except that it has a types field, which only 0.2 allows. Every other part of the diagram is valid, so validation must reject it for this reason alone.",
+  "diagram": {
+    "schema_version": "0.1",
+    "id": "inv",
+    "resolution": "sorted",
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "pool",
+        "initial": {
+          "_": 2
+        }
+      },
+      {
+        "id": "b",
+        "kind": "pool",
+        "activation": "automatic"
+      }
+    ],
+    "connections": [
+      {
+        "id": "f",
+        "kind": "resource",
+        "from": "a",
+        "to": "b",
+        "rate": "1"
+      }
+    ],
+    "types": {
+      "beam": {
+        "kind": "item",
+        "attributes": {
+          "storey": {
+            "type": "int"
+          }
+        }
+      }
+    }
+  },
+  "seed": 0,
+  "steps": 1,
+  "error": "diagram"
+}

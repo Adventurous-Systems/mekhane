@@ -1,0 +1,172 @@
+{
+  "id": "item-16",
+  "rule": "16.8, 6.5, D6, 8.3",
+  "title": "A gate without room loses the item, and the loss names it",
+  "derivation": "yard (automatic, push) holds [b1, b2, b3] and pushes rate 3 along in into the deterministic gate g. g has one outgoing connection out (weight 1) to box, which has max 2. Step 0: the gate receives b1, b2, b3 in that order and deals each along out. Room in box: b1 finds 2 - 0 = 2 and goes; b2 finds 2 - 1 = 1 and goes; b3 finds 0, so it is destroyed with a loss event naming b3. box = [b1, b2], yard empty, b3 not live. Flows: in carries [b1, b2, b3] (3); out carries [b1, b2] (2); loss: node g, type beam, amount 1, items [b3]. Balance 3 = 2 + 1. Step 1: nothing is left.",
+  "diagram": {
+    "schema_version": "0.2",
+    "id": "item_16",
+    "resolution": "sorted",
+    "types": {
+      "beam": {
+        "kind": "item",
+        "attributes": {
+          "grade": {
+            "type": "enum",
+            "values": [
+              "a",
+              "b",
+              "c"
+            ],
+            "default": "c"
+          },
+          "storey": {
+            "type": "int"
+          }
+        }
+      }
+    },
+    "nodes": [
+      {
+        "id": "yard",
+        "kind": "pool",
+        "mode": "push",
+        "activation": "automatic",
+        "initial": {
+          "beam": [
+            {
+              "id": "b1"
+            },
+            {
+              "id": "b2"
+            },
+            {
+              "id": "b3"
+            }
+          ]
+        }
+      },
+      {
+        "id": "g",
+        "kind": "gate",
+        "distribution": "deterministic"
+      },
+      {
+        "id": "box",
+        "kind": "pool",
+        "max": 2
+      }
+    ],
+    "connections": [
+      {
+        "id": "in",
+        "kind": "resource",
+        "from": "yard",
+        "to": "g",
+        "type": "beam",
+        "rate": "3"
+      },
+      {
+        "id": "out",
+        "kind": "resource",
+        "from": "g",
+        "to": "box",
+        "type": "beam",
+        "rate": "1"
+      }
+    ]
+  },
+  "seed": 0,
+  "steps": 2,
+  "expect": {
+    "amounts": {
+      "-1": {
+        "yard": 3,
+        "box": 0
+      },
+      "0": {
+        "yard": 0,
+        "box": 2
+      },
+      "1": {
+        "yard": 0,
+        "box": 2
+      }
+    },
+    "held": {
+      "0": {
+        "yard": {},
+        "box": {
+          "beam": [
+            "b1",
+            "b2"
+          ]
+        }
+      },
+      "1": {
+        "box": {
+          "beam": [
+            "b1",
+            "b2"
+          ]
+        }
+      }
+    },
+    "items": {
+      "0": {
+        "b3": null,
+        "b1": {
+          "type": "beam"
+        }
+      }
+    },
+    "events_include": [
+      {
+        "kind": "flow",
+        "step": 0,
+        "conn": "in",
+        "items": [
+          "b1",
+          "b2",
+          "b3"
+        ],
+        "amount": 3
+      },
+      {
+        "kind": "flow",
+        "step": 0,
+        "conn": "out",
+        "items": [
+          "b1",
+          "b2"
+        ],
+        "amount": 2
+      },
+      {
+        "kind": "loss",
+        "step": 0,
+        "node": "g",
+        "type": "beam",
+        "amount": 1,
+        "items": [
+          "b3"
+        ]
+      }
+    ],
+    "properties": [
+      {
+        "kind": "identity"
+      },
+      {
+        "kind": "conservation"
+      },
+      {
+        "kind": "deterministic"
+      },
+      {
+        "kind": "gate_balance",
+        "gate": "g"
+      }
+    ]
+  }
+}

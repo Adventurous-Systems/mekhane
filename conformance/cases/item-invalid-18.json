@@ -1,0 +1,91 @@
+{
+  "id": "item-invalid-18",
+  "rule": "16.13, D16",
+  "title": "Rejected: filter on a connection whose origin is a source",
+  "derivation": "The base is valid. An extra connection mk goes from a source to site and has a filter; filters need a pool origin. Every other part of the diagram is valid, so validation must reject it for this reason alone.",
+  "diagram": {
+    "schema_version": "0.2",
+    "id": "inv",
+    "resolution": "sorted",
+    "types": {
+      "beam": {
+        "kind": "item",
+        "attributes": {
+          "grade": {
+            "type": "enum",
+            "values": [
+              "a",
+              "b",
+              "c"
+            ],
+            "default": "c"
+          },
+          "storey": {
+            "type": "int"
+          },
+          "tag": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "nodes": [
+      {
+        "id": "yard",
+        "kind": "pool",
+        "initial": {
+          "beam": [
+            {
+              "id": "b1",
+              "attrs": {
+                "storey": 1
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "site",
+        "kind": "pool",
+        "activation": "automatic"
+      },
+      {
+        "id": "src",
+        "kind": "source",
+        "activation": "automatic"
+      }
+    ],
+    "connections": [
+      {
+        "id": "mv",
+        "kind": "resource",
+        "from": "yard",
+        "to": "site",
+        "type": "beam",
+        "rate": "1",
+        "filter": "@grade == 'a'",
+        "order": [
+          {
+            "by": "storey",
+            "dir": "asc"
+          }
+        ],
+        "set": {
+          "grade": "b"
+        }
+      },
+      {
+        "kind": "resource",
+        "type": "beam",
+        "rate": "1",
+        "id": "mk",
+        "from": "src",
+        "to": "site",
+        "filter": "@grade == 'a'"
+      }
+    ]
+  },
+  "seed": 0,
+  "steps": 1,
+  "error": "diagram"
+}

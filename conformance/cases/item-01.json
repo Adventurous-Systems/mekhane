@@ -1,0 +1,195 @@
+{
+  "id": "item-01",
+  "rule": "16.1, 16.3, 16.11, D9, D20",
+  "title": "A passive pool keeps its items and their order, and every state event lists them",
+  "derivation": "yard is passive, nothing is automatic and no connection exists, so nothing ever fires. The initial order is ascending id: b1, b2, b3. b3 is given with no attributes, so by D20 it takes the defaults: grade c (the declared default) and storey 0. Under 16.3 amounts[yard][beam] equals the length of held, so 3 at every step. Every state event, including step -1, carries held and (16.11) queued, which is empty.",
+  "diagram": {
+    "schema_version": "0.2",
+    "id": "item_01",
+    "resolution": "sorted",
+    "types": {
+      "beam": {
+        "kind": "item",
+        "attributes": {
+          "grade": {
+            "type": "enum",
+            "values": [
+              "a",
+              "b",
+              "c"
+            ],
+            "default": "c"
+          },
+          "storey": {
+            "type": "int"
+          }
+        }
+      }
+    },
+    "nodes": [
+      {
+        "id": "yard",
+        "kind": "pool",
+        "initial": {
+          "beam": [
+            {
+              "id": "b1",
+              "attrs": {
+                "grade": "a",
+                "storey": 1
+              }
+            },
+            {
+              "id": "b2",
+              "attrs": {
+                "grade": "b",
+                "storey": 2
+              }
+            },
+            {
+              "id": "b3"
+            }
+          ]
+        }
+      }
+    ],
+    "connections": []
+  },
+  "seed": 0,
+  "steps": 2,
+  "expect": {
+    "amounts": {
+      "-1": {
+        "yard": {
+          "beam": 3
+        }
+      },
+      "0": {
+        "yard": {
+          "beam": 3
+        }
+      },
+      "1": {
+        "yard": {
+          "beam": 3
+        }
+      }
+    },
+    "held": {
+      "-1": {
+        "yard": {
+          "beam": [
+            "b1",
+            "b2",
+            "b3"
+          ]
+        }
+      },
+      "0": {
+        "yard": {
+          "beam": [
+            "b1",
+            "b2",
+            "b3"
+          ]
+        }
+      },
+      "1": {
+        "yard": {
+          "beam": [
+            "b1",
+            "b2",
+            "b3"
+          ]
+        }
+      }
+    },
+    "items": {
+      "-1": {
+        "b1": {
+          "type": "beam",
+          "attrs": {
+            "grade": "a",
+            "storey": 1
+          }
+        },
+        "b3": {
+          "type": "beam",
+          "attrs": {
+            "grade": "c",
+            "storey": 0
+          }
+        }
+      },
+      "1": {
+        "b2": {
+          "type": "beam",
+          "attrs": {
+            "grade": "b",
+            "storey": 2
+          }
+        }
+      }
+    },
+    "events_include": [
+      {
+        "kind": "state",
+        "step": -1,
+        "held": {
+          "yard": {
+            "beam": [
+              "b1",
+              "b2",
+              "b3"
+            ]
+          }
+        }
+      },
+      {
+        "kind": "state",
+        "step": 0,
+        "held": {
+          "yard": {
+            "beam": [
+              "b1",
+              "b2",
+              "b3"
+            ]
+          }
+        },
+        "queued": {}
+      },
+      {
+        "kind": "state",
+        "step": 1,
+        "held": {
+          "yard": {
+            "beam": [
+              "b1",
+              "b2",
+              "b3"
+            ]
+          }
+        },
+        "queued": {}
+      }
+    ],
+    "properties": [
+      {
+        "kind": "identity"
+      },
+      {
+        "kind": "conservation"
+      },
+      {
+        "kind": "deterministic"
+      },
+      {
+        "kind": "no_event",
+        "match": {
+          "kind": "flow"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": "item-invalid-06",
+  "rule": "16.13, 16.12, D19",
+  "title": "Rejected: the items field in a diagram whose schema_version is 0.1",
+  "derivation": "A plain valid 0.1 diagram except that it has the field items, set to tracked. Every other part of the diagram is valid, so validation must reject it for this reason alone.",
+  "diagram": {
+    "schema_version": "0.1",
+    "id": "inv",
+    "resolution": "sorted",
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "pool",
+        "initial": {
+          "_": 2
+        }
+      },
+      {
+        "id": "b",
+        "kind": "pool",
+        "activation": "automatic"
+      }
+    ],
+    "connections": [
+      {
+        "id": "f",
+        "kind": "resource",
+        "from": "a",
+        "to": "b",
+        "rate": "1"
+      }
+    ],
+    "items": "tracked"
+  },
+  "seed": 0,
+  "steps": 1,
+  "error": "diagram"
+}

@@ -1,0 +1,233 @@
+{
+  "id": "item-18",
+  "rule": "16.9, 16.3, 6.6, 16.11",
+  "title": "A delay releases items in arrival order, and queued lists them while they wait",
+  "derivation": "yard (push, automatic) = [b1, b2, b3] pushes rate 2 along in into the delay d (delay 2); d releases along out (rate all) into p. Step 0: in moves b1, b2. They arrive at commit of step 0, so they are due in step 2: queue entry [2, 2, [b1, b2]]. queued d = [b1, b2]. Step 1: in moves b3 (min(2, 1)); due in step 3. queued d = [b1, b2, b3] in arrival order. Step 2: d has a due entry, so it is active and pushes out all that is due, b1, b2, in order: p = [b1, b2]; queued d = [b3]. Step 3: b3 is due and released: p = [b1, b2, b3]; queued d is empty.",
+  "diagram": {
+    "schema_version": "0.2",
+    "id": "item_18",
+    "resolution": "sorted",
+    "types": {
+      "beam": {
+        "kind": "item",
+        "attributes": {
+          "grade": {
+            "type": "enum",
+            "values": [
+              "a",
+              "b",
+              "c"
+            ],
+            "default": "c"
+          },
+          "storey": {
+            "type": "int"
+          }
+        }
+      }
+    },
+    "nodes": [
+      {
+        "id": "yard",
+        "kind": "pool",
+        "mode": "push",
+        "activation": "automatic",
+        "initial": {
+          "beam": [
+            {
+              "id": "b1"
+            },
+            {
+              "id": "b2"
+            },
+            {
+              "id": "b3"
+            }
+          ]
+        }
+      },
+      {
+        "id": "d",
+        "kind": "delay",
+        "delay": "2"
+      },
+      {
+        "id": "p",
+        "kind": "pool"
+      }
+    ],
+    "connections": [
+      {
+        "id": "in",
+        "kind": "resource",
+        "from": "yard",
+        "to": "d",
+        "type": "beam",
+        "rate": "2"
+      },
+      {
+        "id": "out",
+        "kind": "resource",
+        "from": "d",
+        "to": "p",
+        "type": "beam",
+        "rate": "all"
+      }
+    ]
+  },
+  "seed": 0,
+  "steps": 4,
+  "expect": {
+    "amounts": {
+      "-1": {
+        "yard": 3,
+        "p": 0
+      },
+      "0": {
+        "yard": 1,
+        "p": 0
+      },
+      "1": {
+        "yard": 0,
+        "p": 0
+      },
+      "2": {
+        "yard": 0,
+        "p": 2
+      },
+      "3": {
+        "yard": 0,
+        "p": 3
+      }
+    },
+    "held": {
+      "0": {
+        "yard": {
+          "beam": [
+            "b3"
+          ]
+        },
+        "p": {}
+      },
+      "1": {
+        "yard": {},
+        "p": {}
+      },
+      "2": {
+        "p": {
+          "beam": [
+            "b1",
+            "b2"
+          ]
+        }
+      },
+      "3": {
+        "p": {
+          "beam": [
+            "b1",
+            "b2",
+            "b3"
+          ]
+        }
+      }
+    },
+    "queued": {
+      "-1": {
+        "d": []
+      },
+      "0": {
+        "d": [
+          "b1",
+          "b2"
+        ]
+      },
+      "1": {
+        "d": [
+          "b1",
+          "b2",
+          "b3"
+        ]
+      },
+      "2": {
+        "d": [
+          "b3"
+        ]
+      },
+      "3": {
+        "d": []
+      }
+    },
+    "events_include": [
+      {
+        "kind": "flow",
+        "step": 0,
+        "conn": "in",
+        "items": [
+          "b1",
+          "b2"
+        ],
+        "amount": 2
+      },
+      {
+        "kind": "flow",
+        "step": 1,
+        "conn": "in",
+        "items": [
+          "b3"
+        ],
+        "amount": 1
+      },
+      {
+        "kind": "state",
+        "step": 1,
+        "queued": {
+          "d": [
+            "b1",
+            "b2",
+            "b3"
+          ]
+        }
+      },
+      {
+        "kind": "flow",
+        "step": 2,
+        "conn": "out",
+        "from": "d",
+        "to": "p",
+        "items": [
+          "b1",
+          "b2"
+        ],
+        "amount": 2
+      },
+      {
+        "kind": "flow",
+        "step": 3,
+        "conn": "out",
+        "items": [
+          "b3"
+        ],
+        "amount": 1
+      }
+    ],
+    "properties": [
+      {
+        "kind": "identity"
+      },
+      {
+        "kind": "conservation"
+      },
+      {
+        "kind": "deterministic"
+      },
+      {
+        "kind": "no_event",
+        "match": {
+          "kind": "flow",
+          "step": 1,
+          "conn": "out"
+        }
+      }
+    ]
+  }
+}

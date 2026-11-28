@@ -1,0 +1,146 @@
+{
+  "id": "item-08",
+  "rule": "16.5, 8.3, 8.4",
+  "title": "Two pulling pools compete for the same items: each item moves once",
+  "derivation": "yard = [b1, b2, b3]. pa and pb are automatic pull pools, each pulling rate 2 from yard (ca, cb). Pull-any group, ascending id: pa then pb. pa claims its first 2 candidates: b1, b2. pb's candidates exclude items already claimed this step, so only b3 is left: available is 1 and min(2, 1) = 1 moves. Step 0: pa = [b1, b2], pb = [b3], yard empty. Step 1: nothing is left. No item appears in two pools.",
+  "diagram": {
+    "schema_version": "0.2",
+    "id": "item_08",
+    "resolution": "sorted",
+    "types": {
+      "beam": {
+        "kind": "item",
+        "attributes": {
+          "grade": {
+            "type": "enum",
+            "values": [
+              "a",
+              "b",
+              "c"
+            ],
+            "default": "c"
+          },
+          "storey": {
+            "type": "int"
+          }
+        }
+      }
+    },
+    "nodes": [
+      {
+        "id": "yard",
+        "kind": "pool",
+        "initial": {
+          "beam": [
+            {
+              "id": "b1"
+            },
+            {
+              "id": "b2"
+            },
+            {
+              "id": "b3"
+            }
+          ]
+        }
+      },
+      {
+        "id": "pa",
+        "kind": "pool",
+        "activation": "automatic"
+      },
+      {
+        "id": "pb",
+        "kind": "pool",
+        "activation": "automatic"
+      }
+    ],
+    "connections": [
+      {
+        "id": "ca",
+        "kind": "resource",
+        "from": "yard",
+        "to": "pa",
+        "type": "beam",
+        "rate": "2"
+      },
+      {
+        "id": "cb",
+        "kind": "resource",
+        "from": "yard",
+        "to": "pb",
+        "type": "beam",
+        "rate": "2"
+      }
+    ]
+  },
+  "seed": 0,
+  "steps": 2,
+  "expect": {
+    "amounts": {
+      "-1": {
+        "yard": 3,
+        "pa": 0,
+        "pb": 0
+      },
+      "0": {
+        "yard": 0,
+        "pa": 2,
+        "pb": 1
+      },
+      "1": {
+        "yard": 0,
+        "pa": 2,
+        "pb": 1
+      }
+    },
+    "held": {
+      "0": {
+        "yard": {},
+        "pa": {
+          "beam": [
+            "b1",
+            "b2"
+          ]
+        },
+        "pb": {
+          "beam": [
+            "b3"
+          ]
+        }
+      }
+    },
+    "events_include": [
+      {
+        "kind": "flow",
+        "step": 0,
+        "conn": "ca",
+        "items": [
+          "b1",
+          "b2"
+        ],
+        "amount": 2
+      },
+      {
+        "kind": "flow",
+        "step": 0,
+        "conn": "cb",
+        "items": [
+          "b3"
+        ],
+        "amount": 1
+      }
+    ],
+    "properties": [
+      {
+        "kind": "identity"
+      },
+      {
+        "kind": "conservation"
+      },
+      {
+        "kind": "deterministic"
+      }
+    ]
+  }
+}

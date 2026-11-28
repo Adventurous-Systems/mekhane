@@ -1,0 +1,154 @@
+{
+  "id": "item-10",
+  "rule": "16.5, 5",
+  "title": "The rate all moves every candidate and no other item",
+  "derivation": "yard = [b1 a, b2 b, b3 a, b4 c]. mv has rate all and filter @grade == 'a'. all requests every candidate, i.e. every item matching the filter: b1, b3. Step 0: both move, in pool order. yard keeps b2, b4. Step 1: no candidate, nothing moves.",
+  "diagram": {
+    "schema_version": "0.2",
+    "id": "item_10",
+    "resolution": "sorted",
+    "types": {
+      "beam": {
+        "kind": "item",
+        "attributes": {
+          "grade": {
+            "type": "enum",
+            "values": [
+              "a",
+              "b",
+              "c"
+            ],
+            "default": "c"
+          },
+          "storey": {
+            "type": "int"
+          }
+        }
+      }
+    },
+    "nodes": [
+      {
+        "id": "yard",
+        "kind": "pool",
+        "initial": {
+          "beam": [
+            {
+              "id": "b1",
+              "attrs": {
+                "grade": "a"
+              }
+            },
+            {
+              "id": "b2",
+              "attrs": {
+                "grade": "b"
+              }
+            },
+            {
+              "id": "b3",
+              "attrs": {
+                "grade": "a"
+              }
+            },
+            {
+              "id": "b4",
+              "attrs": {
+                "grade": "c"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "site",
+        "kind": "pool",
+        "activation": "automatic"
+      }
+    ],
+    "connections": [
+      {
+        "id": "mv",
+        "kind": "resource",
+        "from": "yard",
+        "to": "site",
+        "type": "beam",
+        "rate": "all",
+        "filter": "@grade == 'a'"
+      }
+    ]
+  },
+  "seed": 0,
+  "steps": 2,
+  "expect": {
+    "amounts": {
+      "0": {
+        "yard": 2,
+        "site": 2
+      },
+      "1": {
+        "yard": 2,
+        "site": 2
+      }
+    },
+    "held": {
+      "0": {
+        "yard": {
+          "beam": [
+            "b2",
+            "b4"
+          ]
+        },
+        "site": {
+          "beam": [
+            "b1",
+            "b3"
+          ]
+        }
+      },
+      "1": {
+        "yard": {
+          "beam": [
+            "b2",
+            "b4"
+          ]
+        },
+        "site": {
+          "beam": [
+            "b1",
+            "b3"
+          ]
+        }
+      }
+    },
+    "events_include": [
+      {
+        "kind": "flow",
+        "step": 0,
+        "conn": "mv",
+        "items": [
+          "b1",
+          "b3"
+        ],
+        "amount": 2
+      }
+    ],
+    "properties": [
+      {
+        "kind": "identity"
+      },
+      {
+        "kind": "conservation"
+      },
+      {
+        "kind": "deterministic"
+      },
+      {
+        "kind": "no_event",
+        "match": {
+          "kind": "flow",
+          "step": 1
+        }
+      }
+    ]
+  }
+}

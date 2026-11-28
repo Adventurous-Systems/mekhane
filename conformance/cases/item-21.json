@@ -1,0 +1,208 @@
+{
+  "id": "item-21",
+  "rule": "16.12, D17",
+  "title": "Counted mode gives the same amounts as tracked mode, step by step",
+  "derivation": "The diagram has items, an order and a set, but no filter. yard = [b1 s1, b2 s2, b3 s3]. mid and out are automatic pull pools (pull-any, ascending id: mid then out). m1: yard to mid rate 2, order storey desc, set grade a. m2: mid to out, rate 1. Step 0: mid pulls the top 2 by storey: b3, b2. out finds mid empty at the start of the step. yard 1, mid 2, out 0. Step 1: mid pulls the last item in yard, b1 (available 1); out takes 1 from mid's start-of-step contents (b3). mid = 2 - 1 + 1 = 2, out 1, yard 0. Step 2: yard empty; out takes 1 (b2): mid 1, out 2. Step 3: out takes b1: mid 0, out 3. Tracked held: step 0 yard [b1], mid [b3, b2]; step 1 mid [b2, b1], out [b3]; step 2 mid [b1], out [b3, b2]; step 3 out [b3, b2, b1]. The same amounts hold with items counted (no filter, so it is accepted); counted_equal asserts it.",
+  "diagram": {
+    "schema_version": "0.2",
+    "id": "item_21",
+    "resolution": "sorted",
+    "types": {
+      "beam": {
+        "kind": "item",
+        "attributes": {
+          "grade": {
+            "type": "enum",
+            "values": [
+              "a",
+              "b",
+              "c"
+            ],
+            "default": "c"
+          },
+          "storey": {
+            "type": "int"
+          }
+        }
+      }
+    },
+    "nodes": [
+      {
+        "id": "yard",
+        "kind": "pool",
+        "initial": {
+          "beam": [
+            {
+              "id": "b1",
+              "attrs": {
+                "storey": 1
+              }
+            },
+            {
+              "id": "b2",
+              "attrs": {
+                "storey": 2
+              }
+            },
+            {
+              "id": "b3",
+              "attrs": {
+                "storey": 3
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "mid",
+        "kind": "pool",
+        "activation": "automatic"
+      },
+      {
+        "id": "out",
+        "kind": "pool",
+        "activation": "automatic"
+      }
+    ],
+    "connections": [
+      {
+        "id": "m1",
+        "kind": "resource",
+        "from": "yard",
+        "to": "mid",
+        "type": "beam",
+        "rate": "2",
+        "order": [
+          {
+            "by": "storey",
+            "dir": "desc"
+          }
+        ],
+        "set": {
+          "grade": "a"
+        }
+      },
+      {
+        "id": "m2",
+        "kind": "resource",
+        "from": "mid",
+        "to": "out",
+        "type": "beam",
+        "rate": "1"
+      }
+    ]
+  },
+  "seed": 0,
+  "steps": 4,
+  "expect": {
+    "amounts": {
+      "-1": {
+        "yard": 3,
+        "mid": 0,
+        "out": 0
+      },
+      "0": {
+        "yard": 1,
+        "mid": 2,
+        "out": 0
+      },
+      "1": {
+        "yard": 0,
+        "mid": 2,
+        "out": 1
+      },
+      "2": {
+        "yard": 0,
+        "mid": 1,
+        "out": 2
+      },
+      "3": {
+        "yard": 0,
+        "mid": 0,
+        "out": 3
+      }
+    },
+    "held": {
+      "0": {
+        "yard": {
+          "beam": [
+            "b1"
+          ]
+        },
+        "mid": {
+          "beam": [
+            "b3",
+            "b2"
+          ]
+        },
+        "out": {}
+      },
+      "1": {
+        "yard": {},
+        "mid": {
+          "beam": [
+            "b2",
+            "b1"
+          ]
+        },
+        "out": {
+          "beam": [
+            "b3"
+          ]
+        }
+      },
+      "2": {
+        "mid": {
+          "beam": [
+            "b1"
+          ]
+        },
+        "out": {
+          "beam": [
+            "b3",
+            "b2"
+          ]
+        }
+      },
+      "3": {
+        "mid": {},
+        "out": {
+          "beam": [
+            "b3",
+            "b2",
+            "b1"
+          ]
+        }
+      }
+    },
+    "events_include": [
+      {
+        "kind": "flow",
+        "step": 0,
+        "conn": "m1",
+        "items": [
+          "b3",
+          "b2"
+        ],
+        "amount": 2,
+        "set": {
+          "grade": "a"
+        }
+      }
+    ],
+    "properties": [
+      {
+        "kind": "identity"
+      },
+      {
+        "kind": "conservation"
+      },
+      {
+        "kind": "deterministic"
+      },
+      {
+        "kind": "counted_equal"
+      }
+    ]
+  }
+}

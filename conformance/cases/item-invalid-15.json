@@ -1,0 +1,65 @@
+{
+  "id": "item-invalid-15",
+  "rule": "16.13, 16.1",
+  "title": "Rejected: a string default of the wrong kind (an integer)",
+  "derivation": "tag is a string with default 5, an integer. Every other part of the diagram is valid, so validation must reject it for this reason alone.",
+  "diagram": {
+    "schema_version": "0.2",
+    "id": "inv",
+    "resolution": "sorted",
+    "types": {
+      "beam": {
+        "kind": "item",
+        "attributes": {
+          "grade": {
+            "type": "enum",
+            "values": [
+              "a",
+              "b",
+              "c"
+            ],
+            "default": "c"
+          },
+          "storey": {
+            "type": "int"
+          },
+          "tag": {
+            "type": "string",
+            "default": 5
+          }
+        }
+      }
+    },
+    "nodes": [
+      {
+        "id": "yard",
+        "kind": "pool",
+        "initial": {
+          "beam": [
+            {
+              "id": "b1"
+            }
+          ]
+        }
+      },
+      {
+        "id": "site",
+        "kind": "pool",
+        "activation": "automatic"
+      }
+    ],
+    "connections": [
+      {
+        "id": "mv",
+        "kind": "resource",
+        "from": "yard",
+        "to": "site",
+        "type": "beam",
+        "rate": "1"
+      }
+    ]
+  },
+  "seed": 0,
+  "steps": 1,
+  "error": "diagram"
+}

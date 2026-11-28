@@ -1,0 +1,152 @@
+{
+  "id": "item-05",
+  "rule": "16.5, 16.1",
+  "title": "order by an enum uses the declared position, not alphabetical order; dir defaults to asc",
+  "derivation": "grade is declared with values low, mid, high, so positions are low 0, mid 1, high 2. (Alphabetical order would be high, low, mid.) yard = [b1 high, b2 low, b3 mid, b4 low]. mv has rate 2 and order by grade with no dir, so ascending. Step 0: sorted by position: low (b2, b4 in pool order), mid (b3), high (b1). First 2: b2, b4. yard keeps b1, b3 in pool order. Step 1: candidates b1 (high), b3 (mid); sorted: b3, b1; both move. site = [b2, b4, b3, b1]. Alphabetical ordering would have moved b1 first in step 1.",
+  "diagram": {
+    "schema_version": "0.2",
+    "id": "item_05",
+    "resolution": "sorted",
+    "types": {
+      "beam": {
+        "kind": "item",
+        "attributes": {
+          "grade": {
+            "type": "enum",
+            "values": [
+              "low",
+              "mid",
+              "high"
+            ]
+          }
+        }
+      }
+    },
+    "nodes": [
+      {
+        "id": "yard",
+        "kind": "pool",
+        "initial": {
+          "beam": [
+            {
+              "id": "b1",
+              "attrs": {
+                "grade": "high"
+              }
+            },
+            {
+              "id": "b2",
+              "attrs": {
+                "grade": "low"
+              }
+            },
+            {
+              "id": "b3",
+              "attrs": {
+                "grade": "mid"
+              }
+            },
+            {
+              "id": "b4",
+              "attrs": {
+                "grade": "low"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "site",
+        "kind": "pool",
+        "activation": "automatic"
+      }
+    ],
+    "connections": [
+      {
+        "id": "mv",
+        "kind": "resource",
+        "from": "yard",
+        "to": "site",
+        "type": "beam",
+        "rate": "2",
+        "order": [
+          {
+            "by": "grade"
+          }
+        ]
+      }
+    ]
+  },
+  "seed": 0,
+  "steps": 2,
+  "expect": {
+    "amounts": {
+      "0": {
+        "yard": 2,
+        "site": 2
+      },
+      "1": {
+        "yard": 0,
+        "site": 4
+      }
+    },
+    "held": {
+      "0": {
+        "yard": {
+          "beam": [
+            "b1",
+            "b3"
+          ]
+        },
+        "site": {
+          "beam": [
+            "b2",
+            "b4"
+          ]
+        }
+      },
+      "1": {
+        "yard": {},
+        "site": {
+          "beam": [
+            "b2",
+            "b4",
+            "b3",
+            "b1"
+          ]
+        }
+      }
+    },
+    "events_include": [
+      {
+        "kind": "flow",
+        "step": 0,
+        "conn": "mv",
+        "items": [
+          "b2",
+          "b4"
+        ]
+      },
+      {
+        "kind": "flow",
+        "step": 1,
+        "conn": "mv",
+        "items": [
+          "b3",
+          "b1"
+        ]
+      }
+    ],
+    "properties": [
+      {
+        "kind": "identity"
+      },
+      {
+        "kind": "conservation"
+      },
+      {
+        "kind": "deterministic"
+      }
+    ]
+  }
+}

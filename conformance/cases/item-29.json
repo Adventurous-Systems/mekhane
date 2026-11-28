@@ -1,0 +1,214 @@
+{
+  "id": "item-29",
+  "rule": "16.7, 16.11",
+  "title": "Sets along a path through a gate apply in path order: the later connection wins on a shared attribute",
+  "derivation": "yard (push, automatic) = [b1, b2], both starting with grade a, storey 9. in: yard to gate g, rate 1, set grade b and storey 1. out: g to dest, rate 1, set storey 2. g is deterministic with a single outgoing connection. Step 0: b1 leaves yard along in, passes the gate and goes along out. Sets apply in the order of the path: in first (grade b, storey 1), then out (storey 2). Final b1 = {grade b, storey 2}: the grade comes from in only, and storey from out, which wins. dest = [b1]. Step 1: b2 does the same: {grade b, storey 2}. dest = [b1, b2]. Events: in carries set {grade: b, storey: 1}; out carries set {storey: 2}.",
+  "diagram": {
+    "schema_version": "0.2",
+    "id": "item_29",
+    "resolution": "sorted",
+    "types": {
+      "beam": {
+        "kind": "item",
+        "attributes": {
+          "grade": {
+            "type": "enum",
+            "values": [
+              "a",
+              "b",
+              "c"
+            ],
+            "default": "c"
+          },
+          "storey": {
+            "type": "int"
+          }
+        }
+      }
+    },
+    "nodes": [
+      {
+        "id": "yard",
+        "kind": "pool",
+        "mode": "push",
+        "activation": "automatic",
+        "initial": {
+          "beam": [
+            {
+              "id": "b1",
+              "attrs": {
+                "grade": "a",
+                "storey": 9
+              }
+            },
+            {
+              "id": "b2",
+              "attrs": {
+                "grade": "a",
+                "storey": 9
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "g",
+        "kind": "gate",
+        "distribution": "deterministic"
+      },
+      {
+        "id": "dest",
+        "kind": "pool"
+      }
+    ],
+    "connections": [
+      {
+        "id": "in",
+        "kind": "resource",
+        "from": "yard",
+        "to": "g",
+        "type": "beam",
+        "rate": "1",
+        "set": {
+          "grade": "b",
+          "storey": "1"
+        }
+      },
+      {
+        "id": "out",
+        "kind": "resource",
+        "from": "g",
+        "to": "dest",
+        "type": "beam",
+        "rate": "1",
+        "set": {
+          "storey": "2"
+        }
+      }
+    ]
+  },
+  "seed": 0,
+  "steps": 2,
+  "expect": {
+    "amounts": {
+      "-1": {
+        "yard": 2,
+        "dest": 0
+      },
+      "0": {
+        "yard": 1,
+        "dest": 1
+      },
+      "1": {
+        "yard": 0,
+        "dest": 2
+      }
+    },
+    "held": {
+      "0": {
+        "yard": {
+          "beam": [
+            "b2"
+          ]
+        },
+        "dest": {
+          "beam": [
+            "b1"
+          ]
+        }
+      },
+      "1": {
+        "yard": {},
+        "dest": {
+          "beam": [
+            "b1",
+            "b2"
+          ]
+        }
+      }
+    },
+    "items": {
+      "-1": {
+        "b1": {
+          "type": "beam",
+          "attrs": {
+            "grade": "a",
+            "storey": 9
+          }
+        }
+      },
+      "0": {
+        "b1": {
+          "type": "beam",
+          "attrs": {
+            "grade": "b",
+            "storey": 2
+          }
+        },
+        "b2": {
+          "type": "beam",
+          "attrs": {
+            "grade": "a",
+            "storey": 9
+          }
+        }
+      },
+      "1": {
+        "b1": {
+          "type": "beam",
+          "attrs": {
+            "grade": "b",
+            "storey": 2
+          }
+        },
+        "b2": {
+          "type": "beam",
+          "attrs": {
+            "grade": "b",
+            "storey": 2
+          }
+        }
+      }
+    },
+    "events_include": [
+      {
+        "kind": "flow",
+        "step": 0,
+        "conn": "in",
+        "items": [
+          "b1"
+        ],
+        "set": {
+          "grade": "b",
+          "storey": 1
+        }
+      },
+      {
+        "kind": "flow",
+        "step": 0,
+        "conn": "out",
+        "items": [
+          "b1"
+        ],
+        "set": {
+          "storey": 2
+        }
+      }
+    ],
+    "properties": [
+      {
+        "kind": "identity"
+      },
+      {
+        "kind": "conservation"
+      },
+      {
+        "kind": "deterministic"
+      },
+      {
+        "kind": "gate_balance",
+        "gate": "g"
+      }
+    ]
+  }
+}

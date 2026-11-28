@@ -1,0 +1,86 @@
+{
+  "id": "item-invalid-22",
+  "rule": "16.13, 16.5",
+  "title": "Rejected: filter on a fungible type",
+  "derivation": "The base is valid. An extra connection fm from the pool yard carries the undeclared (fungible) type _ and a filter that is a pure integer expression. Every other part of the diagram is valid, so validation must reject it for this reason alone.",
+  "diagram": {
+    "schema_version": "0.2",
+    "id": "inv",
+    "resolution": "sorted",
+    "types": {
+      "beam": {
+        "kind": "item",
+        "attributes": {
+          "grade": {
+            "type": "enum",
+            "values": [
+              "a",
+              "b",
+              "c"
+            ],
+            "default": "c"
+          },
+          "storey": {
+            "type": "int"
+          },
+          "tag": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "nodes": [
+      {
+        "id": "yard",
+        "kind": "pool",
+        "initial": {
+          "beam": [
+            {
+              "id": "b1",
+              "attrs": {
+                "storey": 1
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "site",
+        "kind": "pool",
+        "activation": "automatic"
+      }
+    ],
+    "connections": [
+      {
+        "id": "mv",
+        "kind": "resource",
+        "from": "yard",
+        "to": "site",
+        "type": "beam",
+        "rate": "1",
+        "filter": "@grade == 'a'",
+        "order": [
+          {
+            "by": "storey",
+            "dir": "asc"
+          }
+        ],
+        "set": {
+          "grade": "b"
+        }
+      },
+      {
+        "kind": "resource",
+        "type": "_",
+        "rate": "1",
+        "id": "fm",
+        "from": "yard",
+        "to": "site",
+        "filter": "yard > 0"
+      }
+    ]
+  },
+  "seed": 0,
+  "steps": 1,
+  "error": "diagram"
+}

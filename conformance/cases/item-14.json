@@ -1,0 +1,144 @@
+{
+  "id": "item-14",
+  "rule": "16.8, 16.14",
+  "title": "A drain destroys items; they leave held and the flow names them",
+  "derivation": "yard = [b1, b2, b3]. The drain d is automatic and pulls junk at rate 2. Step 0: the first 2 candidates in pool order, b1, b2, are destroyed: they are named by the flow into d and are no longer live. yard = [b3]. Step 1: b3 is the only candidate and min(2, 1) = 1 is destroyed. yard is empty. Ids are not reused, and b1 stays not live in step 1.",
+  "diagram": {
+    "schema_version": "0.2",
+    "id": "item_14",
+    "resolution": "sorted",
+    "types": {
+      "beam": {
+        "kind": "item",
+        "attributes": {
+          "grade": {
+            "type": "enum",
+            "values": [
+              "a",
+              "b",
+              "c"
+            ],
+            "default": "c"
+          },
+          "storey": {
+            "type": "int"
+          }
+        }
+      }
+    },
+    "nodes": [
+      {
+        "id": "yard",
+        "kind": "pool",
+        "initial": {
+          "beam": [
+            {
+              "id": "b1"
+            },
+            {
+              "id": "b2"
+            },
+            {
+              "id": "b3"
+            }
+          ]
+        }
+      },
+      {
+        "id": "d",
+        "kind": "drain",
+        "activation": "automatic"
+      }
+    ],
+    "connections": [
+      {
+        "id": "junk",
+        "kind": "resource",
+        "from": "yard",
+        "to": "d",
+        "type": "beam",
+        "rate": "2"
+      }
+    ]
+  },
+  "seed": 0,
+  "steps": 2,
+  "expect": {
+    "amounts": {
+      "-1": {
+        "yard": 3
+      },
+      "0": {
+        "yard": 1
+      },
+      "1": {
+        "yard": 0
+      }
+    },
+    "held": {
+      "0": {
+        "yard": {
+          "beam": [
+            "b3"
+          ]
+        }
+      },
+      "1": {
+        "yard": {}
+      }
+    },
+    "items": {
+      "-1": {
+        "b1": {
+          "type": "beam"
+        }
+      },
+      "0": {
+        "b1": null,
+        "b2": null,
+        "b3": {
+          "type": "beam"
+        }
+      },
+      "1": {
+        "b1": null,
+        "b3": null
+      }
+    },
+    "events_include": [
+      {
+        "kind": "flow",
+        "step": 0,
+        "conn": "junk",
+        "from": "yard",
+        "to": "d",
+        "type": "beam",
+        "items": [
+          "b1",
+          "b2"
+        ],
+        "amount": 2
+      },
+      {
+        "kind": "flow",
+        "step": 1,
+        "conn": "junk",
+        "items": [
+          "b3"
+        ],
+        "amount": 1
+      }
+    ],
+    "properties": [
+      {
+        "kind": "identity"
+      },
+      {
+        "kind": "conservation"
+      },
+      {
+        "kind": "deterministic"
+      }
+    ]
+  }
+}

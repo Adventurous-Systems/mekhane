@@ -1,0 +1,167 @@
+{
+  "id": "item-13",
+  "rule": "16.8, D15, D20",
+  "title": "A source creates items with ids <connection>~<step>~<k>, and attributes from the defaults overridden by set",
+  "derivation": "s is an automatic source; mk (rate 2, set grade a) feeds the passive pool p. A connection that creates n items in step t names them mk~t~k, k from 0. Step 0: mk~0~0, mk~0~1. Step 1: mk~1~0, mk~1~1. They are appended to p in creation order. Attributes: the type defaults (grade c, storey 0) overridden by set (grade a), so grade a and storey 0. The flow event's set holds every attribute of the created items, defaults included: grade a and storey 0. Amounts: p 2 after step 0, 4 after step 1. Before step 0 the ids do not exist.",
+  "diagram": {
+    "schema_version": "0.2",
+    "id": "item_13",
+    "resolution": "sorted",
+    "types": {
+      "beam": {
+        "kind": "item",
+        "attributes": {
+          "grade": {
+            "type": "enum",
+            "values": [
+              "a",
+              "b",
+              "c"
+            ],
+            "default": "c"
+          },
+          "storey": {
+            "type": "int"
+          }
+        }
+      }
+    },
+    "nodes": [
+      {
+        "id": "s",
+        "kind": "source",
+        "activation": "automatic"
+      },
+      {
+        "id": "p",
+        "kind": "pool"
+      }
+    ],
+    "connections": [
+      {
+        "id": "mk",
+        "kind": "resource",
+        "from": "s",
+        "to": "p",
+        "type": "beam",
+        "rate": "2",
+        "set": {
+          "grade": "a"
+        }
+      }
+    ]
+  },
+  "seed": 0,
+  "steps": 2,
+  "expect": {
+    "amounts": {
+      "-1": {
+        "p": 0
+      },
+      "0": {
+        "p": 2
+      },
+      "1": {
+        "p": 4
+      }
+    },
+    "held": {
+      "-1": {
+        "p": {}
+      },
+      "0": {
+        "p": {
+          "beam": [
+            "mk~0~0",
+            "mk~0~1"
+          ]
+        }
+      },
+      "1": {
+        "p": {
+          "beam": [
+            "mk~0~0",
+            "mk~0~1",
+            "mk~1~0",
+            "mk~1~1"
+          ]
+        }
+      }
+    },
+    "items": {
+      "-1": {
+        "mk~0~0": null
+      },
+      "0": {
+        "mk~0~1": {
+          "type": "beam",
+          "attrs": {
+            "grade": "a",
+            "storey": 0
+          }
+        },
+        "mk~1~0": null
+      },
+      "1": {
+        "mk~1~1": {
+          "type": "beam",
+          "attrs": {
+            "grade": "a",
+            "storey": 0
+          }
+        },
+        "mk~0~0": {
+          "type": "beam",
+          "attrs": {
+            "grade": "a",
+            "storey": 0
+          }
+        }
+      }
+    },
+    "events_include": [
+      {
+        "kind": "flow",
+        "step": 0,
+        "conn": "mk",
+        "from": "s",
+        "to": "p",
+        "type": "beam",
+        "items": [
+          "mk~0~0",
+          "mk~0~1"
+        ],
+        "amount": 2,
+        "set": {
+          "grade": "a",
+          "storey": 0
+        }
+      },
+      {
+        "kind": "flow",
+        "step": 1,
+        "conn": "mk",
+        "items": [
+          "mk~1~0",
+          "mk~1~1"
+        ],
+        "amount": 2,
+        "set": {
+          "grade": "a",
+          "storey": 0
+        }
+      }
+    ],
+    "properties": [
+      {
+        "kind": "identity"
+      },
+      {
+        "kind": "conservation"
+      },
+      {
+        "kind": "deterministic"
+      }
+    ]
+  }
+}

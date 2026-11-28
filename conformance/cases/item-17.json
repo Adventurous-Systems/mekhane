@@ -1,0 +1,111 @@
+{
+  "id": "item-17",
+  "rule": "16.9, 6.5, 9, 16.12, 16.14",
+  "title": "A random gate routes items with the same draws as units, so counted and tracked runs route identically",
+  "derivation": "s creates 3 items per step along mk into the random gate g, which sends 40 per cent to x (go1) and 40 per cent to y (go2); the remaining 20 per cent are lost. Over 5 steps 15 items are created. Exact routing depends on SHA-256 and is not hand-predicted, so only properties are asserted. By 16.9 a gate routes items one at a time in the order they entered it, 'exactly as it routes units', and the random draw index counts items as it counted units: the draw for the i-th item routed by g in a step uses key gate:g and index i, uniform(0, 99), whatever the item is. Nothing in the draw reads an item's id or attributes, so a tracked run and a counted run consume identical draws and route identical counts (counted_equal). Properties: identity (items are created by the source, then each lives in exactly one pool or is named by a loss), conservation (created 15 = held in x and y + lost), gate_balance (in = out + losses), deterministic.",
+  "diagram": {
+    "schema_version": "0.2",
+    "id": "item_17",
+    "resolution": "sorted",
+    "types": {
+      "beam": {
+        "kind": "item",
+        "attributes": {
+          "grade": {
+            "type": "enum",
+            "values": [
+              "a",
+              "b",
+              "c"
+            ],
+            "default": "c"
+          },
+          "storey": {
+            "type": "int"
+          }
+        }
+      }
+    },
+    "nodes": [
+      {
+        "id": "s",
+        "kind": "source",
+        "activation": "automatic"
+      },
+      {
+        "id": "g",
+        "kind": "gate",
+        "distribution": "random"
+      },
+      {
+        "id": "x",
+        "kind": "pool"
+      },
+      {
+        "id": "y",
+        "kind": "pool"
+      }
+    ],
+    "connections": [
+      {
+        "id": "mk",
+        "kind": "resource",
+        "from": "s",
+        "to": "g",
+        "type": "beam",
+        "rate": "3"
+      },
+      {
+        "id": "go1",
+        "kind": "resource",
+        "from": "g",
+        "to": "x",
+        "type": "beam",
+        "rate": "40"
+      },
+      {
+        "id": "go2",
+        "kind": "resource",
+        "from": "g",
+        "to": "y",
+        "type": "beam",
+        "rate": "40"
+      }
+    ]
+  },
+  "seed": 11,
+  "steps": 5,
+  "expect": {
+    "amounts": {
+      "-1": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    "events_include": [],
+    "properties": [
+      {
+        "kind": "identity"
+      },
+      {
+        "kind": "conservation"
+      },
+      {
+        "kind": "deterministic"
+      },
+      {
+        "kind": "gate_balance",
+        "gate": "g"
+      },
+      {
+        "kind": "counted_equal"
+      },
+      {
+        "kind": "flow_bounds",
+        "conn": "mk",
+        "min": 3,
+        "max": 3
+      }
+    ]
+  }
+}

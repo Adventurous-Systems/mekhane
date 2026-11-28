@@ -1,0 +1,176 @@
+{
+  "id": "item-cons-01",
+  "rule": "16.14, 16.9, 8.6",
+  "title": "Property test: identity, conservation, determinism and gate balance on a larger items diagram under mm resolution",
+  "derivation": "Source s creates 2 beams per step (mk, set grade a) into the random gate g. g sends 40 per cent to the delay d (go1, delay 2) and 40 per cent to pool x (go2); 20 per cent are lost. d releases into pool y (dout, rate all). The drain dr (automatic) pulls 1 per step from x (junk). The converter conv (automatic) is one-to-one: ct (y to conv, beam, rate 1) and cm (conv to z, token, rate 1, set mass_kg 10), so it keeps ids and changes type. Resolution is the default mm, so orders are shuffled with seeded draws and no hand-picked numbers are asserted. The properties hold whatever the draws: identity (every live item in exactly one list or queue; new ids only from the source; ids that stop being live are named by a drain flow, a flow into a converter that does not carry them out, or a loss), conservation (counts, with the one-to-one converter counted as destroying a beam and creating a token), deterministic (same seed, same trace hash), gate_balance on g.",
+  "diagram": {
+    "schema_version": "0.2",
+    "id": "item_cons_01",
+    "resolution": "mm",
+    "types": {
+      "beam": {
+        "kind": "item",
+        "attributes": {
+          "grade": {
+            "type": "enum",
+            "values": [
+              "a",
+              "b",
+              "c"
+            ],
+            "default": "c"
+          },
+          "storey": {
+            "type": "int"
+          }
+        }
+      },
+      "token": {
+        "kind": "item",
+        "attributes": {
+          "grade": {
+            "type": "enum",
+            "values": [
+              "a",
+              "b"
+            ],
+            "default": "b"
+          },
+          "mass_kg": {
+            "type": "int"
+          }
+        }
+      }
+    },
+    "nodes": [
+      {
+        "id": "s",
+        "kind": "source",
+        "activation": "automatic"
+      },
+      {
+        "id": "g",
+        "kind": "gate",
+        "distribution": "random"
+      },
+      {
+        "id": "d",
+        "kind": "delay",
+        "delay": "2"
+      },
+      {
+        "id": "x",
+        "kind": "pool"
+      },
+      {
+        "id": "y",
+        "kind": "pool"
+      },
+      {
+        "id": "dr",
+        "kind": "drain",
+        "activation": "automatic"
+      },
+      {
+        "id": "conv",
+        "kind": "converter",
+        "activation": "automatic"
+      },
+      {
+        "id": "z",
+        "kind": "pool"
+      }
+    ],
+    "connections": [
+      {
+        "id": "mk",
+        "kind": "resource",
+        "from": "s",
+        "to": "g",
+        "type": "beam",
+        "rate": "2",
+        "set": {
+          "grade": "a"
+        }
+      },
+      {
+        "id": "go1",
+        "kind": "resource",
+        "from": "g",
+        "to": "d",
+        "type": "beam",
+        "rate": "40"
+      },
+      {
+        "id": "go2",
+        "kind": "resource",
+        "from": "g",
+        "to": "x",
+        "type": "beam",
+        "rate": "40"
+      },
+      {
+        "id": "dout",
+        "kind": "resource",
+        "from": "d",
+        "to": "y",
+        "type": "beam",
+        "rate": "all"
+      },
+      {
+        "id": "junk",
+        "kind": "resource",
+        "from": "x",
+        "to": "dr",
+        "type": "beam",
+        "rate": "1"
+      },
+      {
+        "id": "ct",
+        "kind": "resource",
+        "from": "y",
+        "to": "conv",
+        "type": "beam",
+        "rate": "1"
+      },
+      {
+        "id": "cm",
+        "kind": "resource",
+        "from": "conv",
+        "to": "z",
+        "type": "token",
+        "rate": "1",
+        "set": {
+          "mass_kg": "10"
+        }
+      }
+    ]
+  },
+  "seed": 7,
+  "steps": 12,
+  "expect": {
+    "amounts": {
+      "-1": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      }
+    },
+    "events_include": [],
+    "properties": [
+      {
+        "kind": "identity"
+      },
+      {
+        "kind": "conservation"
+      },
+      {
+        "kind": "deterministic"
+      },
+      {
+        "kind": "gate_balance",
+        "gate": "g"
+      }
+    ]
+  }
+}

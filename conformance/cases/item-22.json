@@ -1,0 +1,103 @@
+{
+  "id": "item-22",
+  "rule": "16 intro, D19",
+  "title": "A 0.1 diagram gives the same events under the 0.2 engine: no items in the header, no held in state events",
+  "derivation": "A 0.1 diagram: s is an automatic source pushing 2 per step along f into p, which starts at 1. p: 1, then 3, 5, 7 after steps 0, 1, 2. D19: the 0.1 diagram behaves identically, so the header's schema_version stays 0.1 and has no items key, and no state event has a held field (a state event only carries held in a run of a diagram that declares an item type).",
+  "diagram": {
+    "schema_version": "0.1",
+    "id": "plain_01",
+    "resolution": "sorted",
+    "nodes": [
+      {
+        "id": "s",
+        "kind": "source",
+        "activation": "automatic"
+      },
+      {
+        "id": "p",
+        "kind": "pool",
+        "initial": {
+          "_": 1
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "f",
+        "kind": "resource",
+        "from": "s",
+        "to": "p",
+        "rate": "2"
+      }
+    ]
+  },
+  "seed": 0,
+  "steps": 3,
+  "expect": {
+    "amounts": {
+      "-1": {
+        "p": 1
+      },
+      "0": {
+        "p": 3
+      },
+      "1": {
+        "p": 5
+      },
+      "2": {
+        "p": 7
+      }
+    },
+    "events_include": [
+      {
+        "kind": "flow",
+        "step": 0,
+        "conn": "f",
+        "from": "s",
+        "to": "p",
+        "type": "_",
+        "amount": 2
+      },
+      {
+        "kind": "state",
+        "step": 2,
+        "amounts": {
+          "p": {
+            "_": 7
+          }
+        }
+      }
+    ],
+    "properties": [
+      {
+        "kind": "conservation"
+      },
+      {
+        "kind": "deterministic"
+      },
+      {
+        "kind": "header",
+        "match": {
+          "schema_version": "0.1"
+        },
+        "absent": [
+          "items"
+        ]
+      },
+      {
+        "kind": "no_event",
+        "match": {
+          "kind": "state",
+          "held": {}
+        }
+      },
+      {
+        "kind": "no_event",
+        "match": {
+          "kind": "state",
+          "queued": {}
+        }
+      }
+    ]
+  }
+}

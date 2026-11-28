@@ -1,0 +1,99 @@
+{
+  "id": "item-invalid-19",
+  "rule": "16.13, D16",
+  "title": "Rejected: filter on a connection whose origin is a gate",
+  "derivation": "The base is valid. A gate g is added with an unfiltered way in and an outgoing connection gout with a filter; the gate is not a pool. Every other part of the diagram is valid, so validation must reject it for this reason alone.",
+  "diagram": {
+    "schema_version": "0.2",
+    "id": "inv",
+    "resolution": "sorted",
+    "types": {
+      "beam": {
+        "kind": "item",
+        "attributes": {
+          "grade": {
+            "type": "enum",
+            "values": [
+              "a",
+              "b",
+              "c"
+            ],
+            "default": "c"
+          },
+          "storey": {
+            "type": "int"
+          },
+          "tag": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "nodes": [
+      {
+        "id": "yard",
+        "kind": "pool",
+        "initial": {
+          "beam": [
+            {
+              "id": "b1",
+              "attrs": {
+                "storey": 1
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "site",
+        "kind": "pool",
+        "activation": "automatic"
+      },
+      {
+        "id": "g",
+        "kind": "gate",
+        "distribution": "deterministic"
+      }
+    ],
+    "connections": [
+      {
+        "id": "mv",
+        "kind": "resource",
+        "from": "yard",
+        "to": "site",
+        "type": "beam",
+        "rate": "1",
+        "filter": "@grade == 'a'",
+        "order": [
+          {
+            "by": "storey",
+            "dir": "asc"
+          }
+        ],
+        "set": {
+          "grade": "b"
+        }
+      },
+      {
+        "kind": "resource",
+        "type": "beam",
+        "rate": "1",
+        "id": "gin",
+        "from": "yard",
+        "to": "g"
+      },
+      {
+        "kind": "resource",
+        "type": "beam",
+        "rate": "1",
+        "id": "gout",
+        "from": "g",
+        "to": "site",
+        "filter": "@grade == 'a'"
+      }
+    ]
+  },
+  "seed": 0,
+  "steps": 1,
+  "error": "diagram"
+}

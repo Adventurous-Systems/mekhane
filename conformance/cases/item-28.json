@@ -1,0 +1,218 @@
+{
+  "id": "item-28",
+  "rule": "16.5, Q4, Q22",
+  "title": "A fault in a filter gives 0 and one violation for the connection, however many items fault",
+  "derivation": "Filter on pick: 10 / @storey > 2. yard = [b1 s0, b2 s1, b3 s0, b4 s5, b5 s2, b6 s3]; rate 2. Division by zero gives 0 and a violation (Q4), so storey 0 items do not match. 10 / storey: s1 gives 10, s5 gives 2, s2 gives 5, s3 gives 3. Over 2: b2, b5, b6 match; b4 (2 > 2 is false) does not. Step 0: the filter is evaluated for all 6 items; b1 and b3 fault, but there is exactly one violation for pick in the step. Candidates b2, b5, b6; min(2, 3) = 2 move: b2, b5. Step 1: yard = [b1, b3, b4, b6]. b1, b3 fault again (one violation for pick in this step). Candidate: b6, so it moves (min(2, 1) = 1). Step 2: yard = [b1, b3, b4]. Faults again (one violation); no item matches; nothing moves. Final site = [b2, b5, b6]. The events_include check asserts presence of a violation in each step with source pick; 'exactly one' per step is not machine-checked and is what this derivation fixes.",
+  "diagram": {
+    "schema_version": "0.2",
+    "id": "item_28",
+    "resolution": "sorted",
+    "types": {
+      "beam": {
+        "kind": "item",
+        "attributes": {
+          "grade": {
+            "type": "enum",
+            "values": [
+              "a",
+              "b",
+              "c"
+            ],
+            "default": "c"
+          },
+          "storey": {
+            "type": "int"
+          }
+        }
+      }
+    },
+    "nodes": [
+      {
+        "id": "yard",
+        "kind": "pool",
+        "initial": {
+          "beam": [
+            {
+              "id": "b1",
+              "attrs": {
+                "storey": 0
+              }
+            },
+            {
+              "id": "b2",
+              "attrs": {
+                "storey": 1
+              }
+            },
+            {
+              "id": "b3",
+              "attrs": {
+                "storey": 0
+              }
+            },
+            {
+              "id": "b4",
+              "attrs": {
+                "storey": 5
+              }
+            },
+            {
+              "id": "b5",
+              "attrs": {
+                "storey": 2
+              }
+            },
+            {
+              "id": "b6",
+              "attrs": {
+                "storey": 3
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "site",
+        "kind": "pool",
+        "activation": "automatic"
+      }
+    ],
+    "connections": [
+      {
+        "id": "pick",
+        "kind": "resource",
+        "from": "yard",
+        "to": "site",
+        "type": "beam",
+        "rate": "2",
+        "filter": "10 / @storey > 2"
+      }
+    ]
+  },
+  "seed": 0,
+  "steps": 3,
+  "expect": {
+    "amounts": {
+      "-1": {
+        "yard": 6,
+        "site": 0
+      },
+      "0": {
+        "yard": 4,
+        "site": 2
+      },
+      "1": {
+        "yard": 3,
+        "site": 3
+      },
+      "2": {
+        "yard": 3,
+        "site": 3
+      }
+    },
+    "held": {
+      "0": {
+        "yard": {
+          "beam": [
+            "b1",
+            "b3",
+            "b4",
+            "b6"
+          ]
+        },
+        "site": {
+          "beam": [
+            "b2",
+            "b5"
+          ]
+        }
+      },
+      "1": {
+        "yard": {
+          "beam": [
+            "b1",
+            "b3",
+            "b4"
+          ]
+        },
+        "site": {
+          "beam": [
+            "b2",
+            "b5",
+            "b6"
+          ]
+        }
+      },
+      "2": {
+        "yard": {
+          "beam": [
+            "b1",
+            "b3",
+            "b4"
+          ]
+        },
+        "site": {
+          "beam": [
+            "b2",
+            "b5",
+            "b6"
+          ]
+        }
+      }
+    },
+    "events_include": [
+      {
+        "kind": "flow",
+        "step": 0,
+        "conn": "pick",
+        "items": [
+          "b2",
+          "b5"
+        ],
+        "amount": 2
+      },
+      {
+        "kind": "flow",
+        "step": 1,
+        "conn": "pick",
+        "items": [
+          "b6"
+        ],
+        "amount": 1
+      },
+      {
+        "kind": "violation",
+        "step": 0,
+        "source": "pick"
+      },
+      {
+        "kind": "violation",
+        "step": 1,
+        "source": "pick"
+      },
+      {
+        "kind": "violation",
+        "step": 2,
+        "source": "pick"
+      }
+    ],
+    "properties": [
+      {
+        "kind": "identity"
+      },
+      {
+        "kind": "conservation"
+      },
+      {
+        "kind": "deterministic"
+      },
+      {
+        "kind": "no_event",
+        "match": {
+          "kind": "flow",
+          "step": 2
+        }
+      }
+    ]
+  }
+}

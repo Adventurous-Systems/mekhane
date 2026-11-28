@@ -1,0 +1,158 @@
+{
+  "id": "item-06",
+  "rule": "16.5, 8.3",
+  "title": "A filter on an enum takes only matching items; the others stay",
+  "derivation": "yard = [b1 a, b2 b, b3 a, b4 c]. mv has rate 5 and filter @grade == 'a'. Step 0: candidates are the items that match, b1 and b3, so available is 2, and min(5, 2, unlimited) = 2 move: b1, b3. yard keeps b2, b4 in pool order. Step 1: the only items left are b2 (b) and b4 (c); neither matches, so nothing moves and there is no flow event.",
+  "diagram": {
+    "schema_version": "0.2",
+    "id": "item_06",
+    "resolution": "sorted",
+    "types": {
+      "beam": {
+        "kind": "item",
+        "attributes": {
+          "grade": {
+            "type": "enum",
+            "values": [
+              "a",
+              "b",
+              "c"
+            ],
+            "default": "c"
+          },
+          "storey": {
+            "type": "int"
+          }
+        }
+      }
+    },
+    "nodes": [
+      {
+        "id": "yard",
+        "kind": "pool",
+        "initial": {
+          "beam": [
+            {
+              "id": "b1",
+              "attrs": {
+                "grade": "a"
+              }
+            },
+            {
+              "id": "b2",
+              "attrs": {
+                "grade": "b"
+              }
+            },
+            {
+              "id": "b3",
+              "attrs": {
+                "grade": "a"
+              }
+            },
+            {
+              "id": "b4",
+              "attrs": {
+                "grade": "c"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "site",
+        "kind": "pool",
+        "activation": "automatic"
+      }
+    ],
+    "connections": [
+      {
+        "id": "mv",
+        "kind": "resource",
+        "from": "yard",
+        "to": "site",
+        "type": "beam",
+        "rate": "5",
+        "filter": "@grade == 'a'"
+      }
+    ]
+  },
+  "seed": 0,
+  "steps": 2,
+  "expect": {
+    "amounts": {
+      "-1": {
+        "yard": 4,
+        "site": 0
+      },
+      "0": {
+        "yard": 2,
+        "site": 2
+      },
+      "1": {
+        "yard": 2,
+        "site": 2
+      }
+    },
+    "held": {
+      "0": {
+        "yard": {
+          "beam": [
+            "b2",
+            "b4"
+          ]
+        },
+        "site": {
+          "beam": [
+            "b1",
+            "b3"
+          ]
+        }
+      },
+      "1": {
+        "yard": {
+          "beam": [
+            "b2",
+            "b4"
+          ]
+        },
+        "site": {
+          "beam": [
+            "b1",
+            "b3"
+          ]
+        }
+      }
+    },
+    "events_include": [
+      {
+        "kind": "flow",
+        "step": 0,
+        "conn": "mv",
+        "items": [
+          "b1",
+          "b3"
+        ],
+        "amount": 2
+      }
+    ],
+    "properties": [
+      {
+        "kind": "identity"
+      },
+      {
+        "kind": "conservation"
+      },
+      {
+        "kind": "deterministic"
+      },
+      {
+        "kind": "no_event",
+        "match": {
+          "kind": "flow",
+          "step": 1
+        }
+      }
+    ]
+  }
+}

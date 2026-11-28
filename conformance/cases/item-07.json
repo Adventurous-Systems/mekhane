@@ -1,0 +1,196 @@
+{
+  "id": "item-07",
+  "rule": "16.5, 5, 11",
+  "title": "A filter reads a parameter and the start-of-step state beside the item's attributes",
+  "derivation": "Parameter top = 2. yard = [b1 s1, b2 s2, b3 s3, b4 s2]. mv has rate 1 and filter @storey <= $top and yard >= 3, where yard is the start-of-step count of items in yard. Step 0: yard is 4, so the second clause holds; items with storey <= 2 are b1, b2, b4; the first one moves: b1. Step 1: yard (start of step) is 3, still >= 3; candidates b2, b4; b2 moves. Step 2: yard is 2, so the filter is false for every item and nothing moves. Step 3: same. Final yard = [b3, b4], site = [b1, b2].",
+  "diagram": {
+    "schema_version": "0.2",
+    "id": "item_07",
+    "resolution": "sorted",
+    "types": {
+      "beam": {
+        "kind": "item",
+        "attributes": {
+          "grade": {
+            "type": "enum",
+            "values": [
+              "a",
+              "b",
+              "c"
+            ],
+            "default": "c"
+          },
+          "storey": {
+            "type": "int"
+          }
+        }
+      }
+    },
+    "nodes": [
+      {
+        "id": "yard",
+        "kind": "pool",
+        "initial": {
+          "beam": [
+            {
+              "id": "b1",
+              "attrs": {
+                "storey": 1
+              }
+            },
+            {
+              "id": "b2",
+              "attrs": {
+                "storey": 2
+              }
+            },
+            {
+              "id": "b3",
+              "attrs": {
+                "storey": 3
+              }
+            },
+            {
+              "id": "b4",
+              "attrs": {
+                "storey": 2
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "site",
+        "kind": "pool",
+        "activation": "automatic"
+      }
+    ],
+    "connections": [
+      {
+        "id": "mv",
+        "kind": "resource",
+        "from": "yard",
+        "to": "site",
+        "type": "beam",
+        "rate": "1",
+        "filter": "@storey <= $top and yard >= 3"
+      }
+    ],
+    "params": {
+      "top": 2
+    }
+  },
+  "seed": 0,
+  "steps": 4,
+  "expect": {
+    "amounts": {
+      "-1": {
+        "yard": 4,
+        "site": 0
+      },
+      "0": {
+        "yard": 3,
+        "site": 1
+      },
+      "1": {
+        "yard": 2,
+        "site": 2
+      },
+      "2": {
+        "yard": 2,
+        "site": 2
+      },
+      "3": {
+        "yard": 2,
+        "site": 2
+      }
+    },
+    "held": {
+      "0": {
+        "yard": {
+          "beam": [
+            "b2",
+            "b3",
+            "b4"
+          ]
+        },
+        "site": {
+          "beam": [
+            "b1"
+          ]
+        }
+      },
+      "1": {
+        "yard": {
+          "beam": [
+            "b3",
+            "b4"
+          ]
+        },
+        "site": {
+          "beam": [
+            "b1",
+            "b2"
+          ]
+        }
+      },
+      "3": {
+        "yard": {
+          "beam": [
+            "b3",
+            "b4"
+          ]
+        },
+        "site": {
+          "beam": [
+            "b1",
+            "b2"
+          ]
+        }
+      }
+    },
+    "events_include": [
+      {
+        "kind": "flow",
+        "step": 0,
+        "conn": "mv",
+        "items": [
+          "b1"
+        ]
+      },
+      {
+        "kind": "flow",
+        "step": 1,
+        "conn": "mv",
+        "items": [
+          "b2"
+        ]
+      }
+    ],
+    "properties": [
+      {
+        "kind": "identity"
+      },
+      {
+        "kind": "conservation"
+      },
+      {
+        "kind": "deterministic"
+      },
+      {
+        "kind": "no_event",
+        "match": {
+          "kind": "flow",
+          "step": 2
+        }
+      },
+      {
+        "kind": "no_event",
+        "match": {
+          "kind": "flow",
+          "step": 3
+        }
+      }
+    ]
+  }
+}

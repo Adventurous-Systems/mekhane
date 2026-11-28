@@ -1,0 +1,41 @@
+{
+  "id": "item-invalid-05",
+  "rule": "16.13, D19",
+  "title": "Rejected: an initial item list in a diagram whose schema_version is 0.1",
+  "derivation": "A plain valid 0.1 diagram except that pool a's initial holds a list of items. (In 0.1 no type can be declared, so the list's type is also undeclared; that is unavoidable and the version is the rule being tested.) Every other part of the diagram is valid, so validation must reject it for this reason alone.",
+  "diagram": {
+    "schema_version": "0.1",
+    "id": "inv",
+    "resolution": "sorted",
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "pool",
+        "initial": {
+          "beam": [
+            {
+              "id": "b1"
+            }
+          ]
+        }
+      },
+      {
+        "id": "b",
+        "kind": "pool",
+        "activation": "automatic"
+      }
+    ],
+    "connections": [
+      {
+        "id": "f",
+        "kind": "resource",
+        "from": "a",
+        "to": "b",
+        "rate": "1"
+      }
+    ]
+  },
+  "seed": 0,
+  "steps": 1,
+  "error": "diagram"
+}

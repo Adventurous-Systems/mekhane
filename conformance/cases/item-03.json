@@ -1,0 +1,181 @@
+{
+  "id": "item-03",
+  "rule": "16.3, 16.4, D9",
+  "title": "Arrivals are appended in claim order; the initial order is by id whatever the file order",
+  "derivation": "pa is given z2 then z10 in the file, but the initial order is ascending id compared as strings, so z10 comes before z2: pa = [z10, z2]. pb = [c1]. pa and pb are push pools and automatic. Under sorted, both are push-any, visited in ascending id: pa first, then pb. Step 0: pa pushes all candidates along ca (z10, z2); pb pushes c1 along cb. Arrivals are appended at commit in claim order, so t = [z10, z2, c1]. That is not ascending id order (c1 would come first), so the case separates claim order from id order. Step 1: pa and pb are empty and nothing moves.",
+  "diagram": {
+    "schema_version": "0.2",
+    "id": "item_03",
+    "resolution": "sorted",
+    "types": {
+      "beam": {
+        "kind": "item",
+        "attributes": {
+          "grade": {
+            "type": "enum",
+            "values": [
+              "a",
+              "b",
+              "c"
+            ],
+            "default": "c"
+          },
+          "storey": {
+            "type": "int"
+          }
+        }
+      }
+    },
+    "nodes": [
+      {
+        "id": "pa",
+        "kind": "pool",
+        "mode": "push",
+        "activation": "automatic",
+        "initial": {
+          "beam": [
+            {
+              "id": "z2",
+              "attrs": {
+                "storey": 2
+              }
+            },
+            {
+              "id": "z10",
+              "attrs": {
+                "storey": 10
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "pb",
+        "kind": "pool",
+        "mode": "push",
+        "activation": "automatic",
+        "initial": {
+          "beam": [
+            {
+              "id": "c1",
+              "attrs": {
+                "storey": 1
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "t",
+        "kind": "pool"
+      }
+    ],
+    "connections": [
+      {
+        "id": "ca",
+        "kind": "resource",
+        "from": "pa",
+        "to": "t",
+        "type": "beam",
+        "rate": "all"
+      },
+      {
+        "id": "cb",
+        "kind": "resource",
+        "from": "pb",
+        "to": "t",
+        "type": "beam",
+        "rate": "all"
+      }
+    ]
+  },
+  "seed": 0,
+  "steps": 2,
+  "expect": {
+    "amounts": {
+      "-1": {
+        "pa": 2,
+        "pb": 1,
+        "t": 0
+      },
+      "0": {
+        "pa": 0,
+        "pb": 0,
+        "t": 3
+      },
+      "1": {
+        "pa": 0,
+        "pb": 0,
+        "t": 3
+      }
+    },
+    "held": {
+      "-1": {
+        "pa": {
+          "beam": [
+            "z10",
+            "z2"
+          ]
+        },
+        "pb": {
+          "beam": [
+            "c1"
+          ]
+        },
+        "t": {}
+      },
+      "0": {
+        "pa": {},
+        "pb": {},
+        "t": {
+          "beam": [
+            "z10",
+            "z2",
+            "c1"
+          ]
+        }
+      },
+      "1": {
+        "t": {
+          "beam": [
+            "z10",
+            "z2",
+            "c1"
+          ]
+        }
+      }
+    },
+    "events_include": [
+      {
+        "kind": "flow",
+        "step": 0,
+        "conn": "ca",
+        "items": [
+          "z10",
+          "z2"
+        ],
+        "amount": 2
+      },
+      {
+        "kind": "flow",
+        "step": 0,
+        "conn": "cb",
+        "items": [
+          "c1"
+        ],
+        "amount": 1
+      }
+    ],
+    "properties": [
+      {
+        "kind": "identity"
+      },
+      {
+        "kind": "conservation"
+      },
+      {
+        "kind": "deterministic"
+      }
+    ]
+  }
+}

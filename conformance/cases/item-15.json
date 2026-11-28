@@ -1,0 +1,265 @@
+{
+  "id": "item-15",
+  "rule": "16.8, 16.14, D13, Q24",
+  "title": "A converter that is not one-to-one destroys its inputs and creates outputs with new ids",
+  "derivation": "types: beam (grade, storey) and panel (finish, an enum raw|cut, default raw). conv is an automatic converter: take (yard to conv, beam, rate 2) and make (conv to store, panel, rate 1, set finish cut). take's rate is 2, not the literal 1, so conv is not one-to-one (Q24): it destroys the beams it consumes and creates new items. yard = [b1, b2, b3, b4, b5]. Step 0: conv (pull-all) takes the first 2 in pool order, b1, b2, which are destroyed, and creates 1 panel with id make~0~0 and finish cut (set overrides the default raw). Step 1: takes b3, b4 and creates make~1~0. Step 2: only b5 is left, fewer than 2, so the conversion does not happen. yard = [b5]. store = [make~0~0, make~1~0]. Events: take step 0 items [b1, b2] amount 2; make step 0 items [make~0~0], amount 1, set {finish: cut}.",
+  "diagram": {
+    "schema_version": "0.2",
+    "id": "item_15",
+    "resolution": "sorted",
+    "types": {
+      "beam": {
+        "kind": "item",
+        "attributes": {
+          "grade": {
+            "type": "enum",
+            "values": [
+              "a",
+              "b",
+              "c"
+            ],
+            "default": "c"
+          },
+          "storey": {
+            "type": "int"
+          }
+        }
+      },
+      "panel": {
+        "kind": "item",
+        "attributes": {
+          "finish": {
+            "type": "enum",
+            "values": [
+              "raw",
+              "cut"
+            ]
+          }
+        }
+      }
+    },
+    "nodes": [
+      {
+        "id": "yard",
+        "kind": "pool",
+        "initial": {
+          "beam": [
+            {
+              "id": "b1"
+            },
+            {
+              "id": "b2"
+            },
+            {
+              "id": "b3"
+            },
+            {
+              "id": "b4"
+            },
+            {
+              "id": "b5"
+            }
+          ]
+        }
+      },
+      {
+        "id": "conv",
+        "kind": "converter",
+        "activation": "automatic"
+      },
+      {
+        "id": "store",
+        "kind": "pool"
+      }
+    ],
+    "connections": [
+      {
+        "id": "take",
+        "kind": "resource",
+        "from": "yard",
+        "to": "conv",
+        "type": "beam",
+        "rate": "2"
+      },
+      {
+        "id": "make",
+        "kind": "resource",
+        "from": "conv",
+        "to": "store",
+        "type": "panel",
+        "rate": "1",
+        "set": {
+          "finish": "cut"
+        }
+      }
+    ]
+  },
+  "seed": 0,
+  "steps": 3,
+  "expect": {
+    "amounts": {
+      "-1": {
+        "yard": {
+          "beam": 5
+        },
+        "store": 0
+      },
+      "0": {
+        "yard": {
+          "beam": 3
+        },
+        "store": {
+          "panel": 1
+        }
+      },
+      "1": {
+        "yard": {
+          "beam": 1
+        },
+        "store": {
+          "panel": 2
+        }
+      },
+      "2": {
+        "yard": {
+          "beam": 1
+        },
+        "store": {
+          "panel": 2
+        }
+      }
+    },
+    "held": {
+      "0": {
+        "yard": {
+          "beam": [
+            "b3",
+            "b4",
+            "b5"
+          ]
+        },
+        "store": {
+          "panel": [
+            "make~0~0"
+          ]
+        }
+      },
+      "1": {
+        "yard": {
+          "beam": [
+            "b5"
+          ]
+        },
+        "store": {
+          "panel": [
+            "make~0~0",
+            "make~1~0"
+          ]
+        }
+      },
+      "2": {
+        "yard": {
+          "beam": [
+            "b5"
+          ]
+        },
+        "store": {
+          "panel": [
+            "make~0~0",
+            "make~1~0"
+          ]
+        }
+      }
+    },
+    "items": {
+      "0": {
+        "b1": null,
+        "b2": null,
+        "b3": {
+          "type": "beam"
+        },
+        "make~0~0": {
+          "type": "panel",
+          "attrs": {
+            "finish": "cut"
+          }
+        }
+      },
+      "1": {
+        "b3": null,
+        "b4": null,
+        "make~1~0": {
+          "type": "panel",
+          "attrs": {
+            "finish": "cut"
+          }
+        }
+      }
+    },
+    "events_include": [
+      {
+        "kind": "flow",
+        "step": 0,
+        "conn": "take",
+        "from": "yard",
+        "to": "conv",
+        "type": "beam",
+        "items": [
+          "b1",
+          "b2"
+        ],
+        "amount": 2
+      },
+      {
+        "kind": "flow",
+        "step": 0,
+        "conn": "make",
+        "from": "conv",
+        "to": "store",
+        "type": "panel",
+        "items": [
+          "make~0~0"
+        ],
+        "amount": 1,
+        "set": {
+          "finish": "cut"
+        }
+      },
+      {
+        "kind": "flow",
+        "step": 1,
+        "conn": "take",
+        "items": [
+          "b3",
+          "b4"
+        ]
+      },
+      {
+        "kind": "flow",
+        "step": 1,
+        "conn": "make",
+        "items": [
+          "make~1~0"
+        ]
+      }
+    ],
+    "properties": [
+      {
+        "kind": "identity"
+      },
+      {
+        "kind": "conservation"
+      },
+      {
+        "kind": "deterministic"
+      },
+      {
+        "kind": "no_event",
+        "match": {
+          "kind": "flow",
+          "step": 2
+        }
+      }
+    ]
+  }
+}

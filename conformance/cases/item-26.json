@@ -1,0 +1,176 @@
+{
+  "id": "item-26",
+  "rule": "16.5, Q21, 16.1",
+  "title": "A filter orders an enum by declared position: @grade <= 'good' and @grade > 'good'",
+  "derivation": "grade is declared raw, good, best, so positions raw 0, good 1, best 2 (alphabetical order would be best, good, raw, and would give different answers). yard = [b1 best, b2 raw, b3 good, b4 best, b5 raw]. hi and lo are automatic pull pools (pull-any, ascending id: hi then lo). c_hi: yard to hi, rate all, filter @grade > 'good': matches best: b1, b4. c_lo: yard to lo, rate all, filter @grade <= 'good': matches raw and good: b2, b3, b5. Step 0: hi takes b1, b4; lo takes b2, b3, b5, each in pool order. yard is empty. Step 1: nothing moves.",
+  "diagram": {
+    "schema_version": "0.2",
+    "id": "item_26",
+    "resolution": "sorted",
+    "types": {
+      "beam": {
+        "kind": "item",
+        "attributes": {
+          "grade": {
+            "type": "enum",
+            "values": [
+              "raw",
+              "good",
+              "best"
+            ]
+          }
+        }
+      }
+    },
+    "nodes": [
+      {
+        "id": "yard",
+        "kind": "pool",
+        "initial": {
+          "beam": [
+            {
+              "id": "b1",
+              "attrs": {
+                "grade": "best"
+              }
+            },
+            {
+              "id": "b2",
+              "attrs": {
+                "grade": "raw"
+              }
+            },
+            {
+              "id": "b3",
+              "attrs": {
+                "grade": "good"
+              }
+            },
+            {
+              "id": "b4",
+              "attrs": {
+                "grade": "best"
+              }
+            },
+            {
+              "id": "b5",
+              "attrs": {
+                "grade": "raw"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "hi",
+        "kind": "pool",
+        "activation": "automatic"
+      },
+      {
+        "id": "lo",
+        "kind": "pool",
+        "activation": "automatic"
+      }
+    ],
+    "connections": [
+      {
+        "id": "c_hi",
+        "kind": "resource",
+        "from": "yard",
+        "to": "hi",
+        "type": "beam",
+        "rate": "all",
+        "filter": "@grade > 'good'"
+      },
+      {
+        "id": "c_lo",
+        "kind": "resource",
+        "from": "yard",
+        "to": "lo",
+        "type": "beam",
+        "rate": "all",
+        "filter": "@grade <= 'good'"
+      }
+    ]
+  },
+  "seed": 0,
+  "steps": 2,
+  "expect": {
+    "amounts": {
+      "-1": {
+        "yard": 5,
+        "hi": 0,
+        "lo": 0
+      },
+      "0": {
+        "yard": 0,
+        "hi": 2,
+        "lo": 3
+      },
+      "1": {
+        "yard": 0,
+        "hi": 2,
+        "lo": 3
+      }
+    },
+    "held": {
+      "0": {
+        "yard": {},
+        "hi": {
+          "beam": [
+            "b1",
+            "b4"
+          ]
+        },
+        "lo": {
+          "beam": [
+            "b2",
+            "b3",
+            "b5"
+          ]
+        }
+      }
+    },
+    "events_include": [
+      {
+        "kind": "flow",
+        "step": 0,
+        "conn": "c_hi",
+        "items": [
+          "b1",
+          "b4"
+        ],
+        "amount": 2
+      },
+      {
+        "kind": "flow",
+        "step": 0,
+        "conn": "c_lo",
+        "items": [
+          "b2",
+          "b3",
+          "b5"
+        ],
+        "amount": 3
+      }
+    ],
+    "properties": [
+      {
+        "kind": "identity"
+      },
+      {
+        "kind": "conservation"
+      },
+      {
+        "kind": "deterministic"
+      },
+      {
+        "kind": "no_event",
+        "match": {
+          "kind": "flow",
+          "step": 1
+        }
+      }
+    ]
+  }
+}

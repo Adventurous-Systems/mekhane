@@ -1,0 +1,134 @@
+{
+  "id": "item-09",
+  "rule": "16.6, D12",
+  "title": "all with overlapping filters is greedy in connection id order, and can refuse a move a cleverer assignment would allow",
+  "derivation": "dst is an automatic pull pool with how all and two incoming connections: c1 (filter @storey >= 0, matches every item, since the default storey is 0) and c2 (filter @grade == 'a'). Both request 1. yard = [x grade a, y grade c]. The file lists c2 before c1, but connections are gone through in ascending id: c1 first. c1 takes its first candidate in pool order: x. c2's candidates must not be taken by an earlier connection of the same node: of the items matching grade a only x exists, and it is taken, so c2 cannot take its 1. Under all, nothing moves. (Assigning y to c1 and x to c2 would satisfy both, but 16.6 is greedy.) Steps 0 and 1 both leave yard = [x, y] and dst empty.",
+  "diagram": {
+    "schema_version": "0.2",
+    "id": "item_09",
+    "resolution": "sorted",
+    "types": {
+      "beam": {
+        "kind": "item",
+        "attributes": {
+          "grade": {
+            "type": "enum",
+            "values": [
+              "a",
+              "b",
+              "c"
+            ],
+            "default": "c"
+          },
+          "storey": {
+            "type": "int"
+          }
+        }
+      }
+    },
+    "nodes": [
+      {
+        "id": "yard",
+        "kind": "pool",
+        "initial": {
+          "beam": [
+            {
+              "id": "x",
+              "attrs": {
+                "grade": "a"
+              }
+            },
+            {
+              "id": "y",
+              "attrs": {
+                "grade": "c"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "dst",
+        "kind": "pool",
+        "activation": "automatic",
+        "how": "all"
+      }
+    ],
+    "connections": [
+      {
+        "id": "c2",
+        "kind": "resource",
+        "from": "yard",
+        "to": "dst",
+        "type": "beam",
+        "rate": "1",
+        "filter": "@grade == 'a'"
+      },
+      {
+        "id": "c1",
+        "kind": "resource",
+        "from": "yard",
+        "to": "dst",
+        "type": "beam",
+        "rate": "1",
+        "filter": "@storey >= 0"
+      }
+    ]
+  },
+  "seed": 0,
+  "steps": 2,
+  "expect": {
+    "amounts": {
+      "-1": {
+        "yard": 2,
+        "dst": 0
+      },
+      "0": {
+        "yard": 2,
+        "dst": 0
+      },
+      "1": {
+        "yard": 2,
+        "dst": 0
+      }
+    },
+    "held": {
+      "0": {
+        "yard": {
+          "beam": [
+            "x",
+            "y"
+          ]
+        },
+        "dst": {}
+      },
+      "1": {
+        "yard": {
+          "beam": [
+            "x",
+            "y"
+          ]
+        },
+        "dst": {}
+      }
+    },
+    "events_include": [],
+    "properties": [
+      {
+        "kind": "identity"
+      },
+      {
+        "kind": "conservation"
+      },
+      {
+        "kind": "deterministic"
+      },
+      {
+        "kind": "no_event",
+        "match": {
+          "kind": "flow"
+        }
+      }
+    ]
+  }
+}

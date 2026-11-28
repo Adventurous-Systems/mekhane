@@ -66,10 +66,18 @@ def test_examples_match_native(path: Path) -> None:
 @pytest.mark.parametrize("case", CASES, ids=[c["id"] for c in CASES])
 def test_conformance_diagrams_match_native(case: dict[str, Any]) -> None:
     params = case.get("params") or None
+    items = case.get("items")
     native = NativeRunner().run(
-        case["diagram"], steps=case["steps"], seed=case["seed"], params=params, inputs=_inputs(case)
+        case["diagram"],
+        steps=case["steps"],
+        seed=case["seed"],
+        params=params,
+        inputs=_inputs(case),
+        items=items,
     )
-    model = compile_blocks(case["diagram"], seed=case["seed"], params=params, inputs=_inputs(case))
+    model = compile_blocks(
+        case["diagram"], seed=case["seed"], params=params, inputs=_inputs(case), items=items
+    )
     blocks = rebuild_result(model, run_locally(model, case["steps"]), backend="local")
     assert differences(native, blocks) == []
 

@@ -1,0 +1,172 @@
+{
+  "id": "item-04",
+  "rule": "16.5, D10",
+  "title": "order by an int attribute, descending, with ties left in pool order",
+  "derivation": "yard = [b1 (storey 1), b2 (3), b3 (2), b4 (3), b5 (1)]. mv has rate 3 and order storey desc. site pulls it automatically. Step 0: candidates sorted by storey descending, ties in pool order: storey 3: b2, b4; storey 2: b3; storey 1: b1, b5. Sorted list b2, b4, b3, b1, b5; the first 3 move: b2, b4, b3. yard keeps b1, b5 in their pool order. Step 1: candidates b1, b5 (a tie, so pool order); min(3, 2) = 2 move: b1, b5. site = [b2, b4, b3, b1, b5].",
+  "diagram": {
+    "schema_version": "0.2",
+    "id": "item_04",
+    "resolution": "sorted",
+    "types": {
+      "beam": {
+        "kind": "item",
+        "attributes": {
+          "grade": {
+            "type": "enum",
+            "values": [
+              "a",
+              "b",
+              "c"
+            ],
+            "default": "c"
+          },
+          "storey": {
+            "type": "int"
+          }
+        }
+      }
+    },
+    "nodes": [
+      {
+        "id": "yard",
+        "kind": "pool",
+        "initial": {
+          "beam": [
+            {
+              "id": "b1",
+              "attrs": {
+                "storey": 1
+              }
+            },
+            {
+              "id": "b2",
+              "attrs": {
+                "storey": 3
+              }
+            },
+            {
+              "id": "b3",
+              "attrs": {
+                "storey": 2
+              }
+            },
+            {
+              "id": "b4",
+              "attrs": {
+                "storey": 3
+              }
+            },
+            {
+              "id": "b5",
+              "attrs": {
+                "storey": 1
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "site",
+        "kind": "pool",
+        "activation": "automatic"
+      }
+    ],
+    "connections": [
+      {
+        "id": "mv",
+        "kind": "resource",
+        "from": "yard",
+        "to": "site",
+        "type": "beam",
+        "rate": "3",
+        "order": [
+          {
+            "by": "storey",
+            "dir": "desc"
+          }
+        ]
+      }
+    ]
+  },
+  "seed": 0,
+  "steps": 2,
+  "expect": {
+    "amounts": {
+      "-1": {
+        "yard": 5,
+        "site": 0
+      },
+      "0": {
+        "yard": 2,
+        "site": 3
+      },
+      "1": {
+        "yard": 0,
+        "site": 5
+      }
+    },
+    "held": {
+      "0": {
+        "yard": {
+          "beam": [
+            "b1",
+            "b5"
+          ]
+        },
+        "site": {
+          "beam": [
+            "b2",
+            "b4",
+            "b3"
+          ]
+        }
+      },
+      "1": {
+        "yard": {},
+        "site": {
+          "beam": [
+            "b2",
+            "b4",
+            "b3",
+            "b1",
+            "b5"
+          ]
+        }
+      }
+    },
+    "events_include": [
+      {
+        "kind": "flow",
+        "step": 0,
+        "conn": "mv",
+        "items": [
+          "b2",
+          "b4",
+          "b3"
+        ],
+        "amount": 3
+      },
+      {
+        "kind": "flow",
+        "step": 1,
+        "conn": "mv",
+        "items": [
+          "b1",
+          "b5"
+        ],
+        "amount": 2
+      }
+    ],
+    "properties": [
+      {
+        "kind": "identity"
+      },
+      {
+        "kind": "conservation"
+      },
+      {
+        "kind": "deterministic"
+      }
+    ]
+  }
+}

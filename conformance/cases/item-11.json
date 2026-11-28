@@ -1,0 +1,237 @@
+{
+  "id": "item-11",
+  "rule": "16.7, 8.4, 5",
+  "title": "set changes an attribute at commit; a filter sees the new value only in the next step",
+  "derivation": "p = [b1, b2], both with default attributes (grade c, storey 0). q and r are automatic pull pools (pull-any, ascending id: q then r). up: p to q, rate 1, set grade a. next: q to r, rate all, filter @grade == 'a'. Step 0: q pulls b1 along up. r finds q's start-of-step contents empty, so nothing moves along next. At commit b1 arrives in q with grade a (b2 is still c). Step 1: q pulls b2 along up. r: candidates are q's start-of-step items matching the filter: b1 has grade a (set at the commit of step 0), so b1 moves. At commit b2 gets grade a. Step 2: p is empty. r: q holds b2 (grade a at the start of the step), so b2 moves. Final r = [b1, b2].",
+  "diagram": {
+    "schema_version": "0.2",
+    "id": "item_11",
+    "resolution": "sorted",
+    "types": {
+      "beam": {
+        "kind": "item",
+        "attributes": {
+          "grade": {
+            "type": "enum",
+            "values": [
+              "a",
+              "b",
+              "c"
+            ],
+            "default": "c"
+          },
+          "storey": {
+            "type": "int"
+          }
+        }
+      }
+    },
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "pool",
+        "initial": {
+          "beam": [
+            {
+              "id": "b1"
+            },
+            {
+              "id": "b2"
+            }
+          ]
+        }
+      },
+      {
+        "id": "q",
+        "kind": "pool",
+        "activation": "automatic"
+      },
+      {
+        "id": "r",
+        "kind": "pool",
+        "activation": "automatic"
+      }
+    ],
+    "connections": [
+      {
+        "id": "up",
+        "kind": "resource",
+        "from": "p",
+        "to": "q",
+        "type": "beam",
+        "rate": "1",
+        "set": {
+          "grade": "a"
+        }
+      },
+      {
+        "id": "next",
+        "kind": "resource",
+        "from": "q",
+        "to": "r",
+        "type": "beam",
+        "rate": "all",
+        "filter": "@grade == 'a'"
+      }
+    ]
+  },
+  "seed": 0,
+  "steps": 3,
+  "expect": {
+    "amounts": {
+      "-1": {
+        "p": 2,
+        "q": 0,
+        "r": 0
+      },
+      "0": {
+        "p": 1,
+        "q": 1,
+        "r": 0
+      },
+      "1": {
+        "p": 0,
+        "q": 1,
+        "r": 1
+      },
+      "2": {
+        "p": 0,
+        "q": 0,
+        "r": 2
+      }
+    },
+    "held": {
+      "0": {
+        "p": {
+          "beam": [
+            "b2"
+          ]
+        },
+        "q": {
+          "beam": [
+            "b1"
+          ]
+        },
+        "r": {}
+      },
+      "1": {
+        "p": {},
+        "q": {
+          "beam": [
+            "b2"
+          ]
+        },
+        "r": {
+          "beam": [
+            "b1"
+          ]
+        }
+      },
+      "2": {
+        "p": {},
+        "q": {},
+        "r": {
+          "beam": [
+            "b1",
+            "b2"
+          ]
+        }
+      }
+    },
+    "items": {
+      "-1": {
+        "b1": {
+          "type": "beam",
+          "attrs": {
+            "grade": "c",
+            "storey": 0
+          }
+        }
+      },
+      "0": {
+        "b1": {
+          "type": "beam",
+          "attrs": {
+            "grade": "a",
+            "storey": 0
+          }
+        },
+        "b2": {
+          "type": "beam",
+          "attrs": {
+            "grade": "c",
+            "storey": 0
+          }
+        }
+      },
+      "1": {
+        "b2": {
+          "type": "beam",
+          "attrs": {
+            "grade": "a",
+            "storey": 0
+          }
+        }
+      }
+    },
+    "events_include": [
+      {
+        "kind": "flow",
+        "step": 0,
+        "conn": "up",
+        "items": [
+          "b1"
+        ],
+        "set": {
+          "grade": "a"
+        }
+      },
+      {
+        "kind": "flow",
+        "step": 1,
+        "conn": "up",
+        "items": [
+          "b2"
+        ],
+        "set": {
+          "grade": "a"
+        }
+      },
+      {
+        "kind": "flow",
+        "step": 1,
+        "conn": "next",
+        "items": [
+          "b1"
+        ]
+      },
+      {
+        "kind": "flow",
+        "step": 2,
+        "conn": "next",
+        "items": [
+          "b2"
+        ]
+      }
+    ],
+    "properties": [
+      {
+        "kind": "identity"
+      },
+      {
+        "kind": "conservation"
+      },
+      {
+        "kind": "deterministic"
+      },
+      {
+        "kind": "no_event",
+        "match": {
+          "kind": "flow",
+          "step": 0,
+          "conn": "next"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,299 @@
+{
+  "id": "item-25",
+  "rule": "16.8, Q24, 16.14",
+  "title": "A converter with a rate of 2 on its item connections, or with two item inputs, is not one-to-one: it destroys and creates",
+  "derivation": "Two converters, both automatic, both pull-all and independent. c1: take1 (yard1 to c1, rate 2), make1 (c1 to out1, rate 2): rates are not the literal 1, so not one-to-one. c2: t2a (yard2 to c2, rate 1), t2b (yard3 to c2, rate 1), make2 (c2 to out2, rate 1): two incoming item connections, so not one-to-one. yard1 = [a1 {a, s4}, a2, a3]; yard2 = [p1]; yard3 = [q1]. Step 0: c1 takes a1, a2 (destroyed) and creates 2 items make1~0~0 and make1~0~1 with default attributes (grade c, storey 0; nothing is inherited from a1, which had grade a). c2 takes p1 and q1 (destroyed) and creates make2~0~0 with defaults. yard1 = [a3]. Step 1: c1 needs 2 but a3 is alone, so it does nothing; c2 has no input; nothing moves. None of a1, a2, p1, q1 is live after step 0; an item of the same id as an input never leaves the converter.",
+  "diagram": {
+    "schema_version": "0.2",
+    "id": "item_25",
+    "resolution": "sorted",
+    "types": {
+      "beam": {
+        "kind": "item",
+        "attributes": {
+          "grade": {
+            "type": "enum",
+            "values": [
+              "a",
+              "b",
+              "c"
+            ],
+            "default": "c"
+          },
+          "storey": {
+            "type": "int"
+          }
+        }
+      }
+    },
+    "nodes": [
+      {
+        "id": "yard1",
+        "kind": "pool",
+        "initial": {
+          "beam": [
+            {
+              "id": "a1",
+              "attrs": {
+                "grade": "a",
+                "storey": 4
+              }
+            },
+            {
+              "id": "a2"
+            },
+            {
+              "id": "a3"
+            }
+          ]
+        }
+      },
+      {
+        "id": "yard2",
+        "kind": "pool",
+        "initial": {
+          "beam": [
+            {
+              "id": "p1"
+            }
+          ]
+        }
+      },
+      {
+        "id": "yard3",
+        "kind": "pool",
+        "initial": {
+          "beam": [
+            {
+              "id": "q1"
+            }
+          ]
+        }
+      },
+      {
+        "id": "c1",
+        "kind": "converter",
+        "activation": "automatic"
+      },
+      {
+        "id": "c2",
+        "kind": "converter",
+        "activation": "automatic"
+      },
+      {
+        "id": "out1",
+        "kind": "pool"
+      },
+      {
+        "id": "out2",
+        "kind": "pool"
+      }
+    ],
+    "connections": [
+      {
+        "id": "take1",
+        "kind": "resource",
+        "from": "yard1",
+        "to": "c1",
+        "type": "beam",
+        "rate": "2"
+      },
+      {
+        "id": "make1",
+        "kind": "resource",
+        "from": "c1",
+        "to": "out1",
+        "type": "beam",
+        "rate": "2"
+      },
+      {
+        "id": "t2a",
+        "kind": "resource",
+        "from": "yard2",
+        "to": "c2",
+        "type": "beam",
+        "rate": "1"
+      },
+      {
+        "id": "t2b",
+        "kind": "resource",
+        "from": "yard3",
+        "to": "c2",
+        "type": "beam",
+        "rate": "1"
+      },
+      {
+        "id": "make2",
+        "kind": "resource",
+        "from": "c2",
+        "to": "out2",
+        "type": "beam",
+        "rate": "1"
+      }
+    ]
+  },
+  "seed": 0,
+  "steps": 2,
+  "expect": {
+    "amounts": {
+      "-1": {
+        "yard1": 3,
+        "yard2": 1,
+        "yard3": 1,
+        "out1": 0,
+        "out2": 0
+      },
+      "0": {
+        "yard1": 1,
+        "yard2": 0,
+        "yard3": 0,
+        "out1": 2,
+        "out2": 1
+      },
+      "1": {
+        "yard1": 1,
+        "yard2": 0,
+        "yard3": 0,
+        "out1": 2,
+        "out2": 1
+      }
+    },
+    "held": {
+      "0": {
+        "yard1": {
+          "beam": [
+            "a3"
+          ]
+        },
+        "out1": {
+          "beam": [
+            "make1~0~0",
+            "make1~0~1"
+          ]
+        },
+        "out2": {
+          "beam": [
+            "make2~0~0"
+          ]
+        }
+      },
+      "1": {
+        "yard1": {
+          "beam": [
+            "a3"
+          ]
+        },
+        "out1": {
+          "beam": [
+            "make1~0~0",
+            "make1~0~1"
+          ]
+        },
+        "out2": {
+          "beam": [
+            "make2~0~0"
+          ]
+        }
+      }
+    },
+    "items": {
+      "0": {
+        "a1": null,
+        "a2": null,
+        "p1": null,
+        "q1": null,
+        "a3": {
+          "type": "beam"
+        },
+        "make1~0~0": {
+          "type": "beam",
+          "attrs": {
+            "grade": "c",
+            "storey": 0
+          }
+        },
+        "make1~0~1": {
+          "type": "beam",
+          "attrs": {
+            "grade": "c",
+            "storey": 0
+          }
+        },
+        "make2~0~0": {
+          "type": "beam",
+          "attrs": {
+            "grade": "c",
+            "storey": 0
+          }
+        }
+      }
+    },
+    "events_include": [
+      {
+        "kind": "flow",
+        "step": 0,
+        "conn": "take1",
+        "items": [
+          "a1",
+          "a2"
+        ],
+        "amount": 2
+      },
+      {
+        "kind": "flow",
+        "step": 0,
+        "conn": "make1",
+        "items": [
+          "make1~0~0",
+          "make1~0~1"
+        ],
+        "amount": 2
+      },
+      {
+        "kind": "flow",
+        "step": 0,
+        "conn": "t2a",
+        "items": [
+          "p1"
+        ],
+        "amount": 1
+      },
+      {
+        "kind": "flow",
+        "step": 0,
+        "conn": "t2b",
+        "items": [
+          "q1"
+        ],
+        "amount": 1
+      },
+      {
+        "kind": "flow",
+        "step": 0,
+        "conn": "make2",
+        "items": [
+          "make2~0~0"
+        ],
+        "amount": 1
+      }
+    ],
+    "properties": [
+      {
+        "kind": "identity"
+      },
+      {
+        "kind": "conservation"
+      },
+      {
+        "kind": "deterministic"
+      },
+      {
+        "kind": "no_event",
+        "match": {
+          "kind": "flow",
+          "step": 1
+        }
+      }
+    ]
+  }
+}

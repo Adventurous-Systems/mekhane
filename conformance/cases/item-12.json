@@ -1,0 +1,547 @@
+{
+  "id": "item-12",
+  "rule": "16.15, 16.5, 16.7, 16.9, 6.5, 8.4",
+  "title": "The grading example of 16.15, step by step",
+  "derivation": "Each step the pull-any group runs first (sold, which is automatic with mode pull), then push-any (released). The gate grader is passive. Initial: released = [b1, b2, b3, b4] (ascending id), storey b1 1, b2 2, b3 2, b4 1; all grade c by default. Step 0: sell finds graded empty, nothing moves. inspect (rate 2, storey desc) sorts candidates b2, b3 (storey 2, pool order), b1, b4 (storey 1); takes b2, b3. The gate deals alternately in ascending connection id, position 0: b2 by to_a (grade a), b3 by to_b (grade b). Sets apply at commit. released = [b1, b4]; graded = [b2 (a), b3 (b)] in claim order; sold empty. Amounts: released 2, graded 2, sold 0. Step 1: sell: candidates matching grade a at the start of the step: b2 only, so b2 moves to sold. inspect: released = [b1, b4], tie on storey so pool order: b1, b4. The gate position is 2 mod 2 = 0 again: b1 by to_a (a), b4 by to_b (b). graded: b2 leaves, b3 stays, then b1, b4 are appended: [b3 (b), b1 (a), b4 (b)]. released empty; sold = [b2]. Amounts: released 0, graded 3, sold 1. Step 2: sell: grade a at the start of the step: b1 (b3 and b4 are b), so b1 moves. inspect finds nothing. graded = [b3, b4]; sold = [b2, b1]. Amounts: graded 2, sold 2. Step 3: sell finds no grade a; nothing moves. graded = [b3, b4]; sold = [b2, b1]. Events: step 0 flow inspect items [b2, b3] amount 2; to_a [b2] set grade a; to_b [b3] set grade b; the state event is the one quoted in 16.11. Step 1: sell [b2]; inspect [b1, b4]; to_a [b1]; to_b [b4]. Step 2: sell [b1]. Attributes: after step 0 b2 has grade a, b3 grade b, b1 and b4 are still c; after step 1 b1 is a and b4 is b.",
+  "diagram": {
+    "schema_version": "0.2",
+    "id": "grading",
+    "resolution": "sorted",
+    "types": {
+      "beam": {
+        "kind": "item",
+        "attributes": {
+          "grade": {
+            "type": "enum",
+            "values": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "default": "c"
+          },
+          "storey": {
+            "type": "int"
+          }
+        }
+      }
+    },
+    "nodes": [
+      {
+        "id": "released",
+        "kind": "pool",
+        "activation": "automatic",
+        "mode": "push",
+        "initial": {
+          "beam": [
+            {
+              "id": "b1",
+              "attrs": {
+                "storey": 1
+              }
+            },
+            {
+              "id": "b2",
+              "attrs": {
+                "storey": 2
+              }
+            },
+            {
+              "id": "b3",
+              "attrs": {
+                "storey": 2
+              }
+            },
+            {
+              "id": "b4",
+              "attrs": {
+                "storey": 1
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "grader",
+        "kind": "gate",
+        "distribution": "deterministic"
+      },
+      {
+        "id": "graded",
+        "kind": "pool"
+      },
+      {
+        "id": "sold",
+        "kind": "pool",
+        "activation": "automatic"
+      }
+    ],
+    "connections": [
+      {
+        "id": "inspect",
+        "kind": "resource",
+        "from": "released",
+        "to": "grader",
+        "type": "beam",
+        "rate": "2",
+        "order": [
+          {
+            "by": "storey",
+            "dir": "desc"
+          }
+        ]
+      },
+      {
+        "id": "to_a",
+        "kind": "resource",
+        "from": "grader",
+        "to": "graded",
+        "type": "beam",
+        "rate": "1",
+        "set": {
+          "grade": "a"
+        }
+      },
+      {
+        "id": "to_b",
+        "kind": "resource",
+        "from": "grader",
+        "to": "graded",
+        "type": "beam",
+        "rate": "1",
+        "set": {
+          "grade": "b"
+        }
+      },
+      {
+        "id": "sell",
+        "kind": "resource",
+        "from": "graded",
+        "to": "sold",
+        "type": "beam",
+        "rate": "1",
+        "filter": "@grade == 'a'"
+      }
+    ]
+  },
+  "seed": 0,
+  "steps": 4,
+  "expect": {
+    "amounts": {
+      "-1": {
+        "released": 4,
+        "graded": 0,
+        "sold": 0
+      },
+      "0": {
+        "released": 2,
+        "graded": 2,
+        "sold": 0
+      },
+      "1": {
+        "released": 0,
+        "graded": 3,
+        "sold": 1
+      },
+      "2": {
+        "released": 0,
+        "graded": 2,
+        "sold": 2
+      },
+      "3": {
+        "released": 0,
+        "graded": 2,
+        "sold": 2
+      }
+    },
+    "held": {
+      "-1": {
+        "released": {
+          "beam": [
+            "b1",
+            "b2",
+            "b3",
+            "b4"
+          ]
+        },
+        "graded": {},
+        "sold": {}
+      },
+      "0": {
+        "released": {
+          "beam": [
+            "b1",
+            "b4"
+          ]
+        },
+        "graded": {
+          "beam": [
+            "b2",
+            "b3"
+          ]
+        },
+        "sold": {}
+      },
+      "1": {
+        "released": {},
+        "graded": {
+          "beam": [
+            "b3",
+            "b1",
+            "b4"
+          ]
+        },
+        "sold": {
+          "beam": [
+            "b2"
+          ]
+        }
+      },
+      "2": {
+        "released": {},
+        "graded": {
+          "beam": [
+            "b3",
+            "b4"
+          ]
+        },
+        "sold": {
+          "beam": [
+            "b2",
+            "b1"
+          ]
+        }
+      },
+      "3": {
+        "released": {},
+        "graded": {
+          "beam": [
+            "b3",
+            "b4"
+          ]
+        },
+        "sold": {
+          "beam": [
+            "b2",
+            "b1"
+          ]
+        }
+      }
+    },
+    "items": {
+      "-1": {
+        "b1": {
+          "type": "beam",
+          "attrs": {
+            "grade": "c",
+            "storey": 1
+          }
+        },
+        "b2": {
+          "type": "beam",
+          "attrs": {
+            "grade": "c",
+            "storey": 2
+          }
+        },
+        "b3": {
+          "type": "beam",
+          "attrs": {
+            "grade": "c",
+            "storey": 2
+          }
+        },
+        "b4": {
+          "type": "beam",
+          "attrs": {
+            "grade": "c",
+            "storey": 1
+          }
+        }
+      },
+      "0": {
+        "b1": {
+          "type": "beam",
+          "attrs": {
+            "grade": "c",
+            "storey": 1
+          }
+        },
+        "b2": {
+          "type": "beam",
+          "attrs": {
+            "grade": "a",
+            "storey": 2
+          }
+        },
+        "b3": {
+          "type": "beam",
+          "attrs": {
+            "grade": "b",
+            "storey": 2
+          }
+        },
+        "b4": {
+          "type": "beam",
+          "attrs": {
+            "grade": "c",
+            "storey": 1
+          }
+        }
+      },
+      "1": {
+        "b1": {
+          "type": "beam",
+          "attrs": {
+            "grade": "a",
+            "storey": 1
+          }
+        },
+        "b2": {
+          "type": "beam",
+          "attrs": {
+            "grade": "a",
+            "storey": 2
+          }
+        },
+        "b3": {
+          "type": "beam",
+          "attrs": {
+            "grade": "b",
+            "storey": 2
+          }
+        },
+        "b4": {
+          "type": "beam",
+          "attrs": {
+            "grade": "b",
+            "storey": 1
+          }
+        }
+      },
+      "3": {
+        "b1": {
+          "type": "beam",
+          "attrs": {
+            "grade": "a",
+            "storey": 1
+          }
+        },
+        "b2": {
+          "type": "beam",
+          "attrs": {
+            "grade": "a",
+            "storey": 2
+          }
+        },
+        "b3": {
+          "type": "beam",
+          "attrs": {
+            "grade": "b",
+            "storey": 2
+          }
+        },
+        "b4": {
+          "type": "beam",
+          "attrs": {
+            "grade": "b",
+            "storey": 1
+          }
+        }
+      }
+    },
+    "events_include": [
+      {
+        "kind": "flow",
+        "step": 0,
+        "conn": "inspect",
+        "from": "released",
+        "to": "grader",
+        "type": "beam",
+        "items": [
+          "b2",
+          "b3"
+        ],
+        "amount": 2
+      },
+      {
+        "kind": "flow",
+        "step": 0,
+        "conn": "to_a",
+        "from": "grader",
+        "to": "graded",
+        "items": [
+          "b2"
+        ],
+        "set": {
+          "grade": "a"
+        },
+        "amount": 1
+      },
+      {
+        "kind": "flow",
+        "step": 0,
+        "conn": "to_b",
+        "items": [
+          "b3"
+        ],
+        "set": {
+          "grade": "b"
+        },
+        "amount": 1
+      },
+      {
+        "kind": "state",
+        "step": 0,
+        "amounts": {
+          "graded": {
+            "beam": 2
+          },
+          "released": {
+            "beam": 2
+          }
+        },
+        "registers": {},
+        "held": {
+          "graded": {
+            "beam": [
+              "b2",
+              "b3"
+            ]
+          },
+          "released": {
+            "beam": [
+              "b1",
+              "b4"
+            ]
+          }
+        },
+        "queued": {}
+      },
+      {
+        "kind": "flow",
+        "step": 1,
+        "conn": "sell",
+        "from": "graded",
+        "to": "sold",
+        "items": [
+          "b2"
+        ],
+        "amount": 1
+      },
+      {
+        "kind": "flow",
+        "step": 1,
+        "conn": "inspect",
+        "items": [
+          "b1",
+          "b4"
+        ],
+        "amount": 2
+      },
+      {
+        "kind": "flow",
+        "step": 1,
+        "conn": "to_a",
+        "items": [
+          "b1"
+        ],
+        "set": {
+          "grade": "a"
+        }
+      },
+      {
+        "kind": "flow",
+        "step": 1,
+        "conn": "to_b",
+        "items": [
+          "b4"
+        ],
+        "set": {
+          "grade": "b"
+        }
+      },
+      {
+        "kind": "state",
+        "step": 1,
+        "held": {
+          "graded": {
+            "beam": [
+              "b3",
+              "b1",
+              "b4"
+            ]
+          },
+          "sold": {
+            "beam": [
+              "b2"
+            ]
+          }
+        }
+      },
+      {
+        "kind": "flow",
+        "step": 2,
+        "conn": "sell",
+        "items": [
+          "b1"
+        ]
+      },
+      {
+        "kind": "state",
+        "step": 2,
+        "held": {
+          "graded": {
+            "beam": [
+              "b3",
+              "b4"
+            ]
+          },
+          "sold": {
+            "beam": [
+              "b2",
+              "b1"
+            ]
+          }
+        }
+      }
+    ],
+    "properties": [
+      {
+        "kind": "identity"
+      },
+      {
+        "kind": "conservation"
+      },
+      {
+        "kind": "deterministic"
+      },
+      {
+        "kind": "gate_balance",
+        "gate": "grader"
+      },
+      {
+        "kind": "no_event",
+        "match": {
+          "kind": "flow",
+          "step": 0,
+          "conn": "sell"
+        }
+      },
+      {
+        "kind": "no_event",
+        "match": {
+          "kind": "flow",
+          "step": 3
+        }
+      },
+      {
+        "kind": "no_event",
+        "match": {
+          "kind": "loss"
+        }
+      }
+    ]
+  }
+}

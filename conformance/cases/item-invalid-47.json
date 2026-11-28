@@ -1,0 +1,96 @@
+{
+  "id": "item-invalid-47",
+  "rule": "16.13, 16.2",
+  "title": "Rejected: a duplicate item id across two types",
+  "derivation": "A second item type panel is declared and site lists a panel with the id b1, which is already a beam in yard; ids are unique whatever the type. Every other part of the diagram is valid, so validation must reject it for this reason alone.",
+  "diagram": {
+    "schema_version": "0.2",
+    "id": "inv",
+    "resolution": "sorted",
+    "types": {
+      "beam": {
+        "kind": "item",
+        "attributes": {
+          "grade": {
+            "type": "enum",
+            "values": [
+              "a",
+              "b",
+              "c"
+            ],
+            "default": "c"
+          },
+          "storey": {
+            "type": "int"
+          },
+          "tag": {
+            "type": "string"
+          }
+        }
+      },
+      "panel": {
+        "kind": "item",
+        "attributes": {
+          "finish": {
+            "type": "enum",
+            "values": [
+              "raw",
+              "cut"
+            ]
+          }
+        }
+      }
+    },
+    "nodes": [
+      {
+        "id": "yard",
+        "kind": "pool",
+        "initial": {
+          "beam": [
+            {
+              "id": "b1",
+              "attrs": {
+                "storey": 1
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "site",
+        "kind": "pool",
+        "activation": "automatic",
+        "initial": {
+          "panel": [
+            {
+              "id": "b1"
+            }
+          ]
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "mv",
+        "kind": "resource",
+        "from": "yard",
+        "to": "site",
+        "type": "beam",
+        "rate": "1",
+        "filter": "@grade == 'a'",
+        "order": [
+          {
+            "by": "storey",
+            "dir": "asc"
+          }
+        ],
+        "set": {
+          "grade": "b"
+        }
+      }
+    ]
+  },
+  "seed": 0,
+  "steps": 1,
+  "error": "diagram"
+}

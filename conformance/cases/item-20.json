@@ -1,0 +1,157 @@
+{
+  "id": "item-20",
+  "rule": "16.3, 8.3, 8.5",
+  "title": "Pool max counts items",
+  "derivation": "yard = [b1, b2, b3, b4]. box has max 3 and is an automatic pull pool pulling mv at rate 4. Step 0: requested 4, available 4, room 3 - 0 = 3, so min = 3: b1, b2, b3 move. yard = [b4]. Step 1: room is 3 - 3 = 0, so nothing moves; b4 stays. Step 2: same.",
+  "diagram": {
+    "schema_version": "0.2",
+    "id": "item_20",
+    "resolution": "sorted",
+    "types": {
+      "beam": {
+        "kind": "item",
+        "attributes": {
+          "grade": {
+            "type": "enum",
+            "values": [
+              "a",
+              "b",
+              "c"
+            ],
+            "default": "c"
+          },
+          "storey": {
+            "type": "int"
+          }
+        }
+      }
+    },
+    "nodes": [
+      {
+        "id": "yard",
+        "kind": "pool",
+        "initial": {
+          "beam": [
+            {
+              "id": "b1"
+            },
+            {
+              "id": "b2"
+            },
+            {
+              "id": "b3"
+            },
+            {
+              "id": "b4"
+            }
+          ]
+        }
+      },
+      {
+        "id": "box",
+        "kind": "pool",
+        "activation": "automatic",
+        "max": 3
+      }
+    ],
+    "connections": [
+      {
+        "id": "mv",
+        "kind": "resource",
+        "from": "yard",
+        "to": "box",
+        "type": "beam",
+        "rate": "4"
+      }
+    ]
+  },
+  "seed": 0,
+  "steps": 3,
+  "expect": {
+    "amounts": {
+      "-1": {
+        "yard": 4,
+        "box": 0
+      },
+      "0": {
+        "yard": 1,
+        "box": 3
+      },
+      "1": {
+        "yard": 1,
+        "box": 3
+      },
+      "2": {
+        "yard": 1,
+        "box": 3
+      }
+    },
+    "held": {
+      "0": {
+        "yard": {
+          "beam": [
+            "b4"
+          ]
+        },
+        "box": {
+          "beam": [
+            "b1",
+            "b2",
+            "b3"
+          ]
+        }
+      },
+      "2": {
+        "yard": {
+          "beam": [
+            "b4"
+          ]
+        },
+        "box": {
+          "beam": [
+            "b1",
+            "b2",
+            "b3"
+          ]
+        }
+      }
+    },
+    "events_include": [
+      {
+        "kind": "flow",
+        "step": 0,
+        "conn": "mv",
+        "items": [
+          "b1",
+          "b2",
+          "b3"
+        ],
+        "amount": 3
+      }
+    ],
+    "properties": [
+      {
+        "kind": "identity"
+      },
+      {
+        "kind": "conservation"
+      },
+      {
+        "kind": "deterministic"
+      },
+      {
+        "kind": "amount_bounds",
+        "pool": "box",
+        "min": 0,
+        "max": 3
+      },
+      {
+        "kind": "no_event",
+        "match": {
+          "kind": "flow",
+          "step": 1
+        }
+      }
+    ]
+  }
+}
