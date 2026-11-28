@@ -1,0 +1,69 @@
+# CLAUDE.md
+
+Standing instructions for Claude Code sessions in this repository.
+
+## What this is
+
+`mekhane` [CONFIRM name] is a Machinations-style simulation engine in pure Python for architecture, engineering and construction. It simulates common-pool resources and token economies, and will connect to TRACE and to Topologic tokenised digital twins. Owner: Adventurous Systems Ltd.
+
+Read these before doing anything:
+
+- `docs/PLAN.md`: architecture, phases and acceptance tests.
+- `docs/semantics.md`: the normative behaviour of the engine.
+
+## Current scope
+
+Phases 0 and 1 of `docs/PLAN.md` only: schema, `step()`, native runner, trace, command line, conformance suite.
+
+Do not start any of these: radCAD or cadCAD adapters, the service, the web editor, instance resources, components, policy nodes, hooks. If a task seems to need one, stop and say so.
+
+## Source of truth
+
+- `docs/semantics.md` is normative. If code and the document disagree, the code is wrong.
+- If the document is ambiguous or looks wrong, do not guess. Add an entry under "Open questions" in `docs/semantics.md`, implement the most conservative behaviour, mark the code with `# SEMANTICS-OPEN: Q<n>`, and list it in the pull request description.
+- Items tagged `[DECISION Dn]` are provisional defaults awaiting human sign-off. Implement them as written. Do not change them unasked.
+- Expected values in conformance cases are derived from the document by hand. Never generate an expected value by running the implementation and pasting its output.
+
+## Architecture rules
+
+1. `step()` is a pure function. No I/O, no globals, no wall clock, no use of the `random` module. All randomness comes from the counter-based draw function in `docs/semantics.md` section 9.
+2. Dependency direction is `schema <- semantics <- runners <- cli`. The core imports nothing from adapters, hooks, services or web code.
+3. The only runtime dependency of the core is pydantic v2. pandas is an optional extra (`mekhane[frames]`). Ask before adding any other runtime dependency.
+4. State is JSON-serialisable. Amounts are non-negative integers. No floats anywhere in state or trace.
+5. Determinism: the same diagram, seed and inputs give a byte-identical trace. Never iterate over a set. Sort by id wherever order could leak in.
+6. Expressions are parsed by our own parser. Never use `eval`, `exec` or `ast.literal_eval` on diagram content.
+7. The diagram schema carries `schema_version`. Any change to it needs a version bump and a line in `docs/schema-changelog.md`.
+8. No speculative abstractions for later phases. The only extension points are the ones `docs/PLAN.md` names: the runner protocol and the entry-point groups.
+
+## Provenance and licence rules
+
+- Do not fetch, read or copy from `vrozen/MM-AiR`. It is EPL-1.0, which is not compatible with our intended licence. Our tests are written from `docs/semantics.md`.
+- Do not copy from machinations.io or its documentation.
+- `vrozen/MM-Lib` (BSD 3-clause) and `queirozfcom/rachinations` (MIT) may be read to understand behaviour. Write our own implementation. If a snippet is ever adapted, record its copyright notice in `NOTICE`.
+- radCAD is GPL-3.0. Never import it, vendor it or add it as a dependency of the core package.
+- The licence of this repository is not decided [CONFIRM]. Until it is, add no `LICENSE` file and no licence headers.
+
+## Tooling
+
+- Python 3.11 and 3.12. Layout: `src/mekhane/`, `tests/`, `conformance/cases/`.
+- Environment: `uv sync --all-extras` (install uv with `pip install uv` if it is missing).
+- Tests: `uv run pytest -q`
+- Lint and format: `uv run ruff check . && uv run ruff format --check .`
+- Types: `uv run mypy --strict src`
+
+All three must pass before pushing.
+
+## Tests
+
+- Every rule in `docs/semantics.md` has at least one conformance case in `conformance/cases/<id>.json`, using the ids in section 12 of that document.
+- Conformance cases are data. One parametrised test loads and runs them all.
+- Add property tests with hypothesis for conservation (semantics section 8.6).
+- Never weaken, skip or delete a failing test to make the suite pass. If a test looks wrong, say so and stop.
+
+## Working style
+
+- Small commits with imperative subject lines. One pull request per phase or sub-phase.
+- Pull request description: what was built, which acceptance tests pass, which open questions were raised.
+- British English in documentation and comments. No emoji.
+- Flag unverified claims instead of stating them. Use `[CONFIRM]` for anything a person must check.
+- Prefer "among the first" to absolute novelty claims in any text.
