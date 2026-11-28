@@ -62,10 +62,13 @@ def session_hash(entries: Sequence[SessionEntry]) -> str | None:
 
 
 class Workshop(BaseModel):
-    """The details the consent wording names; entered by the facilitator."""
+    """The details the consent wording names; entered by the facilitator. ``purpose`` chooses the
+    wording: ``internal`` now, ``research`` once the ethics process is bolted on, which also needs the
+    ethics ``approval`` reference."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
+    purpose: Literal["internal", "research"] = "internal"
     title: str = Field(min_length=1, max_length=200)
     organiser: str = Field(min_length=1, max_length=200)
     contact: str = Field(min_length=1, max_length=200)
@@ -126,16 +129,24 @@ def consent_problems(
     problems: list[str] = []
     if (session or events) and workshop is None:
         problems.append("the workshop details are missing")
+    if workshop is not None and workshop.purpose == "research" and not workshop.approval.strip():
+        problems.append("a research session needs the ethics approval reference")
     versions = known_versions()
     timed: list[tuple[datetime, ConsentEvent]] = []
     for i, e in enumerate(events):
-        version = versions.get(e.text_hash)
-        if version is None:
+        known = versions.get(e.text_hash)
+        if known is None:
             problems.append(
                 f"consent event {i + 1} ({e.role}) uses a wording this tool does not know"
             )
             continue
-        text = consent_text(version)
+        purpose, version = known
+        if workshop is not None and purpose != workshop.purpose:
+            problems.append(
+                f"consent event {i + 1} ({e.role}) uses the {purpose} wording,"
+                f" but the session's purpose is {workshop.purpose}"
+            )
+        text = consent_text(purpose, version)
         keys = {item["key"] for item in text["items"]}
         required = {item["key"] for item in text["items"] if item["required"]}
         if e.event == "grant" and not required <= set(e.items):

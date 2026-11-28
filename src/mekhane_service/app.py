@@ -23,7 +23,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError
 
 from mekhane import ENGINE_VERSION
-from mekhane.ethics import CURRENT_VERSION, consent_text, text_hash
+from mekhane.ethics import PURPOSES, consent_text, text_hash
 from mekhane.recording import ConsentError, as_project, make_recording, verify_recording
 from mekhane.runners import NativeRunner
 from mekhane.schema import SCHEMA_VERSION, DiagramError, State, diagram_json_schema
@@ -105,6 +105,11 @@ def _inputs(raw: Mapping[str, Any]) -> dict[int, list[Any]]:
         raise Unprocessable([{"loc": "inputs", "msg": "inputs are keyed by step number"}]) from None
 
 
+def research_mode() -> bool:
+    """Research wording is offered only when the operator switches it on, after the ethics process."""
+    return os.environ.get("MEKHANE_RESEARCH_MODE", "").strip().lower() == "on"
+
+
 def _compile(diagram: Mapping[str, Any], params: Mapping[str, int] | None) -> CompiledDiagram:
     try:
         return compile_diagram(diagram, params)
@@ -160,6 +165,7 @@ def create_app() -> FastAPI:
             "engine_version": ENGINE_VERSION,
             "schema_version": SCHEMA_VERSION,
             "video_conversion": media.available(),
+            "research_mode": research_mode(),
         }
 
     @app.get("/api/schema")
@@ -179,11 +185,33 @@ def create_app() -> FastAPI:
             )
         return json.loads((EXAMPLES / f"{example_id}.json").read_text(encoding="utf-8"))
 
-    @app.get("/api/consent")
-    def consent() -> dict[str, Any]:
-        """The current consent wording for session logs, and its fingerprint."""
-        text = consent_text(CURRENT_VERSION)
-        return {"version": CURRENT_VERSION, "text_hash": text_hash(text), "text": text}
+    @app.get("/api/consent", response_model=None)
+    def consent(purpose: str = Query("internal")) -> dict[str, Any] | JSONResponse:
+        """The current consent wording for one purpose, and its fingerprint. Research wording is
+        offered only in research mode (docs/ethics/session-logging.md)."""
+        if purpose == "internal":
+            text = consent_text("internal")
+        elif purpose == "research" and research_mode():
+            text = consent_text("research")
+        elif purpose == "research":
+            msg = (
+                "research use is not switched on here: it needs the ethics process in"
+                " docs/ethics/session-logging.md, then MEKHANE_RESEARCH_MODE=on"
+            )
+            return JSONResponse(
+                status_code=403, content={"errors": [{"loc": "purpose", "msg": msg}]}
+            )
+        else:
+            msg = f"purpose is one of {', '.join(PURPOSES)}"
+            return JSONResponse(
+                status_code=422, content={"errors": [{"loc": "purpose", "msg": msg}]}
+            )
+        return {
+            "purpose": purpose,
+            "version": text.get("version", 1),
+            "text_hash": text_hash(text),
+            "text": text,
+        }
 
     @app.post("/api/validate")
     def validate(req: ValidateRequest) -> dict[str, Any]:

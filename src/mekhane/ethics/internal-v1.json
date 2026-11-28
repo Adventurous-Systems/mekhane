@@ -1,0 +1,54 @@
+{
+  "id": "mekhane-session-consent",
+  "purpose": "internal",
+  "version": 1,
+  "language": "en-GB",
+  "title": "Recording your actions in this internal session",
+  "placeholders": ["workshop_title", "organiser", "contact", "retention_date"],
+  "sections": [
+    {
+      "heading": "",
+      "text": "This is an internal session, \"{workshop_title}\", run by {organiser} ({contact}) to test simulation models and the mekhane tool. We would like to record the choices made in the simulation so that the team can replay the session and improve the models."
+    },
+    {
+      "heading": "What we record",
+      "text": "Each choice made under your role name, such as a click, a value you set or a change to a setting, together with the time and the simulation step. We do not record names, voices, faces or anything else."
+    },
+    {
+      "heading": "Your choice",
+      "text": "Taking part does not depend on this. If you say no, you still play and your choices are simply not recorded. You can stop the recording for your role at any time, and your role's recorded choices are then deleted straight away."
+    },
+    {
+      "heading": "Who sees it",
+      "text": "The team working on mekhane and our partners in this work, for the purpose above. It is not published and not used for research. If we later want to use it for research, we will ask you again under a separate process."
+    },
+    {
+      "heading": "How long",
+      "text": "We delete the recording by {retention_date}."
+    },
+    {
+      "heading": "",
+      "text": "Please choose a role name that does not identify you, such as \"Hub A\"."
+    }
+  ],
+  "items": [
+    {
+      "key": "log",
+      "required": true,
+      "text": "I agree that the choices made under this role name in this session are recorded, with the time and the simulation step."
+    },
+    {
+      "key": "replay",
+      "required": true,
+      "text": "I agree that the team may replay and study the recording to test and improve the models and the tool."
+    },
+    {
+      "key": "share",
+      "required": false,
+      "text": "I agree that the recording, including this role name, may be shared by link with the wider team and our partners in this work. I understand a shared link cannot be recalled."
+    }
+  ],
+  "team": "Everyone acting under this role name has read this and agrees.",
+  "agree": "Agree and start recording",
+  "decline": "Do not record this role"
+}

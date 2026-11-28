@@ -166,8 +166,19 @@ def test_live_pause() -> None:
 
 def test_consent_text_is_served() -> None:
     body = client.get("/api/consent").json()
-    assert body["version"] == 1 and len(body["text_hash"]) == 64
+    assert body["purpose"] == "internal" and body["version"] == 1 and len(body["text_hash"]) == 64
     assert [i["key"] for i in body["text"]["items"] if i["required"]] == ["log", "replay"]
+    assert client.get("/api/health").json()["research_mode"] is False
+
+
+def test_research_wording_needs_research_mode(monkeypatch: pytest.MonkeyPatch) -> None:
+    refused = client.get("/api/consent?purpose=research")
+    assert refused.status_code == 403 and "ethics process" in refused.json()["errors"][0]["msg"]
+    assert client.get("/api/consent?purpose=other").status_code == 422
+    monkeypatch.setenv("MEKHANE_RESEARCH_MODE", "on")
+    body = client.get("/api/consent?purpose=research").json()
+    assert body["purpose"] == "research" and "quote" in [i["key"] for i in body["text"]["items"]]
+    assert client.get("/api/health").json()["research_mode"] is True
 
 
 def test_record_with_session_log_and_consent() -> None:

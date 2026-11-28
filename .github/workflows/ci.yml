@@ -56,3 +56,22 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci
       - run: npm run build
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t mekhane:ci .
+      - run: docker run -d --name mekhane -p 8000:8000 mekhane:ci
+      - name: Check the running image serves the API, the editor and video conversion
+        run: |
+          for i in $(seq 1 30); do curl -fs localhost:8000/api/health && break; sleep 1; done
+          curl -fs localhost:8000/api/health | grep '"video_conversion":true'
+          curl -fs localhost:8000/ | grep -q '<title>mekhane editor</title>'
+          docker exec mekhane ffmpeg -loglevel error -f lavfi -i color=c=white:s=64x48:d=1:r=4 -c:v libvpx /tmp/clip.webm
+          docker cp mekhane:/tmp/clip.webm clip.webm
+          curl -fs -X POST --data-binary @clip.webm -H 'content-type: video/webm' 'localhost:8000/api/convert?to=mp4' -o clip.mp4
+          test -s clip.mp4
+      - if: failure()
+        run: docker logs mekhane
+

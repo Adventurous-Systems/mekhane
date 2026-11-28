@@ -21,7 +21,7 @@ Plus phase 2 of `docs/PLAN.md`, added at the owner's request on 28 November 2026
 
 Plus phase 3 of `docs/PLAN.md`, editor first, as set out in `docs/BUILD_PLAN.md` section 9 (owner's request, 28 November 2026): recordings, share links in the URL fragment, replay without the server, video export, runs and sweeps, run comparison, the WebSocket stream and a container image.
 
-Phase 3 includes workshop session logs, with consent recorded in the tool as set out in `docs/ethics/session-logging.md`, and a library of projects and recordings kept in the browser (owner's decisions, 28 November 2026). Storage is local for now. Consent wording is versioned data in `src/mekhane/ethics/`: never edit a version that has been used; add a new one.
+Phase 3 includes workshop session logs, with consent recorded in the tool as set out in `docs/ethics/session-logging.md`, and a library of projects and recordings kept in the browser (owner's decisions, 28 November 2026). Storage is local for now. Session logging is for internal use; the research tier stays switched off until the owner bolts on the ethics process (that document, "Switching on research use"). Consent wording is versioned data in `src/mekhane/ethics/`: never edit a version that has been used; add a new one.
 
 Do not start any of these: server-side storage, accounts or sign-in; instance resources, components, policy nodes; hooks beyond the `Source` and `Sink` protocols in `mekhane.hooks`; an AFlow node pack. If a task seems to need one, stop and say so.
 

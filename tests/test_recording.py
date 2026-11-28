@@ -254,3 +254,31 @@ def test_session_entries_are_validated() -> None:
     }
     rec = make_recording(TIMBER, steps=1, session=[entry], workshop=WORKSHOP, consent=CONSENT[:1])
     assert rec.to_json()["session"] == [entry]
+
+
+RESEARCH_HASH = text_hash(consent_text("research"))
+
+
+def test_internal_is_the_default_purpose() -> None:
+    rec = logged()
+    assert rec["workshop"]["purpose"] == "internal"
+    assert verify_recording(rec).consent_ok
+
+
+def test_research_wording_cannot_cover_an_internal_session() -> None:
+    research = [{**c, "text_hash": RESEARCH_HASH} for c in CONSENT]
+    with pytest.raises(ConsentError) as info:
+        logged(consent=research)
+    assert any(
+        "research wording, but the session's purpose is internal" in p for p in info.value.problems
+    )
+
+
+def test_research_sessions_need_an_approval_reference() -> None:
+    research = [{**c, "text_hash": RESEARCH_HASH} for c in CONSENT]
+    without = {**WORKSHOP, "purpose": "research"}
+    with pytest.raises(ConsentError) as info:
+        logged(consent=research, workshop=without)
+    assert any("approval reference" in p for p in info.value.problems)
+    approved = {**without, "approval": "REC-2027-014"}
+    assert verify_recording(logged(consent=research, workshop=approved)).consent_ok
