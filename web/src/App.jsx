@@ -14,9 +14,11 @@ function ServiceBanner() {
   if (status !== 'down') return null;
   return (
     <div className="banner banner--error" role="alert" data-testid="service-banner">
-      <strong>The simulation service is not reachable.</strong>{' '}
-      You can still edit, import and export. Examples, checking and runs need the service: start it with{' '}
-      <code>uv run mekhane-service</code> (port 8000).
+      <div>
+        <strong>The simulation service is not reachable.</strong>{' '}
+        You can still edit, import and export. Examples, checking and runs need the service: start it with{' '}
+        <code>uv run mekhane-service</code> (port 8000).
+      </div>
       <button type="button" className="btn btn--small" onClick={check}>Try again</button>
     </div>
   );

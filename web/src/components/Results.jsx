@@ -50,9 +50,11 @@ function Chart({ series, rows, hidden, toggle }) {
             data={rows}
             margin={{ top: 8, right: 18, bottom: 0, left: 0 }}
             onClick={(st) => {
+              // Rows match the history one to one, so the tooltip index is the history index.
+              const index = Number(st?.activeTooltipIndex ?? st?.activeIndex);
+              if (Number.isInteger(index) && index >= 0 && index < history.length) { setView(index); return; }
               const label = Number(st?.activeLabel);
-              if (!Number.isFinite(label)) return;
-              const i = history.findIndex((h) => h.step === label);
+              const i = Number.isFinite(label) ? history.findIndex((h) => h.step === label) : -1;
               if (i >= 0) setView(i);
             }}
           >
@@ -154,7 +156,14 @@ function Violations({ violations }) {
   );
 }
 
-function Errors() {
+/** Run errors first, then validation errors, without repeating one the two share. */
+function uniqueErrors(runErrors, validationErrors) {
+  const seen = new Set();
+  return [...runErrors.map((e) => ({ ...e, from: 'run' })), ...validationErrors.map((e) => ({ ...e, from: 'check' }))]
+    .filter((e) => { const k = `${e.loc}|${e.msg}`; if (seen.has(k)) return false; seen.add(k); return true; });
+}
+
+function Errors({ errors }) {
   const validation = useDiagramStore((s) => s.validation);
   const runErrors = useDiagramStore((s) => s.runErrors);
   const select = useDiagramStore((s) => s.select);
@@ -166,17 +175,11 @@ function Errors() {
     invalid: 'The service reports errors in the diagram.',
     unavailable: 'Not checked: the service is not reachable.',
   }[validation.status];
-  const rows = [
-    ...runErrors.map((e) => ({ ...e, from: 'run' })),
-    ...validation.errors.map((e) => ({ ...e, from: 'check' })),
-  ];
-  const seen = new Set();
-  const unique = rows.filter((e) => { const k = `${e.loc}|${e.msg}`; if (seen.has(k)) return false; seen.add(k); return true; });
   return (
     <div className="list" data-testid="errors">
       <p className="list__head">{status}</p>
       {runError && !runErrors.length && <div className="list__row"><span className="tag tag--error">run</span><span>{runError.message}</span></div>}
-      {unique.map((e, i) => (
+      {errors.map((e, i) => (
         <button key={i} type="button" className="list__row list__row--btn" disabled={!e.target || e.target.kind === 'param'}
                 onClick={() => e.target && select(e.target.kind, e.target.id)} title={e.target ? `Select ${e.target.id}` : undefined}>
           <span className="tag tag--error">{e.from}</span>
@@ -222,7 +225,8 @@ export default function Results() {
     });
   }, [series]);
 
-  const errorCount = runErrors.length + validation.errors.length + (runError && !runErrors.length ? 1 : 0);
+  const errors = useMemo(() => uniqueErrors(runErrors, validation.errors), [runErrors, validation.errors]);
+  const errorCount = errors.length + (runError && !runErrors.length ? 1 : 0);
   const prevErrors = useRef(0);
   useEffect(() => {
     if (errorCount > 0 && prevErrors.current === 0) setTab('errors');
@@ -261,7 +265,7 @@ export default function Results() {
         <div className="tabs__panel">
           {tab === 'events' && <EventList />}
           {tab === 'violations' && <Violations violations={violations} />}
-          {tab === 'errors' && <Errors />}
+          {tab === 'errors' && <Errors errors={errors} />}
         </div>
       </div>
     </section>

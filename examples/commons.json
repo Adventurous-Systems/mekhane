@@ -2,12 +2,12 @@
   "format": "mekhane-project",
   "version": 1,
   "title": "Renewable commons",
-  "description": "A fish stock regrows by a fifth of itself each step, up to its capacity of 40. Two boats each catch $catch per step. Raise the catch to 5 and the stock collapses; the assertion flags when it drops below 5.",
+  "description": "A fish stock regrows by a fifth of itself each step, up to its capacity of 40. Two boats each catch $catch per step. At a catch of 2 the regrowth of 4 matches the catch and the stock holds at 20; raise it to 3 and the stock collapses within six steps, and the assertion flags when it drops below 5.",
   "diagram": {
     "schema_version": "0.1",
     "id": "commons",
     "resolution": "mm",
-    "params": {"catch": 3},
+    "params": {"catch": 2},
     "nodes": [
       {"id": "regrowth", "kind": "source", "activation": "automatic"},
       {"id": "fish", "kind": "pool", "initial": {"_": 20}, "max": 40},

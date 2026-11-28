@@ -29,9 +29,12 @@
 
 .mk-node__value { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none;
                   font: 600 15px var(--font); font-variant-numeric: tabular-nums; color: var(--ink); }
+.mk-node__value--len4 { font-size: 13px; }
+.mk-node__value--len5 { font-size: 11px; }
+.mk-node__value--len6, .mk-node__value--len7 { font-size: 10px; letter-spacing: -0.02em; }
 .mk-node__marker { position: absolute; top: -7px; right: -9px; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 8px; background: #ffffff;
                    border: 1px solid #b9c2cc; color: #3b4754; font: 700 11px/13px var(--font); text-align: center; }
-.mk-node__queued { position: absolute; bottom: -4px; left: 50%; transform: translateX(-50%); background: var(--accent); color: #fff; font-size: 10px;
+.mk-node__queued { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); background: var(--accent); color: #fff; font-size: 10px;
                    padding: 0 5px; border-radius: 6px; line-height: 14px; white-space: nowrap; }
 .mk-node__label { margin-top: 3px; font: 12px var(--mono); color: var(--ink); max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mk-node__sub { font: 11px var(--mono); color: var(--ink-3); max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

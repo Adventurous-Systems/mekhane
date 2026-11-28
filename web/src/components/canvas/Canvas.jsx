@@ -52,6 +52,7 @@ function decorate(edges, nodes, errorTargets) {
       markerEnd: { type: MarkerType.ArrowClosed, width: 15, height: 15, color: colour, markerUnits: 'userSpaceOnUse' },
     };
   });
+  const exists = new Set(nodes.map((n) => n.id));
   for (const n of nodes) {
     if (n.type !== 'trader') continue;
     n.data.legs.forEach((leg, i) => {
@@ -60,8 +61,8 @@ function decorate(edges, nodes, errorTargets) {
       const flowKey = `${n.id}[${i}]`;
       const marker = { type: MarkerType.ArrowClosed, width: 12, height: 12, color: KIND_COLOURS.leg, markerUnits: 'userSpaceOnUse' };
       const off = i === 0 ? 14 : -14;
-      if (leg.from && leg.from !== n.id) out.push({ ...base, id: `leg:${n.id}:${i}:in`, source: leg.from, target: n.id, markerEnd: marker, data: { text, flowKey, offset: off } });
-      if (leg.to && leg.to !== n.id) out.push({ ...base, id: `leg:${n.id}:${i}:out`, source: n.id, target: leg.to, markerEnd: marker, data: { flowKey, offset: off } });
+      if (exists.has(leg.from) && leg.from !== n.id) out.push({ ...base, id: `leg:${n.id}:${i}:in`, source: leg.from, target: n.id, markerEnd: marker, data: { text, flowKey, offset: off } });
+      if (exists.has(leg.to) && leg.to !== n.id) out.push({ ...base, id: `leg:${n.id}:${i}:out`, source: n.id, target: leg.to, markerEnd: marker, data: { flowKey, offset: off } });
     });
   }
   return out;

@@ -6,9 +6,15 @@ import useDiagramStore from '../../stores/diagramStore';
 import { initialTotal, isInteractive, poolTotal } from '../../lib/model';
 
 const HANDLE_TOP = 28;
+const compact = new Intl.NumberFormat('en-GB', { notation: 'compact', maximumFractionDigits: 1 });
+
+/** Whole numbers up to six digits as they are; longer ones compact (7.5B), with the exact value in the title. */
+function shortNumber(n) {
+  return Math.abs(n) < 1e6 ? String(n) : compact.format(n);
+}
 
 /** Everything a node has in common: the shape, the activation marker, handles, state classes, label. */
-function Frame({ id, kind, data, selected, value, valueTestId, sub, children, connectable = true }) {
+function Frame({ id, kind, data, selected, value, exact, valueTestId, sub, children, connectable = true }) {
   const interactive = kind === 'register' ? data.regMode === 'interactive' : data.activation === 'interactive';
   const fired = useRunStore((s) => !!s.display?.fired?.[id]);
   const flashKey = useRunStore((s) => s.display?.step);
@@ -30,7 +36,10 @@ function Frame({ id, kind, data, selected, value, valueTestId, sub, children, co
         <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true">
           <ShapeBody kind={kind} interactive={interactive} random={kind === 'gate' && data.distribution === 'random'} />
         </svg>
-        {value !== undefined && <span className="mk-node__value" data-testid={valueTestId}>{value}</span>}
+        {value !== undefined && (
+          <span className={`mk-node__value mk-node__value--len${Math.min(String(value).length, 7)}`} data-testid={valueTestId}
+                title={exact !== undefined && String(exact) !== value ? String(exact) : undefined}>{value}</span>
+        )}
         {marker && <span className="mk-node__marker" title={data.activation}>{marker}</span>}
         {fired && <span key={flashKey} className="mk-node__flash" />}
         {pending && <span className="mk-node__queued">queued</span>}
@@ -49,7 +58,7 @@ const PoolNode = memo(function PoolNode({ id, data, selected }) {
   const hasRun = useRunStore((s) => !!s.display);
   const total = hasRun ? poolTotal(amounts) : initialTotal({ data });
   const sub = data.max != null ? `max ${data.max}` : null;
-  return <Frame id={id} kind="pool" data={data} selected={selected} value={String(total)} valueTestId={`node-${id}-amount`} sub={sub} />;
+  return <Frame id={id} kind="pool" data={data} selected={selected} value={shortNumber(total)} exact={total} valueTestId={`node-${id}-amount`} sub={sub} />;
 });
 
 const SourceNode = memo(function SourceNode({ id, data, selected }) {
@@ -105,9 +114,10 @@ const RegisterNode = memo(function RegisterNode({ id, data, selected }) {
   const value = useRunStore((s) => s.display?.registers?.[id]);
   const latest = useRunStore((s) => !!s.display?.latest && !!s.state && !s.ended);
   const interactive = data.regMode === 'interactive';
-  const shown = value !== undefined ? String(value) : interactive ? String(data.initial) : '–';
+  const raw = value !== undefined ? value : interactive ? data.initial : undefined;
+  const shown = raw !== undefined ? shortNumber(raw) : '–';
   return (
-    <Frame id={id} kind="register" data={data} selected={selected} value={shown} valueTestId={`node-${id}-value`}
+    <Frame id={id} kind="register" data={data} selected={selected} value={shown} exact={raw} valueTestId={`node-${id}-value`}
            sub={interactive ? (latest ? null : 'interactive') : `= ${data.expression}`}>
       {interactive && latest && <RegisterBox id={id} current={value} />}
     </Frame>

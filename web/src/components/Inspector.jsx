@@ -77,6 +77,7 @@ function NodeInspector({ node }) {
   const deleteNode = useDiagramStore((s) => s.deleteNode);
   const pools = useDiagramStore((s) => s.nodes.filter((n) => n.type === 'pool').map((n) => n.id).sort().join(' '));
   const live = useRunStore((s) => !!s.state && !s.ended);
+  const ended = useRunStore((s) => s.ended);
   const queued = useRunStore((s) => s.pending.some((a) => a.action === 'click' && a.node === node.id));
   const toggleClick = useRunStore((s) => s.toggleClick);
   const { id, type: kind, data } = node;
@@ -144,7 +145,9 @@ function NodeInspector({ node }) {
           <button type="button" className={`btn ${queued ? 'btn--on' : ''}`} disabled={!live} onClick={() => toggleClick(id)}>
             {queued ? 'Click queued (cancel)' : 'Queue a click'}
           </button>
-          <span className="field__hint">{live ? 'Or click the node on the canvas.' : 'Start a run (Reset or Step) to click interactive nodes.'}</span>
+          <span className="field__hint">
+            {live ? 'Or click the node on the canvas.' : ended ? 'The run has ended. Reset to start again.' : 'Start a run (Reset or Step) to click interactive nodes.'}
+          </span>
         </div>
       )}
 

@@ -41,7 +41,7 @@ produces `web/dist/`, which `mekhane-service` then serves itself on port 8000.
 
 ```python
 from mekhane.runners import NativeRunner
-from mekhane.frames import to_frame   # needs the frames extra (pandas)
+from mekhane.frames import to_frame  # needs the frames extra (pandas)
 
 result = NativeRunner().run(diagram, steps=50, seed=7)
 print(result.trace.hash)

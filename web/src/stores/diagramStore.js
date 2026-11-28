@@ -50,7 +50,9 @@ const useDiagramStore = create((set, get) => {
     onNodesChange: (changes) => {
       const removed = changes.filter((c) => c.type === 'remove').map((c) => c.id);
       const nodes = applyNodeChanges(changes, get().nodes);
-      if (!removed.length) { set({ nodes }); return; }
+      // Moving a node changes the layout, which the project file keeps, but not the diagram.
+      const moved = changes.some((c) => c.type === 'position');
+      if (!removed.length) { set(moved ? { nodes, dirty: true } : { nodes }); return; }
       const sel = get().selection;
       commit({ nodes: clearLegs(nodes, removed), selection: sel && removed.includes(sel.id) ? null : sel });
     },
