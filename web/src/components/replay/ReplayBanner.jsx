@@ -13,7 +13,7 @@ export default function ReplayBanner() {
   const title = useReplayStore((s) => s.title);
   const recording = useReplayStore((s) => s.recording);
   const hash = useReplayStore((s) => s.hash);
-  const verify = useReplayStore((s) => s.verify);
+  const verify = useReplayStore((s) => s.verification);
   const logOmitted = useReplayStore((s) => s.logOmitted);
   const service = useServiceStore((s) => s.status);
   const actions = useReplayStore.getState();

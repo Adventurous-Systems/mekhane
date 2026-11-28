@@ -44,9 +44,44 @@ function keep(node) {
     || c.contains('react-flow__attribution') || c.contains('video-skip'));
 }
 
-const raster = (el, backgroundColor) => (el
-  ? toCanvas(el, { pixelRatio: 1, backgroundColor, skipFonts: true, filter: keep })
-  : Promise.resolve(null));
+// html-to-image does not carry SVG paint that comes from CSS classes into its copy, so shapes fall
+// back to SVG defaults (solid black fill, no stroke) and edges vanish. While a frame is captured, each
+// SVG element's computed paint is copied onto it as presentation attributes, then the attributes it
+// had are put back. CSS outranks presentation attributes, so the page itself looks the same throughout.
+const PAINT = ['fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-linecap',
+  'stroke-linejoin', 'stroke-opacity', 'opacity', 'font-family', 'font-size', 'font-weight'];
+const SVG_SHAPES = 'circle, ellipse, line, path, polygon, polyline, rect, text, tspan';
+
+function pinSvgPaint(el) {
+  const restore = [];
+  for (const node of el.querySelectorAll(SVG_SHAPES)) {
+    if (!(node instanceof SVGElement)) continue;
+    const style = getComputedStyle(node);
+    for (const name of PAINT) {
+      const value = style.getPropertyValue(name);
+      if (!value) continue;
+      restore.push([node, name, node.getAttribute(name)]);
+      node.setAttribute(name, value);
+    }
+  }
+  return () => {
+    for (let i = restore.length - 1; i >= 0; i -= 1) {
+      const [node, name, before] = restore[i];
+      if (before === null) node.removeAttribute(name);
+      else node.setAttribute(name, before);
+    }
+  };
+}
+
+async function raster(el, backgroundColor) {
+  if (!el) return null;
+  const unpin = pinSvgPaint(el);
+  try {
+    return await toCanvas(el, { pixelRatio: 1, backgroundColor, skipFonts: true, filter: keep });
+  } finally {
+    unpin();
+  }
+}
 
 function fit(ctx, img, x, y, w, h) {
   if (!img || !img.width || !img.height) return;

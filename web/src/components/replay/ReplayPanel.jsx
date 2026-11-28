@@ -74,7 +74,7 @@ function ShareActions() {
 }
 
 function VerifyResult() {
-  const verify = useReplayStore((s) => s.verify);
+  const verify = useReplayStore((s) => s.verification);
   if (verify.status === 'idle') return <p className="field__note">Verify asks the service to re-run the recording and compare the trace byte for byte.</p>;
   if (verify.status === 'busy') return <p className="field__note">Verifying with the service…</p>;
   if (verify.status === 'error') return <p className="field__note field__note--bad" data-testid="verify-result" data-ok="error">Could not verify: {verify.message}</p>;

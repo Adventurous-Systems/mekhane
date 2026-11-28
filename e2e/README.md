@@ -1,20 +1,24 @@
-# End-to-end smoke test
+# End-to-end tests
 
-`smoke.mjs` drives the editor in a headless Chromium: it opens the logo example from the Examples
-menu, presses Step three times, and checks that pool `p` reads 56 and that the chart has four points
-(the browser check of `docs/BUILD_PLAN.md` section 2, item 5). It is a plain Node script, not a
-Playwright Test suite.
+Two plain Node scripts, not Playwright Test suites, that drive the editor in a headless Chromium:
 
-## What it needs
+- `smoke.mjs` opens the logo example from the Examples menu, presses Step three times, and checks
+  that pool `p` reads 56 and that the chart has four points (the browser check of
+  `docs/BUILD_PLAN.md` section 2, item 5).
+- `phase3.mjs` is the phase 3 acceptance test (`docs/BUILD_PLAN.md` section 9, work item P3-E),
+  described below.
+
+## What they need
 
 - Node 22.
-- The Playwright library and its Chromium, already installed on the machine. The script installs
-  nothing. It first tries `import('playwright')`; because Node's ES module loader ignores `NODE_PATH`
-  and the global folder, it then falls back to `require`, which honours `NODE_PATH`, and finally to
+- The Playwright library and its Chromium, already installed on the machine. The scripts install
+  nothing. They first try `import('playwright')`; because Node's ES module loader ignores `NODE_PATH`
+  and the global folder, they then fall back to `require`, which honours `NODE_PATH`, and finally to
   the folder `npm root -g` names.
-- The service and the editor, both running.
+- The service and the editor, both running. `phase3.mjs` needs the service's phase 3 endpoints,
+  including the WebSocket at `/api/live`; it does not need ffmpeg, because it exports WebM only.
 
-## Running it
+## Running them
 
 From the repository root, start the service:
 
@@ -33,10 +37,36 @@ Then, in a third terminal:
 
 ```sh
 node e2e/smoke.mjs
+node e2e/phase3.mjs
 ```
 
-It prints each step and ends with `PASS`, exiting 0. On failure it prints `FAIL` with the reason,
+Each prints its steps and ends with `PASS`, exiting 0. On failure it prints `FAIL` with the reason,
 saves a full-page screenshot in the system's temporary folder and prints its path, and exits 1.
+
+## What `phase3.mjs` checks
+
+It runs twice, once for each consent choice, then checks the library:
+
+1. Opens the editor, loads the commons example, and sets parameter `catch` to 3.
+2. Switches on Log session, fills in the workshop details, types the role `Hub A`, and agrees to the
+   consent wording: to logging and replay only in the first run, and to sharing as well in the second.
+   It checks that Agree stays disabled until the required statements are ticked.
+3. Runs the live session for up to 8 steps: one Step, then Play at 10 steps per second until 8 steps
+   have run or the run ends. With catch 3 the fish stock collapses and the end condition stops the run
+   after 6 steps. It checks the run used the WebSocket at `/api/live`, not the HTTP fallback.
+4. Saves a recording, checks the file downloads as `<title>.mekhane-rec.json`, copies the share link,
+   and checks the panel says the session log was left out of the link in the first run and not in the
+   second.
+5. Opens the share link in a new page in which every request to `/api` is blocked
+   (`page.route('**/api/**', r => r.abort())`), and counts every attempt to reach `/api`, aborted or
+   not, including WebSockets.
+6. Plays the replay to the last step, and checks that pool `fish` shows 0 and that an `end` event is
+   listed. In the first run it checks there are no session entries and that the replay says the log
+   was left out; in the second, that the Session tab lists at least one entry for `Hub A`.
+7. Exports a WebM and checks the downloaded file is larger than 1 KB, then checks that the replay made
+   no attempt to reach `/api`.
+8. Library: saves the project to the local library, reloads the page, reopens it from the library and
+   checks fish reads 20 and catch is 3, then deletes it again.
 
 ## Settings
 
@@ -44,6 +74,25 @@ saves a full-page screenshot in the system's temporary folder and prints its pat
 | --- | --- | --- |
 | `MEKHANE_WEB_URL` | `http://localhost:5173` | Where the editor is served. Use `http://localhost:8000` to test the bundle that the service serves from `web/dist`. |
 | `MEKHANE_SMOKE_TIMEOUT` | `15000` | How long each wait may take, in milliseconds. |
+| `MEKHANE_VIDEO_TIMEOUT` | `90000` | `phase3.mjs` only: how long the video export may take, in milliseconds. |
+| `MEKHANE_ALLOW_REST` | unset | `phase3.mjs` only: set to `1` to accept a live session that fell back to HTTP because the WebSocket could not be opened. |
 
-The script finds elements by their `data-testid` attributes (`examples`, `example-logo`, `step`,
-`run-status`, `node-p-amount`, `chart`), so the editor's layout can change without breaking it.
+## Test ids
+
+The scripts find elements by their `data-testid` attributes, so the editor's layout can change
+without breaking them.
+
+- `smoke.mjs`: `examples`, `example-logo`, `step`, `run-status` (with `data-step`), `node-p-amount`,
+  `chart` (with `data-points`), `service-status`.
+- `phase3.mjs`: `examples`, `example-commons`, `node-fish-amount`, `param-catch-value`;
+  `session-toggle`, `workshop-dialog`, `workshop-title`, `workshop-organiser`, `workshop-contact`,
+  `workshop-save`, `session-role`, `consent-dialog`, `consent-item-log`, `consent-item-replay`,
+  `consent-item-share`, `consent-agree`, `logging-badge` (with `data-state`); `speed`, `step`, `play`,
+  `pause`, `run-status` (with `data-step`, `data-ended` and `data-transport`); `save-recording`,
+  `record-save`, `record-result`, `record-mismatch`, `download-recording`, `share-link`,
+  `copy-share-link`, `copy-status`, `share-log-omitted`, `record-close`; `replay-banner`,
+  `replay-title`, `canvas` (with `data-readonly`), `replay-play`, `replay-step` (with `data-index` and
+  `data-last`), `tab-events`, `events`, `event` (with `data-kind`), `tab-session`, `session-entry`
+  (with `data-role`), `replay-log-omitted`, `export-video`; `library`, `library-kind-project`,
+  `library-title`, `library-save`, `library-item` (with `data-title`), `library-open`,
+  `library-delete`.

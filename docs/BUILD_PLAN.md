@@ -326,7 +326,7 @@ replayed without the server, and exported as video.
 | --- | --- | --- |
 | `POST /api/run` | as before | adds `trace_jsonl`, the trace's exact bytes as text |
 | `POST /api/record` | `{"project", "seed", "params", "inputs", "steps", "title"}` | a recording (format below) |
-| `POST /api/verify` | `{"recording"}` | `{"ok", "trace_hash", "recomputed_hash", "first_difference": null or {"line", "expected", "actual"}}` |
+| `POST /api/verify` | `{"recording"}` | `{"ok", "trace_hash", "stored_trace_hash", "recomputed_hash", "first_difference": null or {"line", "expected", "actual"}, "session_ok", "consent_ok", "consent_problems", "shareable"}` |
 | `POST /api/sweep` | `{"diagram", "steps", "seed", "runs", "grid": {"<param>": [values]}, "params"}` | `{"runs": [{"index", "seed", "params", "steps_run", "trace_hash", "violations", "series": {"<pool or register>": [value per step, from step -1]}}]}`; at most 500 runs and 200,000 steps in total |
 | `POST /api/convert?to=mp4` or `gif` | the WebM bytes, `Content-Type: video/webm` | the converted video; 503 when ffmpeg is missing; at most 50 MB |
 | `WS /api/live` | messages below | messages below |
@@ -367,6 +367,13 @@ fingerprint. The rules, and what `verify` reports (`consent_ok`, `consent_proble
 
 `mekhane record` and `mekhane verify` do the same from the command line.
 
+`run.steps` is the number of steps asked for; a run that ends early has fewer, and its trace shows how
+many. A share link whose session log was left out (not every role agreed to sharing) says so with
+`&log=omitted` after the fragment's recording, since the recording format has no field for it. The
+editor strips the session block from a link if any role named in the consent records lacks `share`,
+which is stricter than the service's `shareable` (roles with logged actions only). A session log covers
+everything logged since logging was switched on, including runs before the recorded one.
+
 ### Work breakdown
 
 | Id | Work | Done when |
@@ -376,3 +383,17 @@ fingerprint. The rules, and what `verify` reports (`consent_ok`, `consent_proble
 | P3-C | Editor: record, share link, replay mode, video, runs and sweeps, compare, live stream | `npm run build` passes; the flows work against the service |
 | P3-D | Container image and compose file | The image builds and serves the editor and API on port 8000 |
 | P3-E | Acceptance test, `e2e/phase3.mjs` | Builds the commons run, records it, opens the share link with every `/api` request blocked, replays to the end, and exports a WebM over 1 KB |
+
+### Status of phase 3
+
+Done on 28 November 2026. `e2e/phase3.mjs` passes against the editor served by the service: the
+commons example is loaded with its catch set to 3, run live over the WebSocket with logging and consent,
+recorded, shared by link, opened with every `/api` request blocked and replayed to the end (fish 0, an
+end event, no request made), and exported as WebM (VP9, 1280 by 720). It runs twice, once with consent
+to logging and replay only (the session log is left out of the link) and once with sharing (it is
+included), and checks that the browser library reopens a project after a reload. `e2e/smoke.mjs` still
+passes.
+
+Not covered by the script: building the commons model from the palette rather than loading it. The
+palette was checked by hand in phase 3a. The container image's ffmpeg step is untested here (the
+Debian mirror is blocked in this environment).

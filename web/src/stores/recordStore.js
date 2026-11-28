@@ -47,7 +47,7 @@ const useRecordStore = create((set, get) => ({
   linkError: null,
   copied: null, // null | 'yes' | 'no'
 
-  openPanel: () => set({ open: true, title: get().title || suggestedTitle(), status: 'idle', error: null, copied: null }),
+  openPanel: () => set({ open: true, title: suggestedTitle(), status: 'idle', error: null, errors: [], copied: null }),
   close: () => set({ open: false }),
   setTitle: (title) => set({ title }),
 

@@ -4,6 +4,7 @@ import { checkTraceHash, fileStem, firstDifference, isRecording, readRecording, 
 import { clearFragment, decodePayload, fragmentLogOmitted, fragmentPayload } from '../lib/share';
 import { Cancelled, recordWebm } from '../lib/video';
 import useDiagramStore, { revalidate } from './diagramStore';
+import useRecordStore from './recordStore';
 import useRunStore from './runStore';
 import useServiceStore from './serviceStore';
 import useSweepStore from './sweepStore';
@@ -15,7 +16,7 @@ const IDLE = { status: 'idle' };
 const CLOSED = {
   recording: null, parsed: null, title: '', label: '', session: [], logOmitted: false,
   hash: { status: 'pending', computed: null },
-  playing: false, verify: IDLE, compare: null, video: IDLE,
+  playing: false, verification: IDLE, compare: null, video: IDLE,
 };
 
 // A page opened on a share link must not contact the service at all, not even for its health, so
@@ -70,6 +71,7 @@ const useReplayStore = create((set, get) => {
       cancelVideo = true;
       lockApi(LOCK);
       useSweepStore.getState().clear();
+      useRecordStore.getState().close();
       // Loading the project changes the diagram revision, which resets the run; the trace goes in after.
       if (!useDiagramStore.getState().loadProject(obj.project, parsed.title)) {
         if (get().status !== 'on') leave();
@@ -151,14 +153,14 @@ const useReplayStore = create((set, get) => {
     // ------------------------------------------------------------ verify (explicit request)
     verify: async () => {
       const recording = get().recording;
-      if (!recording || get().verify.status === 'busy') return;
-      set({ verify: { status: 'busy' } });
+      if (!recording || get().verification.status === 'busy') return;
+      set({ verification: { status: 'busy' } });
       try {
         const result = await api('/api/verify', { recording }, { allowLocked: true });
-        if (get().recording === recording) set({ verify: { status: 'done', result } });
+        if (get().recording === recording) set({ verification: { status: 'done', result } });
       } catch (e) {
         if (e.unreachable) useServiceStore.setState({ status: 'down' });
-        if (get().recording === recording) set({ verify: { status: 'error', message: e.message } });
+        if (get().recording === recording) set({ verification: { status: 'error', message: e.message } });
       }
     },
 
