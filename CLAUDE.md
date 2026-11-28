@@ -25,13 +25,15 @@ Phase 3 includes workshop session logs, with consent recorded in the tool as set
 
 Phase 4 and phase 5 are planned in `docs/BUILD_PLAN.md` sections 10 and 11; build them iteration by iteration, each starting with its semantics and the owner's sign-off.
 
+Iteration 4.1, items and schema 0.2, is in build (owner's sign-off of decisions D9 to D20, 28 November 2026): its semantics are `docs/semantics.md` section 16. This is the iteration for instance resources; the rest of the list below still waits.
+
 Do not start any of these before their iteration: server-side storage, accounts or sign-in; instance resources, components, policy nodes; hooks beyond the `Source` and `Sink` protocols in `mekhane.hooks`; an AFlow node pack. If a task seems to need one, stop and say so.
 
 ## Source of truth
 
 - `docs/semantics.md` is normative. If code and the document disagree, the code is wrong.
 - If the document is ambiguous or looks wrong, do not guess. Add an entry under "Open questions" in `docs/semantics.md`, implement the most conservative behaviour, mark the code with `# SEMANTICS-OPEN: Q<n>`, and list it in the pull request description.
-- Decisions D1 to D8 and open questions Q1 to Q20 were signed off by the owner on 28 November 2026. Do not change them unasked; a change needs the owner's agreement and matching conformance cases. New open questions are provisional until signed off.
+- Decisions D1 to D20 and open questions Q1 to Q20 were signed off by the owner on 28 November 2026 (D9 to D20 are the items of schema 0.2, `docs/semantics.md` section 16). Do not change them unasked; a change needs the owner's agreement and matching conformance cases. Q21 to Q27, and any new open question, are provisional until signed off.
 - Expected values in conformance cases are derived from the document by hand. Never generate an expected value by running the implementation and pasting its output.
 
 ## Architecture rules

@@ -1,6 +1,6 @@
-# Engine semantics, v0.1 (draft)
+# Engine semantics, v0.2
 
-Status: normative. Signed off by the owner on 28 November 2026, together with decisions D1 to D8 (section 14) and the behaviour chosen for open questions Q1 to Q20 (section 15). Phase 0's reader test, two people predicting five cases from the text alone, is still to be run [CONFIRM].
+Status: normative. Sections 1 to 15 define schema 0.1 and were signed off by the owner on 28 November 2026, together with decisions D1 to D8 (section 14) and the behaviour chosen for open questions Q1 to Q20 (section 15). Section 16 adds items for schema 0.2; the owner signed off its decisions D9 to D20 on the same day, choosing the alternative for D11, D13 and D18. The detail written for those three alternatives is recorded as open questions Q21 to Q27, which are provisional until signed off. Phase 0's reader test, two people predicting five cases from the text alone, is still to be run [CONFIRM].
 
 This document defines what one simulation step does. It is written so that two people can predict the outcome of a conformance case from the text alone. It follows the Micro-Machinations family of semantics where those are clear, and says so where it chooses differently. No compatibility with machinations.io is claimed.
 
@@ -374,10 +374,9 @@ One JSON file per case in `conformance/cases/`:
 
 ## 13. Reserved for later phases
 
-Named here so the schema leaves room; not implemented in v0.1:
+Named here so the schema leaves room; not implemented. Items with attributes, and filters on flows, were reserved here in v0.1 and are now section 16; what that section leaves for later is listed in 16.17.
 
 - Component types and instances (sub-diagrams with in and out references).
-- Instance resources with attributes, and flow filters.
 - Units of measure and unit conversion.
 - Topology references.
 - Policy nodes (callables and agents that produce inputs).
@@ -387,7 +386,9 @@ Named here so the schema leaves room; not implemented in v0.1:
 
 ## 14. Decisions
 
-Signed off by the owner on 28 November 2026. The tags `[DECISION Dn]` in the text point here. Changing one now needs the owner's agreement and a matching change to the conformance cases.
+Signed off by the owner on 28 November 2026: D1 to D8 for schema 0.1, and D9 to D20 for the items of schema 0.2 (section 16). The tags `[DECISION Dn]` in the text point here. Changing one now needs the owner's agreement and a matching change to the conformance cases.
+
+D9 to D20 were put to the owner as a draft with one alternative each. For D11, D13 and D18 the owner chose the alternative, so the table gives the chosen behaviour first and the draft's proposal second.
 
 | Id | Decision | Alternative |
 | --- | --- | --- |
@@ -399,6 +400,18 @@ Signed off by the owner on 28 November 2026. The tags `[DECISION Dn]` in the tex
 | D6 | A gate destroys units it cannot deliver | Block them at the origin |
 | D7 | Counter-based draws from SHA-256 | A stateful generator carried in state |
 | D8 | A negative rate is treated as 0 | Emit a violation |
+| D9 | Pool order is arrival order; the initial order is by id | Always order a pool by id |
+| D10 | A connection takes the first candidates in pool order, or sorted by its `order`; no random choice in this version | Random choice with seeded draws; choice by a rule on the pulling node |
+| D11 | A filter is an expression that reads the attributes of the item under consideration, with text values for enums and strings | Structured conditions per attribute, all of which must hold (the draft's proposal) |
+| D12 | `all` with items is checked greedily in connection id order | Search for any assignment that satisfies every connection |
+| D13 | Identity is kept across pools, gates and delays, and through a one-to-one converter, which changes the item's type; other converters destroy and create | Every converter destroys and creates (the draft's proposal) |
+| D14 | `set` values are fixed per connection per step | Per-item expressions, such as nine tenths of the item's own mass |
+| D15 | Created items are named `<connection>~<step>~<k>`; counted initial items `<pool>~<type>~<k>` | A counter in state; ids drawn from the seed |
+| D16 | `filter` and `order` are allowed only where the origin is a pool | Filters on gate outputs, with unmatched items lost or held back |
+| D17 | Counted mode refuses diagrams with filters, and then guarantees the same amounts | Counted mode ignores filters and gives an approximation |
+| D18 | Flow and loss events name items, and every state event lists every item's position | Only the initial state event lists items (the draft's proposal) |
+| D19 | A 0.1 diagram behaves identically under 0.2. A recording made by an older engine verifies if everything but the header's `engine_version` matches, and the difference is reported | A recording verifies only on the engine version that made it |
+| D20 | Attribute defaults are 0, the first enum value and the empty string unless declared | Every attribute must be given for every item |
 
 ## 15. Open questions
 
@@ -430,3 +443,364 @@ Raised on 28 November 2026, while starting phase 1.
 | Q18 | 3 | Which nodes appear in `amounts`, and how are zero amounts and delay queues written? | `amounts` holds pools only, every pool, and omits types whose amount is 0. A delay queue is a list of `[due_step, amount]` pairs in arrival order. |
 | Q19 | 7.3 | What does a fault in an activator condition do? | The condition evaluates to 0, so the target is disabled, and a `violation` names the activator connection. |
 | Q20 | 5 | Operator precedence is not stated, including whether unary minus binds tighter than `/`. | From loosest to tightest: `or`; `and`; `not`; comparison; `+` and `-`; `*`, `/` and `%`; unary `-`. Binary operators group from the left, so `2 - 3 - 4` is -5 and `-7 / 2` is `(-7) / 2`, which is -4. Raised by the conformance case author. |
+
+Raised on 28 November 2026, while writing section 16 after the sign-off of D9 to D20. The owner chose the alternative for D11, D13 and D18 from a one-line description; these entries record the detail filled in. Provisional until signed off.
+
+| Id | Section | Question | Conservative behaviour implemented |
+| --- | --- | --- | --- |
+| Q21 | 16.5 | D11 lets a filter read attributes, with text. What values does text take, and how do enum values compare? | Text literals are written in single quotes, with no escapes and at most 200 characters. Enum and string attributes are text. `==` and `!=` compare two texts exactly. `<`, `<=`, `>` and `>=` are allowed between an enum attribute and a literal, and compare positions in the declared `values`. A literal compared with an enum attribute must be one of its values. Every other use of text, and a filter whose result is text, is a validation error. Strings are not ordered in filters. |
+| Q22 | 16.5 | When is a filter evaluated, and what does a fault in it do? | In phase 3, after the rates: once for each item of the connection's type that its origin holds at the start of the step, on start-of-step attributes and state, whether or not the connection is operated on. A fault gives 0 for that operation (Q4). A connection emits at most one `violation` for its filter per step, however many items fault. |
+| Q23 | 16.5, 16.7 | Where may `@name` and text literals appear? | Only in a `filter`. Rates, `set` values, conditions, registers and delay times cannot read an item; `@name` or a text literal there is a validation error. D14 keeps `set` values per connection. |
+| Q24 | 16.8 | D13 keeps identity through "a one-to-one converter". What makes a converter one-to-one? | Its shape: among its connections of item types there is exactly one incoming and exactly one outgoing, and each has the literal rate `1`. Fungible connections do not count. No field switches this off; a converter of any other shape destroys and creates. |
+| Q25 | 16.8 | Which attributes survive when a one-to-one converter changes an item's type? | An attribute is kept when the new type declares the same name with the same attribute type and, for an enum, the value is one the new type declares. Other attributes of the new type take their defaults, attributes the new type lacks are dropped, and the outgoing connection's `set` is applied last. The outgoing `flow` event carries the item's full new attributes. |
+| Q26 | 16.11 | D18 puts every item's position in every state event. What exactly is listed, and when? | `held` (pool, type, ids in pool order) and `queued` (delay, ids in queue order), in every `state` event of a tracked run of a diagram that declares an item type. Attributes are listed in the initial `state` event only; later values follow from `set` on `flow` events. A recording grows by about one id per item per step. |
+| Q27 | 16.6 | Under `how: all`, is the number requested by a rate of `all` fixed before or after earlier connections of the same node take their items? | Before: every connection's `requested` is fixed first, as in 8.3, and the greedy check follows. Two rates of `all` over the same items therefore move nothing unless there are none. |
+
+## 16. Items (schema 0.2)
+
+Schema 0.1 counts resources. A pool holds 12 beams and nothing tells one beam from another. Schema 0.2 adds **items**: resources that keep an identity and attributes as they move, so that one beam can be followed from the building it leaves to the building it joins. Everything in sections 1 to 15 still holds; this section says what changes for resource types declared as item types.
+
+A 0.1 diagram runs on this engine exactly as before: the same events and the same state, so its trace differs only in the header's `engine_version`. A recording made by an older engine verifies when everything but that field matches, and the difference is reported. `[DECISION D19]`
+
+### 16.1 Types
+
+A diagram with `"schema_version": "0.2"` may declare resource types:
+
+```json
+"types": {
+  "beam": {
+    "kind": "item",
+    "attributes": {
+      "grade":    {"type": "enum", "values": ["a", "b", "c", "d"], "default": "c"},
+      "storey":   {"type": "int"},
+      "ifc_type": {"type": "string"}
+    }
+  }
+}
+```
+
+- A type that is not declared is **fungible** and behaves as in 0.1. A type may be declared `{"kind": "fungible"}` to say so.
+- An item type lists its attributes. Attribute names match `[a-z][a-z0-9_]*`.
+- Attribute types: `int` (any integer), `enum` (one of the declared `values`, each matching `[a-z][a-z0-9_]*`, at least one, none repeated), `string` (at most 200 characters).
+- Every attribute has a default: the declared `default`, otherwise 0, the first enum value, or the empty string. `[DECISION D20]` So every item always has a value for every attribute of its type.
+
+### 16.2 Items
+
+An item is a record with an id, a type and its attributes:
+
+```json
+{"id": "2O2Fr$t4X7Zf8NOew3FLOH", "type": "beam", "attrs": {"grade": "a", "storey": 2, "ifc_type": "IfcBeam"}}
+```
+
+- Ids given in a diagram match `[A-Za-z0-9_$.-]{1,64}`, which admits IFC GlobalIds, and are unique across the whole diagram, whatever the type.
+- Ids the engine creates contain `~`, which a diagram's ids cannot, so the two never collide (16.8).
+- An id is never used twice in a run, even after its item is destroyed.
+- An item's type changes only in a one-to-one converter (16.8).
+
+### 16.3 State
+
+For item types, state holds which items exist and where they are:
+
+```json
+{
+  "amounts": {"yard": {"beam": 2}},
+  "items":   {"b1": {"type": "beam", "attrs": {"grade": "a", "storey": 1, "ifc_type": "IfcBeam"}},
+              "b2": {"type": "beam", "attrs": {"grade": "c", "storey": 2, "ifc_type": "IfcBeam"}}},
+  "held":    {"yard": {"beam": ["b1", "b2"]}}
+}
+```
+
+- `items` lists every live item: those in pools and in delay queues.
+- `held` gives, for each pool and item type, the ids it holds **in pool order**. Pools that hold no items, and types of which a pool holds none, are left out.
+- `amounts` still holds the count, so `amounts[p][t]` always equals the length of `held[p][t]`. Names in expressions, capacity and charts therefore work as in 0.1.
+- A delay queue entry for an item type is `[due_step, amount, [ids]]`, the ids in arrival order.
+
+**Pool order.** The initial order is ascending id, compared as strings (section 2). Items that arrive are appended at commit, in the order they were claimed during resolution. `[DECISION D9]`
+
+### 16.4 Initial contents
+
+A pool's `initial` for an item type is a list of items, or a count:
+
+```json
+"initial": {"beam": [{"id": "b1", "attrs": {"grade": "a", "storey": 1}}, {"id": "b2", "attrs": {"storey": 2}}]}
+"initial": {"beam": 3}
+```
+
+Attributes left out take their defaults. A count `n` makes `n` items with default attributes and ids `<pool id>~<type>~<k>`, `k` from 0. `[DECISION D15]` The order of the list in the file has no effect: the pool starts in ascending id order either way, so `yard~beam~10` comes before `yard~beam~2`.
+
+### 16.5 Choosing which items move: `filter` and `order`
+
+A resource connection **whose origin is a pool**, and a trader leg, may say which items it takes and in what order. `[DECISION D16]`
+
+```json
+{"id": "sell", "kind": "resource", "from": "graded", "to": "sold", "type": "beam", "rate": "1",
+ "filter": "@grade <= 'b' and @storey >= 1 and @storey <= $top",
+ "order":  [{"by": "storey", "dir": "desc"}]}
+```
+
+**`filter`** is an expression (section 5), evaluated for one item at a time. The item matches when the result is not 0. `[DECISION D11]` Inside a filter, and nowhere else, the language has two more forms:
+
+- `@name`: the value of attribute `name` of the item being considered. The connection's type must declare it.
+- A text literal in single quotes: `'IfcBeam'`. Any characters except `'`, at most 200 of them; there are no escapes.
+
+A filter therefore handles two kinds of value: integers and text. An `int` attribute is an integer. An `enum` or `string` attribute is text. Every form has its kind fixed when the diagram is loaded:
+
+| Form | Allowed when | Result |
+| --- | --- | --- |
+| `x == y`, `x != y` | both are integers, or both are text | 1 or 0; two texts are equal when they are the same characters |
+| `x < y`, `x <= y`, `x > y`, `x >= y` | both are integers; or one side is an enum attribute and the other a text literal | 1 or 0; an enum compares by the position of the value in its declared `values`, so with `["a", "b", "c", "d"]`, `@grade <= 'b'` holds for `a` and `b` |
+| arithmetic, unary `-`, `not`, `and`, `or`, `min`, `max`, `abs` | every operand is an integer | as in section 5 |
+
+- A text literal compared with an enum attribute must be one of that attribute's declared values.
+- The filter as a whole must be an integer.
+- Anything else done with text is rejected when the diagram is loaded: ordering two attributes, ordering a string attribute, comparing text with an integer, arithmetic on text.
+- A filter may also read pool amounts, registers and parameters, as any condition does. Rate-only forms are not allowed.
+
+Filters are evaluated in phase 3, after the rates: for each connection with a filter in ascending id order, once for each item of its type that its origin holds at the start of the step, and then likewise for trader legs. They read the item's start-of-step attributes and the start-of-step state. A fault gives 0 for that operation (Q4). However many items fault, the connection emits one `violation` for its filter in the step; a trader leg's names the trader.
+
+**`order`** is a list of `{"by": <attribute>, "dir": "asc" | "desc"}`; `dir` defaults to `asc`. Integers order by value, enums by their position in `values`, strings by code point.
+
+**Candidates.** At any moment in resolution, a connection's candidates are the items of its type that its origin held at the start of the step, that match its filter, and that no claim has taken yet in this step. They are taken in pool order, or, with `order`, sorted by its keys with ties left in pool order. `[DECISION D10]`
+
+For an item type, **`available` is the number of candidates**, and a connection that moves `n` items moves its first `n` candidates. With that reading, 8.3 applies as written: `any` moves `min(requested, available, room)`, and the rate `all` requests every candidate.
+
+### 16.6 `all` with items
+
+For a node with `how: all`, and for a converter or a trader, each connection's `requested` is fixed first, as in 8.3. The connections that take items from pools are then gone through in ascending id order (a trader's legs in the order 0, 1). Each takes its first `requested` candidates among the items not already taken by an earlier connection of the same node. If any connection cannot take its full number, or a target lacks room for the combined total (8.3), nothing moves. `[DECISION D12]`
+
+This is a greedy check. When two filters overlap, it can refuse a move that a cleverer assignment would allow. For fungible types, and for item types without filters, it equals the combined-total check of 8.3.
+
+### 16.7 Changing attributes: `set`
+
+A resource connection or trader leg of an item type may set attributes of the items that move along it:
+
+```json
+{"id": "to_a", "kind": "resource", "from": "grader", "to": "graded", "type": "beam", "rate": "1",
+ "set": {"grade": "a"}}
+```
+
+- An enum or string attribute is set to a literal, written as a plain JSON string: `"a"`, not `"'a'"`. An int attribute is set to an integer expression (no rate-only forms, no `@name`), evaluated once per connection per step in phase 3, after the filters, on the start-of-step state. `[DECISION D14]` A fault gives 0 and a `violation` naming the connection (Q4).
+- The values are applied at commit to every item that moved along the connection in the step. An item that passes through gates in one step has the sets applied in the order of its path.
+- `set`, and a one-to-one converter's change of type (16.8), are the only ways an item's attributes change.
+
+### 16.8 Creating, destroying and converting items
+
+- **Sources** create items. A connection that creates `n` items in step `t` gives them the ids `<connection id>~<t>~<k>`, `k` from 0 in the order created. `[DECISION D15]` Their attributes are the type's defaults, overridden by the connection's `set`.
+- **Drains** destroy the items they receive.
+- **A gate that cannot deliver an item** destroys it (D6).
+- **Converters** depend on their shape.
+
+**One-to-one converters.** An item keeps its identity across pools, gates and delays, and through a one-to-one converter. `[DECISION D13]` A converter is one-to-one when, among its connections of item types, there is exactly one incoming and exactly one outgoing, and the rate of each is the literal `1`. Connections of fungible types do not count, so a one-to-one converter may also take a fee or give off waste.
+
+When a one-to-one converter converts, the item it takes is not destroyed. It leaves along the outgoing item connection with the same id, and at commit:
+
+1. the incoming connection's `set`, if any, is applied;
+2. the item takes the type of the outgoing connection, which may be the type it already had;
+3. each attribute of the new type keeps the item's value when the old type declared an attribute of the same name and the same attribute type and, for an enum, the value is one the new type declares; otherwise it takes the new type's default; attributes the new type does not declare are dropped;
+4. the outgoing connection's `set` is applied.
+
+**Other converters** destroy the items they consume and create new ones along their outgoing item connections, named and filled in as a source's are.
+
+A converter's incoming connections start at pools, so they may carry `filter` and `order`.
+
+### 16.9 Gates and delays
+
+- A gate routes items one at a time, in the order they entered it, exactly as it routes units (6.5). The deterministic position and the random draw index count items as they counted units.
+- A delay releases items in arrival order: queue entries in order, and the ids within an entry in order.
+
+### 16.10 Expressions
+
+A pool id, or `pool.type`, counts items as it counted units. Outside a filter, expressions do not read attributes: sums over a pool's items and counts by attribute are part of iteration 4.2.
+
+### 16.11 Trace
+
+- The header's `schema_version` is the diagram's. For a 0.2 diagram the header also carries `"items": "tracked"` or `"counted"` (16.12).
+- A `flow` event of an item type gains `items`: the ids moved, in order.
+- Where the connection has a `set`, its `flow` event gains `set` with the values applied. Where the connection creates the items, or carries an item out of a one-to-one converter, `set` holds every attribute of the items in their type, defaults and kept values included, so the trace describes them fully.
+- A `loss` event of an item type gains `items`.
+- Every `state` event gains `held`, as in 16.3, and `queued`: for each delay that holds items, their ids in queue order. `[DECISION D18]`
+- The initial `state` event (step -1) also carries `items`, as in 16.3: the full record of every item.
+
+`held` and `queued` are present in every `state` event of a tracked run of a diagram that declares at least one item type, empty or not. In any other run, `state` events are as in section 10.
+
+After step 0 of the first worked example (16.15), the `state` event is:
+
+```json
+{"kind":"state","step":0,"amounts":{"graded":{"beam":2},"released":{"beam":2},"sold":{}},"registers":{},
+ "held":{"graded":{"beam":["b2","b3"]},"released":{"beam":["b1","b4"]}},"queued":{}}
+```
+
+So every `state` event says where every item is. An item's attributes at any step follow from the initial `state` event and the `set` values of the `flow` events that name it up to that step. Within a step, an item's sets apply in the order of its path, from the connection that leaves the node holding it, through any gates, to where it comes to rest. That is not always the order of the events, because a `flow` event stands where its connection first moved (Q2).
+
+### 16.12 Counted mode
+
+A diagram field `"items"` is `"tracked"` (the default) or `"counted"`; a run may override it. In counted mode every item type behaves as a fungible type: an initial list counts as its length, `order` and `set` are ignored, events carry no `items`, `set`, `held` or `queued`, and a one-to-one converter converts counts like any other.
+
+A diagram with a `filter` anywhere is rejected in counted mode. `[DECISION D17]` In return there is a guarantee: for the same seed and inputs, a diagram gives the same amounts and registers at every step in both modes. Counted mode is for large sweeps where identities are not needed.
+
+### 16.13 Validation
+
+Rejected when the diagram is loaded:
+
+- `types`, `filter`, `order`, `set`, an initial item list, or the `items` field in a diagram whose `schema_version` is `0.1`;
+- a type declaration that does not fit 16.1: attributes on a fungible type, an attribute type other than `int`, `enum` or `string`, an enum without values or with a repeated value, a default of the wrong kind or not among the enum's values;
+- `filter` or `order` on a connection whose origin is not a pool, or on a fungible type;
+- `set` on a fungible type;
+- in `order` or `set`: an attribute the type does not declare;
+- in `set`: an enum value that is not declared, a string of more than 200 characters, an integer expression with a rate-only form;
+- in a `filter`: `@name` for an attribute the type does not declare, a rate-only form, a use of text that 16.5 does not allow, a literal compared with an enum attribute that is not one of its values, a result that is text;
+- `@name` or a text literal anywhere outside a `filter`;
+- an initial item list for a fungible type; a duplicate item id; an id that does not match 16.2; an attribute the type does not declare; an attribute value of the wrong kind;
+- a `filter` in a diagram run in counted mode.
+
+### 16.14 Conservation
+
+8.6 holds for item types as counts; a one-to-one converter counts as destroying one of the incoming type and creating one of the outgoing type. In addition, identity is conserved:
+
+- at the end of every step, each live item is in exactly one pool list or one delay queue entry;
+- an id that appears for the first time after the initial state appears in a `flow` out of a source or a converter;
+- an id named by the `flow` into a one-to-one converter and by the `flow` out of it in the same step is one item, and stays live;
+- an id that stops being live appears in exactly one `flow` into a drain, one `flow` into a converter that does not carry it out again, or one `loss`.
+
+### 16.15 Worked examples
+
+**Grading.** Four beams are released from a building, graded two at a time from the top storey down, and the grade A beams are sold one per step. Resolution is `sorted`.
+
+```json
+{
+  "schema_version": "0.2", "id": "grading", "resolution": "sorted",
+  "types": {"beam": {"kind": "item", "attributes": {
+    "grade": {"type": "enum", "values": ["a", "b", "c", "d"], "default": "c"},
+    "storey": {"type": "int"}}}},
+  "nodes": [
+    {"id": "released", "kind": "pool", "activation": "automatic", "mode": "push",
+     "initial": {"beam": [{"id": "b1", "attrs": {"storey": 1}}, {"id": "b2", "attrs": {"storey": 2}},
+                          {"id": "b3", "attrs": {"storey": 2}}, {"id": "b4", "attrs": {"storey": 1}}]}},
+    {"id": "grader", "kind": "gate", "distribution": "deterministic"},
+    {"id": "graded", "kind": "pool"},
+    {"id": "sold", "kind": "pool", "activation": "automatic"}
+  ],
+  "connections": [
+    {"id": "inspect", "kind": "resource", "from": "released", "to": "grader", "type": "beam", "rate": "2",
+     "order": [{"by": "storey", "dir": "desc"}]},
+    {"id": "to_a", "kind": "resource", "from": "grader", "to": "graded", "type": "beam", "rate": "1",
+     "set": {"grade": "a"}},
+    {"id": "to_b", "kind": "resource", "from": "grader", "to": "graded", "type": "beam", "rate": "1",
+     "set": {"grade": "b"}},
+    {"id": "sell", "kind": "resource", "from": "graded", "to": "sold", "type": "beam", "rate": "1",
+     "filter": "@grade == 'a'"}
+  ]
+}
+```
+
+The initial order of `released` is b1, b2, b3, b4 (16.3). Each step, `sold` pulls first (pull-any), then `released` pushes (push-any).
+
+| Step | `sell` takes | `inspect` takes, in order | Gate deals | `released` after | `graded` after, in pool order | `sold` after |
+| --- | --- | --- | --- | --- | --- | --- |
+| start | | | | b1, b2, b3, b4 | | |
+| 0 | nothing: `graded` is empty | b2, b3 (storey 2 first) | b2 by `to_a`, b3 by `to_b` | b1, b4 | b2 (a), b3 (b) | |
+| 1 | b2, the only grade a | b1, b4 (tie on storey, so pool order) | b1 by `to_a`, b4 by `to_b` | | b3 (b), b1 (a), b4 (b) | b2 |
+| 2 | b1 | nothing left | | | b3 (b), b4 (b) | b2, b1 |
+| 3 | nothing: no grade a | nothing left | | | b3 (b), b4 (b) | b2, b1 |
+
+Points the example fixes:
+
+- In step 0, `sell` finds nothing although b2 is graded in the same step: filters read start-of-step attributes, and arrivals are locked until commit (8.4).
+- The gate's weights of 1 and 1 deal alternately in ascending connection id, and its position carries across steps (6.5), so b1 goes by `to_a` in step 1.
+- In step 1, `graded` keeps b3 and then gains b1 and b4 in the order they were dealt.
+- The step 0 events include `{"kind": "flow", "conn": "inspect", "items": ["b2", "b3"], "amount": 2, ...}` and `{"kind": "flow", "conn": "to_a", "items": ["b2"], "set": {"grade": "a"}, "amount": 1, ...}`, and the `state` event shown in 16.11.
+
+**Tokenising.** One beam per step is turned into a token for a fee of 2. The beam keeps its id.
+
+```json
+{
+  "schema_version": "0.2", "id": "tokenise", "resolution": "sorted",
+  "types": {
+    "beam": {"kind": "item", "attributes": {
+      "grade": {"type": "enum", "values": ["a", "b", "c"], "default": "c"},
+      "storey": {"type": "int"},
+      "ifc_type": {"type": "string"}}},
+    "token": {"kind": "item", "attributes": {
+      "grade": {"type": "enum", "values": ["a", "b"], "default": "b"},
+      "mass_kg": {"type": "int"},
+      "status": {"type": "enum", "values": ["listed", "sold"]}}}
+  },
+  "nodes": [
+    {"id": "yard", "kind": "pool",
+     "initial": {"beam": [{"id": "b1", "attrs": {"grade": "a", "storey": 1, "ifc_type": "IfcBeam"}},
+                          {"id": "b2", "attrs": {"grade": "c", "storey": 2, "ifc_type": "IfcBeam"}}]}},
+    {"id": "cash", "kind": "pool", "initial": {"_": 5}},
+    {"id": "mint", "kind": "converter", "activation": "automatic"},
+    {"id": "registry", "kind": "pool"}
+  ],
+  "connections": [
+    {"id": "take", "kind": "resource", "from": "yard", "to": "mint", "type": "beam", "rate": "1"},
+    {"id": "fee", "kind": "resource", "from": "cash", "to": "mint", "rate": "2"},
+    {"id": "issue", "kind": "resource", "from": "mint", "to": "registry", "type": "token", "rate": "1",
+     "set": {"mass_kg": "120"}}
+  ]
+}
+```
+
+`mint` is one-to-one: of its item connections, one comes in (`take`) and one goes out (`issue`), each at the literal rate 1. `fee` is fungible and does not count.
+
+| Step | `mint` | `yard` after | `cash` after | `registry` after, in pool order |
+| --- | --- | --- | --- | --- |
+| start | | b1, b2 | 5 | |
+| 0 | takes b1 and 2 of cash; b1 leaves as a token | b2 | 3 | b1: grade a, mass_kg 120, status listed |
+| 1 | takes b2 and 2 of cash; b2 leaves as a token | | 1 | b1, then b2: grade b, mass_kg 120, status listed |
+| 2 | nothing: `yard` is empty and `cash` holds 1 | | 1 | b1, b2 |
+
+Points the example fixes:
+
+- b1 keeps `grade` a, because `token` declares an enum `grade` that has the value a. b2's grade c is not a value of `token`'s `grade`, so it takes the default, b.
+- `storey` and `ifc_type` are dropped: `token` does not declare them. `mass_kg` starts at its default of 0 and `issue` sets it to 120. `status` takes its default, the first value.
+- The step 0 events include `{"kind": "flow", "conn": "take", "type": "beam", "items": ["b1"], "amount": 1, ...}` and `{"kind": "flow", "conn": "issue", "type": "token", "items": ["b1"], "amount": 1, "set": {"grade": "a", "mass_kg": 120, "status": "listed"}, ...}`, and a `state` event with `"held": {"registry": {"token": ["b1"]}, "yard": {"beam": ["b2"]}}`.
+- Counted as amounts, step 0 destroys one `beam` and creates one `token` (16.14).
+
+### 16.16 Conformance cases
+
+Written from this text, in `conformance/cases/`, by an author who does not read or run the engine.
+
+| Id | What it pins down |
+| --- | --- |
+| `item-01` | A passive pool keeps its items and their order; every `state` event lists them |
+| `item-02` | A connection moves the first items in pool order; `amount` equals the number of ids |
+| `item-03` | Arrivals are appended in claim order; the initial order is by id whatever the file order |
+| `item-04` | `order` by an int attribute, descending, with ties in pool order |
+| `item-05` | `order` by an enum uses the declared position |
+| `item-06` | A filter on an enum takes only matching items; others stay |
+| `item-07` | A filter reads a parameter and the start-of-step state beside the item's attributes |
+| `item-08` | Two pulling pools compete for the same items: each item moves once |
+| `item-09` | `all` with overlapping filters is greedy in connection id order |
+| `item-10` | The rate `all` moves every candidate and no other item |
+| `item-11` | `set` changes an attribute at commit; a filter in the same step sees the old value |
+| `item-12` | The grading example of 16.15, step by step |
+| `item-13` | A source creates items with ids `<connection>~<step>~<k>` and attributes from defaults and `set` |
+| `item-14` | A drain destroys items; they leave `held`; the flow names them |
+| `item-15` | A converter that is not one-to-one destroys its inputs and creates outputs with new ids |
+| `item-16` | A gate without room loses the item, and the `loss` names it |
+| `item-17` | A random gate routes items with the same draws as units |
+| `item-18` | A delay releases items in arrival order; `queued` lists them while they wait |
+| `item-19` | A trader swaps named items for a fungible amount, both legs or neither |
+| `item-20` | Pool `max` counts items |
+| `item-21` | Counted mode gives the same amounts as tracked mode, step by step |
+| `item-22` | A 0.1 diagram gives the same events under the 0.2 engine |
+| `item-23` | The tokenising example of 16.15: a one-to-one converter keeps the id and changes the type; attributes are kept, defaulted and dropped |
+| `item-24` | A one-to-one converter between connections of the same type keeps every attribute, then applies `set` |
+| `item-25` | A converter with a rate of 2 on its item connections, or with two item inputs, is not one-to-one |
+| `item-26` | A filter orders an enum by declared position: `@grade <= 'b'` |
+| `item-27` | A filter compares a string attribute with a text literal, combined with `and`, `or` and `not` |
+| `item-28` | A fault in a filter gives 0 and one `violation` for the connection, however many items fault |
+| `item-29` | Sets along a path through a gate apply in path order |
+| `item-cons-01` | Property test: identity is conserved on generated diagrams |
+| `item-invalid-01` onwards | Each rule of 16.13 |
+
+### 16.17 Left for later iterations
+
+- Reading attributes outside filters: sums over a pool's items, counts by attribute, units and mass balance (iteration 4.2).
+- Per-item `set` expressions, and provenance from the inputs to the outputs of a converter that is not one-to-one (4.2).
+- References from items and nodes to Topologic cells, faces and vertices, and components (4.3).
+- Random choice of items; filters on gate outputs; inputs that name an item, such as a participant choosing which beam to release.
+- Filling a pool's initial items from an outside system through a `Source` hook (phase 5).
+- A way to list positions less often than every step (16.11), should recordings of large models need it.

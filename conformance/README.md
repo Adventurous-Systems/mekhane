@@ -77,6 +77,32 @@ facts.
 | `no_event` | `match` | No event in the trace matches the partial event `match`. |
 | `steps_run` | `count` | The run executed exactly `count` steps. |
 
+## Cases with items (semantics section 16)
+
+Cases named `item-*` use schema 0.2. They may use these further fields.
+
+| Field | Where | Meaning |
+| --- | --- | --- |
+| `items` | top level, optional | `"tracked"` or `"counted"`: the run's override of the diagram's `items` field (16.12). With `"error": "diagram"`, the diagram must be rejected when loaded in that mode. |
+| `expect.held` | keyed by step | For each pool listed: item type to the exact list of ids, in pool order. An item type not listed must hold no items in that pool. Pools not listed are not checked. Read from the `held` field of that step's `state` event. |
+| `expect.queued` | keyed by step | For each delay listed: the exact list of ids queued, in queue order. A delay listed with `[]` must hold none. Read from the `queued` field of that step's `state` event. |
+| `expect.items` | keyed by step | For each id listed: `null` when the item must not be live after that step, otherwise an object. Its `type`, when given, must equal the item's type. Its `attrs`, when given, must equal the item's attributes exactly: every attribute of the type, and no other. Read from the engine's state after that step. |
+
+`"-1"` is the initial state in all three, as in `expect.amounts`.
+
+`expect.events_include` works unchanged. Lists match exactly, so
+`{"kind": "flow", "step": 0, "conn": "inspect", "items": ["b2", "b3"]}` checks the ids and their order,
+and `{"kind": "state", "step": 0, "held": {"graded": {"beam": ["b2", "b3"]}}}` checks one pool's list in
+a `state` event.
+
+Further properties:
+
+| Kind | Fields | Holds when |
+| --- | --- | --- |
+| `identity` | none | Section 16.14: after every step each live item is in exactly one pool list or delay queue entry; every id first seen after the initial state is named by a `flow` out of a source or a converter in that step; every id that stopped being live is named in that step by a `flow` into a drain or a converter, or by a `loss`. |
+| `counted_equal` | none | Running the same case with items counted gives the same `amounts` and `registers` in every `state` event. |
+| `header` | `match`, `absent` | The trace header matches the partial object `match` (optional), and has none of the keys listed in `absent` (optional). |
+
 ## Writing a case
 
 - Use `"resolution": "sorted"` whenever the outcome would otherwise depend on a seeded shuffle, and say
