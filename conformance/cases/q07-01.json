@@ -1,0 +1,15 @@
+{
+  "id": "q07-01",
+  "rule": "4, 8.1, Q7",
+  "title": "A set input is visible to expressions in the step it arrives in",
+  "derivation": "Interactive register r has initial 1. Source s pushes rate r into p. A set r=4 arrives in step 0. By Q7 set actions are applied in phase 1, before rates are evaluated, so step 0 reads r=4: p=4. Step 1 (no input): r still 4, p=8. If set were applied after rates, step 0 would give p=1.",
+  "diagram": {"schema_version": "0.1", "id": "q07_01", "resolution": "sorted",
+    "nodes": [{"id": "r", "kind": "register", "activation": "interactive", "initial": 1},
+      {"id": "s", "kind": "source", "activation": "automatic"}, {"id": "p", "kind": "pool", "initial": {"_": 0}}],
+    "connections": [{"id": "f", "kind": "resource", "from": "s", "to": "p", "rate": "r"}]},
+  "seed": 0,
+  "steps": 2,
+  "inputs": {"0": [{"action": "set", "register": "r", "value": 4}]},
+  "expect": {"amounts": {"-1": {"p": 0}, "0": {"p": 4}, "1": {"p": 8}},
+    "events_include": [{"kind": "flow", "step": 0, "conn": "f", "amount": 4}], "properties": []}
+}

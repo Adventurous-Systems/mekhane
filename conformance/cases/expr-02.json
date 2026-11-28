@@ -1,0 +1,13 @@
+{
+  "id": "expr-02",
+  "rule": "5, 9",
+  "title": "dice(6) stays in 1..6 and repeats for the same seed",
+  "derivation": "dice(n) is uniform in 1..n (section 5), so every step's flow on f is within 1..6, and after each step p lies between the number of steps run (each at least 1) and 6 times that: after step 9 (10 steps), 10..60. The exact values depend on SHA-256 (section 9) and are not predicted. Two runs with the same seed give the same trace hash.",
+  "diagram": {"schema_version": "0.1", "id": "expr_02", "resolution": "sorted",
+    "nodes": [{"id": "s", "kind": "source", "activation": "automatic"}, {"id": "p", "kind": "pool", "initial": {"_": 0}}],
+    "connections": [{"id": "f", "kind": "resource", "from": "s", "to": "p", "rate": "dice(6)"}]},
+  "seed": 42,
+  "steps": 10,
+  "expect": {"amounts": {"-1": {"p": 0}},
+    "events_include": [], "properties": [{"kind": "flow_bounds", "conn": "f", "min": 1, "max": 6}, {"kind": "amount_bounds", "pool": "p", "min": 0, "max": 60}, {"kind": "deterministic"}, {"kind": "conservation"}]}
+}

@@ -1,0 +1,15 @@
+{
+  "id": "logo-01",
+  "rule": "2, 5, 8.1",
+  "title": "Rate reads start-of-step state: 7, 14, 28, 56",
+  "derivation": "p starts at 7. Source s is automatic. The rate p is read from the start-of-step state (section 5). Step 0: rate 7, p = 14. Step 1: rate 14, p = 28. Step 2: rate 28, p = 56. A rate that read the in-step state would not give this doubling.",
+  "diagram": {"schema_version": "0.1", "id": "logo", "resolution": "sorted", "params": {},
+    "nodes": [{"id": "s", "kind": "source", "activation": "automatic"}, {"id": "p", "kind": "pool", "initial": {"_": 7}}],
+    "connections": [{"id": "f", "kind": "resource", "from": "s", "to": "p", "rate": "p"}]},
+  "seed": 0,
+  "steps": 3,
+  "params": {},
+  "inputs": {},
+  "expect": {"amounts": {"-1": {"p": 7}, "0": {"p": 14}, "1": {"p": 28}, "2": {"p": 56}},
+    "events_include": [{"kind": "flow", "step": 0, "conn": "f", "amount": 7}], "properties": []}
+}

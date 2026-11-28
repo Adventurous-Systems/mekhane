@@ -1,0 +1,13 @@
+{
+  "id": "start-01",
+  "rule": "8.1",
+  "title": "A start node fires in step 0 only",
+  "derivation": "Source s has activation start, so it is active when state.step == 0 and in no other step (8.1). Step 0 moves 1 (p=1). Steps 1 and 2 have no active node. p: 0, 1, 1, 1.",
+  "diagram": {"schema_version": "0.1", "id": "start_01", "resolution": "sorted",
+    "nodes": [{"id": "s", "kind": "source", "activation": "start"}, {"id": "p", "kind": "pool", "initial": {"_": 0}}],
+    "connections": [{"id": "f", "kind": "resource", "from": "s", "to": "p", "rate": "1"}]},
+  "seed": 0,
+  "steps": 3,
+  "expect": {"amounts": {"-1": {"p": 0}, "0": {"p": 1}, "1": {"p": 1}, "2": {"p": 1}},
+    "events_include": [{"kind": "flow", "step": 0, "conn": "f", "amount": 1}], "properties": []}
+}

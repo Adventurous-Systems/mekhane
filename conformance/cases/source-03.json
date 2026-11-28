@@ -1,0 +1,13 @@
+{
+  "id": "source-03",
+  "rule": "6.2, 8.1",
+  "title": "A passive source never fires",
+  "derivation": "Source s has the default activation passive (section 2), so it is never in the active set (8.1) unless triggered, which nothing does. No flow occurs; p stays 4 in every step.",
+  "diagram": {"schema_version": "0.1", "id": "source_03", "resolution": "sorted",
+    "nodes": [{"id": "s", "kind": "source"}, {"id": "p", "kind": "pool", "initial": {"_": 4}}],
+    "connections": [{"id": "f", "kind": "resource", "from": "s", "to": "p", "rate": "1"}]},
+  "seed": 0,
+  "steps": 3,
+  "expect": {"amounts": {"-1": {"p": 4}, "0": {"p": 4}, "1": {"p": 4}, "2": {"p": 4}},
+    "events_include": [], "properties": [{"kind": "no_event", "match": {"kind": "flow"}}]}
+}

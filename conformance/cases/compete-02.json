@@ -1,0 +1,15 @@
+{
+  "id": "compete-02",
+  "rule": "8.2",
+  "title": "A pull-all node is served before a pull-any node",
+  "derivation": "Origin o holds 2. a_any is pull-any, z_all is pull-all; each requests 2 from o. With sorted resolution the groups run pull-all, pull-any, push-all, push-any (8.2), so z_all is visited first despite its later id. z_all claims 2; a_any sees available 0. o=0, z_all=2, a_any=0.",
+  "diagram": {"schema_version": "0.1", "id": "compete_02", "resolution": "sorted",
+    "nodes": [{"id": "o", "kind": "pool", "initial": {"_": 2}},
+      {"id": "a_any", "kind": "pool", "initial": {"_": 0}, "activation": "automatic", "mode": "pull", "how": "any"},
+      {"id": "z_all", "kind": "pool", "initial": {"_": 0}, "activation": "automatic", "mode": "pull", "how": "all"}],
+    "connections": [{"id": "c1", "kind": "resource", "from": "o", "to": "a_any", "rate": "2"}, {"id": "c2", "kind": "resource", "from": "o", "to": "z_all", "rate": "2"}]},
+  "seed": 0,
+  "steps": 1,
+  "expect": {"amounts": {"-1": {"o": 2, "a_any": 0, "z_all": 0}, "0": {"o": 0, "a_any": 0, "z_all": 2}},
+    "events_include": [{"kind": "flow", "step": 0, "conn": "c2", "amount": 2}], "properties": [{"kind": "no_event", "match": {"kind": "flow", "conn": "c1"}}]}
+}

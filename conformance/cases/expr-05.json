@@ -1,0 +1,14 @@
+{
+  "id": "expr-05",
+  "rule": "5",
+  "title": "every(3, 2) moves 2 on steps 0, 3, 6",
+  "derivation": "every(n, x) is x when step % n == 0, else 0. With n=3 the rate is 2 on steps 0, 3, 6 and 0 otherwise. p: step 0 -> 2, steps 1-2 -> 2, step 3 -> 4, steps 4-5 -> 4, step 6 -> 6.",
+  "diagram": {"schema_version": "0.1", "id": "expr_05", "resolution": "sorted",
+    "nodes": [{"id": "s", "kind": "source", "activation": "automatic"}, {"id": "p", "kind": "pool", "initial": {"_": 0}}],
+    "connections": [{"id": "f", "kind": "resource", "from": "s", "to": "p", "rate": "every(3, 2)"}]},
+  "seed": 0,
+  "steps": 7,
+  "expect": {"amounts": {"-1": {"p": 0}, "0": {"p": 2}, "1": {"p": 2}, "2": {"p": 2}, "3": {"p": 4}, "4": {"p": 4}, "5": {"p": 4}, "6": {"p": 6}},
+    "events_include": [{"kind": "flow", "step": 0, "conn": "f", "amount": 2}, {"kind": "flow", "step": 3, "conn": "f", "amount": 2}, {"kind": "flow", "step": 6, "conn": "f", "amount": 2}],
+    "properties": [{"kind": "no_event", "match": {"kind": "flow", "step": 1}}, {"kind": "no_event", "match": {"kind": "flow", "step": 4}}]}
+}

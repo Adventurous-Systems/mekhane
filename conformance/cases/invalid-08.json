@@ -1,0 +1,12 @@
+{
+  "id": "invalid-08",
+  "rule": "5, Q3",
+  "title": "Chained comparison is a parse error",
+  "derivation": "Q3: comparisons do not chain; 1 < 2 < 3 is a parse error, so loading the diagram fails.",
+  "diagram": {"schema_version": "0.1", "id": "invalid_08", "resolution": "sorted",
+    "nodes": [{"id": "s", "kind": "source", "activation": "automatic"}, {"id": "p", "kind": "pool", "initial": {"_": 0}}],
+    "connections": [{"id": "f", "kind": "resource", "from": "s", "to": "p", "rate": "1 < 2 < 3"}]},
+  "seed": 0,
+  "steps": 2,
+  "error": "diagram"
+}

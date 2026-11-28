@@ -1,0 +1,13 @@
+{
+  "id": "drain-01",
+  "rule": "6.3, 8.3",
+  "title": "An automatic drain at rate 1 removes 1 per step",
+  "derivation": "Drain d is automatic and always pull (6.3); it pulls on its incoming connection f. Each step requested = 1, available = start-of-step amount of p, room unlimited, so it moves 1 while p has at least 1. p: 5 at -1, then 4, 3, 2 at steps 0, 1, 2.",
+  "diagram": {"schema_version": "0.1", "id": "drain_01", "resolution": "sorted",
+    "nodes": [{"id": "p", "kind": "pool", "initial": {"_": 5}}, {"id": "d", "kind": "drain", "activation": "automatic"}],
+    "connections": [{"id": "f", "kind": "resource", "from": "p", "to": "d", "rate": "1"}]},
+  "seed": 0,
+  "steps": 3,
+  "expect": {"amounts": {"-1": {"p": 5}, "0": {"p": 4}, "1": {"p": 3}, "2": {"p": 2}},
+    "events_include": [{"kind": "flow", "step": 0, "conn": "f", "from": "p", "to": "d", "amount": 1}], "properties": [{"kind": "conservation"}]}
+}

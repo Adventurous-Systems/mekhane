@@ -1,0 +1,16 @@
+{
+  "id": "capacity-03",
+  "rule": "8.5, D3",
+  "title": "A departure does not free room in the same step",
+  "derivation": "Pool p (max 3) starts full at 3. Source s pushes 1 into p; p (automatic push) pushes 1 to drain d. Step 0: room for s->p is 3 - 3 = 0, and the departure does not free room (D3, 8.5), so s moves 0; p->d moves 1. p=2. Step 1: start total 2, room 1, so s moves 1; p->d moves 1. p=2. Step 2 the same, p=2. Under net-capacity semantics step 0 would give p=3.",
+  "diagram": {"schema_version": "0.1", "id": "capacity_03", "resolution": "sorted",
+    "nodes": [{"id": "s", "kind": "source", "activation": "automatic"},
+      {"id": "p", "kind": "pool", "initial": {"_": 3}, "max": 3, "activation": "automatic", "mode": "push", "how": "any"},
+      {"id": "d", "kind": "drain"}],
+    "connections": [{"id": "fin", "kind": "resource", "from": "s", "to": "p", "rate": "1"}, {"id": "fout", "kind": "resource", "from": "p", "to": "d", "rate": "1"}]},
+  "seed": 0,
+  "steps": 3,
+  "expect": {"amounts": {"-1": {"p": 3}, "0": {"p": 2}, "1": {"p": 2}, "2": {"p": 2}},
+    "events_include": [{"kind": "flow", "step": 0, "conn": "fout", "amount": 1}, {"kind": "flow", "step": 1, "conn": "fin", "amount": 1}],
+    "properties": [{"kind": "no_event", "match": {"kind": "flow", "step": 0, "conn": "fin"}}]}
+}

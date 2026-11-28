@@ -1,0 +1,17 @@
+{
+  "id": "gate-04",
+  "rule": "6.5, 9, Q10",
+  "title": "Random routing conserves units and repeats for the same seed",
+  "derivation": "Source pushes 10 per step into a random gate with 50 and 50 percent. The percentages sum to 100, and each draw is uniform(0,99), which always falls in one of the two ranges, so no unit is lost and x+y = 10 per step, 30 after step 2. The split itself depends on SHA-256 and is not hand-predicted; only properties are asserted. Same seed twice gives the same trace hash (section 9).",
+  "diagram": {"schema_version": "0.1", "id": "gate_04", "resolution": "sorted",
+    "nodes": [{"id": "s", "kind": "source", "activation": "automatic"}, {"id": "g", "kind": "gate", "distribution": "random"},
+      {"id": "x", "kind": "pool", "initial": {"_": 0}}, {"id": "y", "kind": "pool", "initial": {"_": 0}}],
+    "connections": [{"id": "gi", "kind": "resource", "from": "s", "to": "g", "rate": "10"},
+      {"id": "go1", "kind": "resource", "from": "g", "to": "x", "rate": "50"},
+      {"id": "go2", "kind": "resource", "from": "g", "to": "y", "rate": "50"}]},
+  "seed": 5,
+  "steps": 3,
+  "expect": {"amounts": {"-1": {"x": 0, "y": 0}},
+    "events_include": [], "properties": [{"kind": "conservation"}, {"kind": "deterministic"}, {"kind": "gate_balance", "gate": "g"},
+      {"kind": "pools_total", "pools": ["x", "y"], "step": 2, "equals": 30}, {"kind": "no_event", "match": {"kind": "loss"}}]}
+}

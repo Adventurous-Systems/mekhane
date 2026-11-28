@@ -1,0 +1,13 @@
+{
+  "id": "drain-02",
+  "rule": "6.3, 8.3",
+  "title": "A drain with any on a short pool takes what is there",
+  "derivation": "p holds 2 and the drain requests 5 with how any (the default). 8.3 any: moves min(requested 5, available 2, room unlimited) = 2. p = 0 after step 0. In step 1 available is 0 so it moves 0. p: 2, 0, 0.",
+  "diagram": {"schema_version": "0.1", "id": "drain_02", "resolution": "sorted",
+    "nodes": [{"id": "p", "kind": "pool", "initial": {"_": 2}}, {"id": "d", "kind": "drain", "activation": "automatic", "how": "any"}],
+    "connections": [{"id": "f", "kind": "resource", "from": "p", "to": "d", "rate": "5"}]},
+  "seed": 0,
+  "steps": 2,
+  "expect": {"amounts": {"-1": {"p": 2}, "0": {"p": 0}, "1": {"p": 0}},
+    "events_include": [{"kind": "flow", "step": 0, "conn": "f", "amount": 2}], "properties": []}
+}

@@ -1,0 +1,16 @@
+{
+  "id": "trigger-02",
+  "rule": "7.2",
+  "title": "An unsatisfied source raises no trigger",
+  "derivation": "x is a start pool (pull, any) that requests 1 from empty pool e. It moves 0 of the 1 requested, so it is not satisfied (7.2). No trigger is raised, q never fires, and r stays 0. (The D5 zero-request rule does not apply: the request is 1, not 0.)",
+  "diagram": {"schema_version": "0.1", "id": "trigger_02", "resolution": "sorted",
+    "nodes": [{"id": "e", "kind": "pool", "initial": {"_": 0}}, {"id": "x", "kind": "pool", "initial": {"_": 0}, "activation": "start", "mode": "pull", "how": "any"},
+      {"id": "q", "kind": "source"}, {"id": "r", "kind": "pool", "initial": {"_": 0}}],
+    "connections": [{"id": "fe", "kind": "resource", "from": "e", "to": "x", "rate": "1"},
+      {"id": "fq", "kind": "resource", "from": "q", "to": "r", "rate": "2"},
+      {"id": "t1", "kind": "trigger", "from": "x", "to": "q"}]},
+  "seed": 0,
+  "steps": 3,
+  "expect": {"amounts": {"-1": {"r": 0}, "0": {"r": 0}, "1": {"r": 0}, "2": {"r": 0}},
+    "events_include": [], "properties": [{"kind": "no_event", "match": {"kind": "trigger"}}, {"kind": "no_event", "match": {"kind": "flow"}}]}
+}

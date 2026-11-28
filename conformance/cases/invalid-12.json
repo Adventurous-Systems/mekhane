@@ -1,0 +1,12 @@
+{
+  "id": "invalid-12",
+  "rule": "6.8, Q8",
+  "title": "A cycle between registers is rejected",
+  "derivation": "Q8: a cycle between registers is a validation error. ra reads rb and rb reads ra.",
+  "diagram": {"schema_version": "0.1", "id": "invalid_12", "resolution": "sorted",
+    "nodes": [{"id": "p", "kind": "pool", "initial": {"_": 0}}, {"id": "ra", "kind": "register", "expression": "rb + 1"}, {"id": "rb", "kind": "register", "expression": "ra + 1"}],
+    "connections": []},
+  "seed": 0,
+  "steps": 2,
+  "error": "diagram"
+}

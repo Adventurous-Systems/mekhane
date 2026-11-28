@@ -1,0 +1,16 @@
+{
+  "id": "q04-01",
+  "rule": "5, Q4, Q15",
+  "title": "Division and remainder by zero give 0 and a violation naming the owner",
+  "derivation": "Rate 5 / 0 on f gives 0 and a violation naming connection f (section 5), so p stays 3 and nothing flows. Register r = p % 0 gives 0 and, by Q4, a violation whose source is r. r is computed first from the initial state, so a violation with step -1 is written (Q15), then again after step 0 (post phase). Register value is 0 in both state events.",
+  "diagram": {"schema_version": "0.1", "id": "q04_01", "resolution": "sorted",
+    "nodes": [{"id": "s", "kind": "source", "activation": "automatic"}, {"id": "p", "kind": "pool", "initial": {"_": 3}},
+      {"id": "r", "kind": "register", "expression": "p % 0"}],
+    "connections": [{"id": "f", "kind": "resource", "from": "s", "to": "p", "rate": "5 / 0"}]},
+  "seed": 0,
+  "steps": 1,
+  "expect": {"amounts": {"-1": {"p": 3}, "0": {"p": 3}},
+    "events_include": [{"kind": "violation", "step": 0, "source": "f"}, {"kind": "violation", "step": 0, "source": "r"}, {"kind": "violation", "step": -1, "source": "r"},
+      {"kind": "state", "step": 0, "registers": {"r": 0}}],
+    "properties": [{"kind": "no_event", "match": {"kind": "flow"}}]}
+}

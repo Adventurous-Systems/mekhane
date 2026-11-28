@@ -1,0 +1,13 @@
+{
+  "id": "drain-03",
+  "rule": "6.3, 8.3",
+  "title": "A drain with all on a short pool takes nothing",
+  "derivation": "p holds 2; the drain requests 5 with how all. 8.3 all: every connection must be able to move its full requested amount; available is only 2, so nothing moves. p stays 2 at every step.",
+  "diagram": {"schema_version": "0.1", "id": "drain_03", "resolution": "sorted",
+    "nodes": [{"id": "p", "kind": "pool", "initial": {"_": 2}}, {"id": "d", "kind": "drain", "activation": "automatic", "how": "all"}],
+    "connections": [{"id": "f", "kind": "resource", "from": "p", "to": "d", "rate": "5"}]},
+  "seed": 0,
+  "steps": 2,
+  "expect": {"amounts": {"-1": {"p": 2}, "0": {"p": 2}, "1": {"p": 2}},
+    "events_include": [], "properties": [{"kind": "no_event", "match": {"kind": "flow"}}]}
+}

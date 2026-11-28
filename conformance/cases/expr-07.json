@@ -1,0 +1,13 @@
+{
+  "id": "expr-07",
+  "rule": "5, D8",
+  "title": "A negative rate moves nothing",
+  "derivation": "The rate 0 - 3 evaluates to -3, which is treated as 0 (D8) with no violation. p stays 2 and no flow is emitted.",
+  "diagram": {"schema_version": "0.1", "id": "expr_07", "resolution": "sorted",
+    "nodes": [{"id": "s", "kind": "source", "activation": "automatic"}, {"id": "p", "kind": "pool", "initial": {"_": 2}}],
+    "connections": [{"id": "f", "kind": "resource", "from": "s", "to": "p", "rate": "0 - 3"}]},
+  "seed": 0,
+  "steps": 2,
+  "expect": {"amounts": {"-1": {"p": 2}, "0": {"p": 2}, "1": {"p": 2}},
+    "events_include": [], "properties": [{"kind": "no_event", "match": {"kind": "flow"}}, {"kind": "no_event", "match": {"kind": "violation"}}]}
+}

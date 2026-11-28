@@ -1,0 +1,14 @@
+{
+  "id": "q01-01",
+  "rule": "7.1, 8.3, Q1",
+  "title": "A connection moves at most once per step when origin pushes and target pulls",
+  "derivation": "Pool a (5) is automatic push, pool b is automatic pull; both operate on connection c (rate 3). Sorted order: pull-any group first, so b pulls 3 over c in step 0 (a=2, b=3). Then a (push-any) reaches c but, by Q1, a connection moves at most once per step, so a skips it. Without Q1 the connection would move 6. Step 1: b pulls min(3, 2) = 2 (a=0, b=5); a skips c again. Step 2: nothing moves.",
+  "diagram": {"schema_version": "0.1", "id": "q01_01", "resolution": "sorted",
+    "nodes": [{"id": "a", "kind": "pool", "initial": {"_": 5}, "activation": "automatic", "mode": "push", "how": "any"},
+      {"id": "b", "kind": "pool", "initial": {"_": 0}, "activation": "automatic", "mode": "pull", "how": "any"}],
+    "connections": [{"id": "c", "kind": "resource", "from": "a", "to": "b", "rate": "3"}]},
+  "seed": 0,
+  "steps": 3,
+  "expect": {"amounts": {"-1": {"a": 5, "b": 0}, "0": {"a": 2, "b": 3}, "1": {"a": 0, "b": 5}, "2": {"a": 0, "b": 5}},
+    "events_include": [{"kind": "flow", "step": 0, "conn": "c", "amount": 3}, {"kind": "flow", "step": 1, "conn": "c", "amount": 2}], "properties": [{"kind": "conservation"}]}
+}

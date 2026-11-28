@@ -1,0 +1,15 @@
+{
+  "id": "q03-01",
+  "rule": "5, Q3",
+  "title": "Comparisons and logic give 1 or 0, and and/or short-circuit",
+  "derivation": "f1 = (3 < 5) + (5 <= 4) + (not 0) + (1 and 0) + (0 or 7) + (2 == 2) + (2 != 2) = 1 + 0 + 1 + 0 + 1 + 1 + 0 = 4 (Q3: results are 1 or 0, non-zero is true, so 0 or 7 gives 1). f2 = (0 and (1 / 0)) + (1 or (1 / 0)) = 0 + 1 = 1: the right operand is not needed, so it is not evaluated and the division by zero never faults (Q3), so no violation. p1 = 4, 8 and p2 = 1, 2 after steps 0, 1.",
+  "diagram": {"schema_version": "0.1", "id": "q03_01", "resolution": "sorted",
+    "nodes": [{"id": "s1", "kind": "source", "activation": "automatic"}, {"id": "s2", "kind": "source", "activation": "automatic"},
+      {"id": "p1", "kind": "pool", "initial": {"_": 0}}, {"id": "p2", "kind": "pool", "initial": {"_": 0}}],
+    "connections": [{"id": "f1", "kind": "resource", "from": "s1", "to": "p1", "rate": "(3 < 5) + (5 <= 4) + (not 0) + (1 and 0) + (0 or 7) + (2 == 2) + (2 != 2)"},
+      {"id": "f2", "kind": "resource", "from": "s2", "to": "p2", "rate": "(0 and (1 / 0)) + (1 or (1 / 0))"}]},
+  "seed": 0,
+  "steps": 2,
+  "expect": {"amounts": {"-1": {"p1": 0, "p2": 0}, "0": {"p1": 4, "p2": 1}, "1": {"p1": 8, "p2": 2}},
+    "events_include": [], "properties": [{"kind": "no_event", "match": {"kind": "violation"}}]}
+}

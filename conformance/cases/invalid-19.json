@@ -1,0 +1,12 @@
+{
+  "id": "invalid-19",
+  "rule": "4, Q17",
+  "title": "A set on a register that is not interactive is an input error",
+  "derivation": "Register r is computed (has an expression), not interactive. A set on it is an invalid input (Q17).",
+  "diagram": {"schema_version": "0.1", "id": "invalid_19", "resolution": "sorted",
+    "nodes": [{"id": "p", "kind": "pool", "initial": {"_": 0}}, {"id": "r", "kind": "register", "expression": "p + 1"}],
+    "connections": []},
+  "seed": 0,
+  "steps": 2, "inputs": {"0": [{"action": "set", "register": "r", "value": 5}]},
+  "error": "input"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "gate-05",
+  "rule": "6.5, Q10",
+  "title": "Percentages summing to 60 lose units; routed plus lost equals input",
+  "derivation": "Source pushes 20 per step into a random gate with 30 and 30 percent (sum 60 <= 100, valid). Each unit is lost with probability 40 percent, so the routed count per step is unpredictable by hand. What holds: every unit entering is either routed or lost (gate_balance), conservation counts losses as destroyed, each pool holds at most 20 per step x 2 steps = 40, and the same seed repeats. No exact numbers or loss event counts are asserted.",
+  "diagram": {"schema_version": "0.1", "id": "gate_05", "resolution": "sorted",
+    "nodes": [{"id": "s", "kind": "source", "activation": "automatic"}, {"id": "g", "kind": "gate", "distribution": "random"},
+      {"id": "x", "kind": "pool", "initial": {"_": 0}}, {"id": "y", "kind": "pool", "initial": {"_": 0}}],
+    "connections": [{"id": "gi", "kind": "resource", "from": "s", "to": "g", "rate": "20"},
+      {"id": "go1", "kind": "resource", "from": "g", "to": "x", "rate": "30"},
+      {"id": "go2", "kind": "resource", "from": "g", "to": "y", "rate": "30"}]},
+  "seed": 3,
+  "steps": 2,
+  "expect": {"amounts": {"-1": {"x": 0, "y": 0}},
+    "events_include": [], "properties": [{"kind": "gate_balance", "gate": "g"}, {"kind": "conservation"}, {"kind": "deterministic"},
+      {"kind": "amount_bounds", "pool": "x", "min": 0, "max": 40}, {"kind": "amount_bounds", "pool": "y", "min": 0, "max": 40}]}
+}

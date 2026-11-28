@@ -1,0 +1,13 @@
+{
+  "id": "source-02",
+  "rule": "6.2, 8.3",
+  "title": "An automatic source at rate 3 adds 3 per step",
+  "derivation": "As source-01 with rate 3: each step moves min(3, unlimited, unlimited) = 3 (8.3). p: 0, 3, 6, 9 at steps -1, 0, 1, 2.",
+  "diagram": {"schema_version": "0.1", "id": "source_02", "resolution": "sorted",
+    "nodes": [{"id": "s", "kind": "source", "activation": "automatic"}, {"id": "p", "kind": "pool", "initial": {"_": 0}}],
+    "connections": [{"id": "f", "kind": "resource", "from": "s", "to": "p", "rate": "3"}]},
+  "seed": 0,
+  "steps": 3,
+  "expect": {"amounts": {"-1": {"p": 0}, "0": {"p": 3}, "1": {"p": 6}, "2": {"p": 9}},
+    "events_include": [{"kind": "flow", "step": 2, "conn": "f", "amount": 3}], "properties": []}
+}

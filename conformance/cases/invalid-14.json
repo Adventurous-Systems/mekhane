@@ -1,0 +1,12 @@
+{
+  "id": "invalid-14",
+  "rule": "6.7, Q12",
+  "title": "A trader with a resource connection is rejected",
+  "derivation": "Q12: a trader takes no resource connections. Connection f from pool p to trader t is a validation error.",
+  "diagram": {"schema_version": "0.1", "id": "invalid_14", "resolution": "sorted",
+    "nodes": [{"id": "p", "kind": "pool", "initial": {"_": 0}}, {"id": "q", "kind": "pool", "initial": {"a": 1}}, {"id": "t", "kind": "trader", "activation": "automatic", "legs": [{"from": "p", "to": "q", "type": "a", "rate": "1"}, {"from": "q", "to": "p", "type": "b", "rate": "1"}]}],
+    "connections": [{"id": "f", "kind": "resource", "from": "p", "to": "t", "rate": "1"}]},
+  "seed": 0,
+  "steps": 2,
+  "error": "diagram"
+}

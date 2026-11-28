@@ -1,0 +1,12 @@
+{
+  "id": "invalid-01",
+  "rule": "6.6, Q9",
+  "title": "A delay whose outgoing rate is not all is rejected",
+  "derivation": "Delay d has outgoing connection fd with rate 1. Q9 requires the outgoing connection of a delay to have rate all, so validation must reject the diagram.",
+  "diagram": {"schema_version": "0.1", "id": "invalid_01", "resolution": "sorted",
+    "nodes": [{"id": "s", "kind": "source", "activation": "start"}, {"id": "d", "kind": "delay", "delay": "2"}, {"id": "p", "kind": "pool", "initial": {"_": 0}}],
+    "connections": [{"id": "fs", "kind": "resource", "from": "s", "to": "d", "rate": "1"}, {"id": "fd", "kind": "resource", "from": "d", "to": "p", "rate": "1"}]},
+  "seed": 0,
+  "steps": 2,
+  "error": "diagram"
+}

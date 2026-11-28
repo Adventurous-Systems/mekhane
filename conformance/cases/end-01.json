@@ -1,0 +1,14 @@
+{
+  "id": "end-01",
+  "rule": "6.9",
+  "title": "An end condition stops the run and emits end",
+  "derivation": "Source adds 1 per step to p. End condition e: p >= 3, evaluated in the post phase on the committed state. p is 1 after step 0, 2 after step 1, 3 after step 2. At step 2 the condition holds: an end event is emitted and the run stops after that step, so 3 steps run although 10 were asked for.",
+  "diagram": {"schema_version": "0.1", "id": "end_01", "resolution": "sorted",
+    "nodes": [{"id": "s", "kind": "source", "activation": "automatic"}, {"id": "p", "kind": "pool", "initial": {"_": 0}},
+      {"id": "e", "kind": "end", "condition": "p >= 3"}],
+    "connections": [{"id": "f", "kind": "resource", "from": "s", "to": "p", "rate": "1"}]},
+  "seed": 0,
+  "steps": 10,
+  "expect": {"amounts": {"-1": {"p": 0}, "0": {"p": 1}, "1": {"p": 2}, "2": {"p": 3}},
+    "events_include": [{"kind": "end", "step": 2, "source": "e"}], "properties": [{"kind": "steps_run", "count": 3}]}
+}

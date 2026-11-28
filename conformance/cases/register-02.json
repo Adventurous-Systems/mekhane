@@ -1,0 +1,15 @@
+{
+  "id": "register-02",
+  "rule": "6.8, 4, Q7",
+  "title": "An interactive register changes only through set",
+  "derivation": "Interactive register r has initial 3. Source s pushes rate r into p. Step 0: no set, r=3, p=3. Step 1: set r=5 is applied in phase 1 before rates are evaluated (Q7), so the rate is 5 and p=8. Step 2: no set, r keeps 5, p=13. r is 3, 5, 5 in the state events.",
+  "diagram": {"schema_version": "0.1", "id": "register_02", "resolution": "sorted",
+    "nodes": [{"id": "r", "kind": "register", "activation": "interactive", "initial": 3},
+      {"id": "s", "kind": "source", "activation": "automatic"}, {"id": "p", "kind": "pool", "initial": {"_": 0}}],
+    "connections": [{"id": "f", "kind": "resource", "from": "s", "to": "p", "rate": "r"}]},
+  "seed": 0,
+  "steps": 3,
+  "inputs": {"1": [{"action": "set", "register": "r", "value": 5}]},
+  "expect": {"amounts": {"-1": {"p": 0}, "0": {"p": 3}, "1": {"p": 8}, "2": {"p": 13}},
+    "events_include": [{"kind": "state", "step": 0, "registers": {"r": 3}}, {"kind": "state", "step": 1, "registers": {"r": 5}}, {"kind": "state", "step": 2, "registers": {"r": 5}}], "properties": []}
+}

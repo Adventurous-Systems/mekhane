@@ -1,0 +1,12 @@
+{
+  "id": "invalid-02",
+  "rule": "5, Q5",
+  "title": "dice inside an end condition is rejected",
+  "derivation": "Rate-only forms (dice, range, every, all) are valid only in rates (section 5, Q5); a condition is an ordinary expression. dice(6) in end condition e is a validation error.",
+  "diagram": {"schema_version": "0.1", "id": "invalid_02", "resolution": "sorted",
+    "nodes": [{"id": "p", "kind": "pool", "initial": {"_": 0}}, {"id": "e", "kind": "end", "condition": "dice(6) > 3"}],
+    "connections": []},
+  "seed": 0,
+  "steps": 2,
+  "error": "diagram"
+}

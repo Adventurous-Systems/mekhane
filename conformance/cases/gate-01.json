@@ -1,0 +1,16 @@
+{
+  "id": "gate-01",
+  "rule": "6.5",
+  "title": "A gate holds nothing at the end of any step",
+  "derivation": "Source s pushes 4 per step into passive deterministic gate g, which deals units alternately to p1 and p2 (weights 1 and 1) within the same step. Step 0: 4 units, p1=2, p2=2. Step 1: 4 more, p1=4, p2=4. The gate never keeps units, so flows into g equal flows out plus losses in every step (gate_balance), and p1+p2 = 8 after step 1.",
+  "diagram": {"schema_version": "0.1", "id": "gate_01", "resolution": "sorted",
+    "nodes": [{"id": "s", "kind": "source", "activation": "automatic"}, {"id": "g", "kind": "gate", "distribution": "deterministic"},
+      {"id": "p1", "kind": "pool", "initial": {"_": 0}}, {"id": "p2", "kind": "pool", "initial": {"_": 0}}],
+    "connections": [{"id": "gi", "kind": "resource", "from": "s", "to": "g", "rate": "4"},
+      {"id": "go1", "kind": "resource", "from": "g", "to": "p1", "rate": "1"},
+      {"id": "go2", "kind": "resource", "from": "g", "to": "p2", "rate": "1"}]},
+  "seed": 0,
+  "steps": 2,
+  "expect": {"amounts": {"-1": {"p1": 0, "p2": 0}, "0": {"p1": 2, "p2": 2}, "1": {"p1": 4, "p2": 4}},
+    "events_include": [], "properties": [{"kind": "gate_balance", "gate": "g"}, {"kind": "pools_total", "pools": ["p1", "p2"], "step": 1, "equals": 8}, {"kind": "conservation"}]}
+}

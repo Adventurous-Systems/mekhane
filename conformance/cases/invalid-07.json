@@ -1,0 +1,12 @@
+{
+  "id": "invalid-07",
+  "rule": "6.2, Q13",
+  "title": "A source with an explicit pull mode is rejected",
+  "derivation": "Q13: sources are push whatever the default; an explicit contrary mode (pull) is a validation error.",
+  "diagram": {"schema_version": "0.1", "id": "invalid_07", "resolution": "sorted",
+    "nodes": [{"id": "s", "kind": "source", "activation": "automatic", "mode": "pull"}, {"id": "p", "kind": "pool", "initial": {"_": 0}}],
+    "connections": [{"id": "f", "kind": "resource", "from": "s", "to": "p", "rate": "1"}]},
+  "seed": 0,
+  "steps": 2,
+  "error": "diagram"
+}

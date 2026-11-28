@@ -1,0 +1,17 @@
+{
+  "id": "q10-01",
+  "rule": "6.5, Q10, Q2",
+  "title": "Deterministic weights summing to 0 lose every unit",
+  "derivation": "Source pushes 3 per step into deterministic gate g whose outgoing weights are 0 and 0. By Q10 weights summing to 0 lose every unit: x and y stay 0, and one loss event per gate and type is emitted (Q2) with amount 3 in each step. Flow into g is 3 and flows out are 0 plus 3 lost.",
+  "diagram": {"schema_version": "0.1", "id": "q10_01", "resolution": "sorted",
+    "nodes": [{"id": "s", "kind": "source", "activation": "automatic"}, {"id": "g", "kind": "gate", "distribution": "deterministic"},
+      {"id": "x", "kind": "pool", "initial": {"_": 0}}, {"id": "y", "kind": "pool", "initial": {"_": 0}}],
+    "connections": [{"id": "gi", "kind": "resource", "from": "s", "to": "g", "rate": "3"},
+      {"id": "go1", "kind": "resource", "from": "g", "to": "x", "rate": "0"},
+      {"id": "go2", "kind": "resource", "from": "g", "to": "y", "rate": "0"}]},
+  "seed": 0,
+  "steps": 2,
+  "expect": {"amounts": {"-1": {"x": 0, "y": 0}, "0": {"x": 0, "y": 0}, "1": {"x": 0, "y": 0}},
+    "events_include": [{"kind": "loss", "step": 0, "node": "g", "type": "_", "amount": 3}, {"kind": "loss", "step": 1, "node": "g", "type": "_", "amount": 3}],
+    "properties": [{"kind": "gate_balance", "gate": "g"}, {"kind": "conservation"}]}
+}

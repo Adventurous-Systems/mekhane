@@ -1,0 +1,15 @@
+{
+  "id": "assert-01",
+  "rule": "6.10",
+  "title": "A failed assertion emits violation and the run continues",
+  "derivation": "p grows by 1 per step. Assertion chk requires p < 2 on the committed state. After step 0 p=1: holds, no violation. After step 1 p=2: fails, violation (step 1, source chk). After step 2 p=3: fails again. The run was not started with halt_on_violation so all 3 steps run.",
+  "diagram": {"schema_version": "0.1", "id": "assert_01", "resolution": "sorted",
+    "nodes": [{"id": "s", "kind": "source", "activation": "automatic"}, {"id": "p", "kind": "pool", "initial": {"_": 0}},
+      {"id": "chk", "kind": "assertion", "condition": "p < 2", "message": "p too big"}],
+    "connections": [{"id": "f", "kind": "resource", "from": "s", "to": "p", "rate": "1"}]},
+  "seed": 0,
+  "steps": 3,
+  "expect": {"amounts": {"-1": {"p": 0}, "0": {"p": 1}, "1": {"p": 2}, "2": {"p": 3}},
+    "events_include": [{"kind": "violation", "step": 1, "source": "chk"}, {"kind": "violation", "step": 2, "source": "chk"}],
+    "properties": [{"kind": "no_event", "match": {"kind": "violation", "step": 0}}, {"kind": "steps_run", "count": 3}]}
+}

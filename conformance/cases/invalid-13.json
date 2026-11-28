@@ -1,0 +1,12 @@
+{
+  "id": "invalid-13",
+  "rule": "6.5, 13, Q10",
+  "title": "A trigger out of a gate is rejected",
+  "derivation": "Q10: triggers out of gates are a validation error (section 13 reserves gates with trigger outputs). Trigger t goes from gate g.",
+  "diagram": {"schema_version": "0.1", "id": "invalid_13", "resolution": "sorted",
+    "nodes": [{"id": "s", "kind": "source", "activation": "start"}, {"id": "g", "kind": "gate", "distribution": "deterministic"}, {"id": "p", "kind": "pool", "initial": {"_": 0}}, {"id": "q", "kind": "source"}],
+    "connections": [{"id": "fs", "kind": "resource", "from": "s", "to": "g", "rate": "1"}, {"id": "fg", "kind": "resource", "from": "g", "to": "p", "rate": "1"}, {"id": "t", "kind": "trigger", "from": "g", "to": "q"}]},
+  "seed": 0,
+  "steps": 2,
+  "error": "diagram"
+}

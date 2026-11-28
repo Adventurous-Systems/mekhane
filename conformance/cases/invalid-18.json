@@ -1,0 +1,12 @@
+{
+  "id": "invalid-18",
+  "rule": "4, Q17",
+  "title": "A click on a node that is not interactive is an input error",
+  "derivation": "Node s is automatic, not interactive. A click on it in step 0 is an invalid input, raised to the caller as an error (Q17, section 4). The diagram itself is valid.",
+  "diagram": {"schema_version": "0.1", "id": "invalid_18", "resolution": "sorted",
+    "nodes": [{"id": "s", "kind": "source", "activation": "automatic"}, {"id": "p", "kind": "pool", "initial": {"_": 0}}],
+    "connections": [{"id": "f", "kind": "resource", "from": "s", "to": "p", "rate": "1"}]},
+  "seed": 0,
+  "steps": 2, "inputs": {"0": [{"action": "click", "node": "s"}]},
+  "error": "input"
+}

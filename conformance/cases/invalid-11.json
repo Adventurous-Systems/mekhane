@@ -1,0 +1,12 @@
+{
+  "id": "invalid-11",
+  "rule": "2",
+  "title": "An id that does not match the id pattern is rejected",
+  "derivation": "Section 2: ids match [a-z][a-z0-9_]*. The id P1 has capital letters, so the diagram is rejected.",
+  "diagram": {"schema_version": "0.1", "id": "invalid_11", "resolution": "sorted",
+    "nodes": [{"id": "P1", "kind": "pool", "initial": {"_": 0}}],
+    "connections": []},
+  "seed": 0,
+  "steps": 2,
+  "error": "diagram"
+}

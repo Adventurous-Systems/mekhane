@@ -1,0 +1,13 @@
+{
+  "id": "q09-01",
+  "rule": "6.6, Q9",
+  "title": "A delay time below 1 is treated as 1 and emits a violation",
+  "derivation": "Delay d has delay 0. By Q9 a delay time below 1 is treated as 1 and a violation is emitted (source d, in the step the unit enters, step 0). The unit entering at step 0 is due in step 1; p=1 after step 1. p: 0 after step 0, 1 after step 1, 1 after step 2.",
+  "diagram": {"schema_version": "0.1", "id": "q09_01", "resolution": "sorted",
+    "nodes": [{"id": "s", "kind": "source", "activation": "start"}, {"id": "d", "kind": "delay", "delay": "0"}, {"id": "p", "kind": "pool", "initial": {"_": 0}}],
+    "connections": [{"id": "fs", "kind": "resource", "from": "s", "to": "d", "rate": "1"}, {"id": "fd", "kind": "resource", "from": "d", "to": "p", "rate": "all"}]},
+  "seed": 0,
+  "steps": 3,
+  "expect": {"amounts": {"-1": {"p": 0}, "0": {"p": 0}, "1": {"p": 1}, "2": {"p": 1}},
+    "events_include": [{"kind": "violation", "step": 0, "source": "d"}, {"kind": "flow", "step": 1, "conn": "fd", "amount": 1}], "properties": [{"kind": "conservation"}]}
+}

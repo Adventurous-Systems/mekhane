@@ -1,0 +1,16 @@
+{
+  "id": "register-01",
+  "rule": "5, 6.8, 8.1",
+  "title": "A register is computed after commit and read in the next step",
+  "derivation": "p grows by 1 per step from source s1. Register r = p * 2. Initial r is computed from the initial state: p=0, r=0. Source s2 pushes rate r into q. Step 0: s2 reads r=0 (start-of-step), q=0; post: p=1, r=2. Step 1: s2 reads r=2, q=2; post: p=2, r=4. Step 2: s2 reads r=4, q=6; post: p=3, r=6. A register visible in its own step would give q=2 after step 0.",
+  "diagram": {"schema_version": "0.1", "id": "register_01", "resolution": "sorted",
+    "nodes": [{"id": "s1", "kind": "source", "activation": "automatic"}, {"id": "p", "kind": "pool", "initial": {"_": 0}},
+      {"id": "r", "kind": "register", "expression": "p * 2"},
+      {"id": "s2", "kind": "source", "activation": "automatic"}, {"id": "q", "kind": "pool", "initial": {"_": 0}}],
+    "connections": [{"id": "f1", "kind": "resource", "from": "s1", "to": "p", "rate": "1"}, {"id": "f2", "kind": "resource", "from": "s2", "to": "q", "rate": "r"}]},
+  "seed": 0,
+  "steps": 3,
+  "expect": {"amounts": {"-1": {"p": 0, "q": 0}, "0": {"p": 1, "q": 0}, "1": {"p": 2, "q": 2}, "2": {"p": 3, "q": 6}},
+    "events_include": [{"kind": "state", "step": -1, "registers": {"r": 0}}, {"kind": "state", "step": 0, "registers": {"r": 2}},
+      {"kind": "state", "step": 1, "registers": {"r": 4}}, {"kind": "state", "step": 2, "registers": {"r": 6}}], "properties": []}
+}

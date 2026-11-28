@@ -1,0 +1,20 @@
+{
+  "id": "activator-02",
+  "rule": "7.3, D2, 7.2",
+  "title": "A triggered but disabled node does not fire, and the trigger is lost",
+  "derivation": "Start source a moves 1 into pa in step 0 (satisfied) and triggers q for step 1. Counter k is fed by u: k = 0 at start of step 0, 1 at start of step 1, 2 at start of step 2. q has an activator k >= 2. Step 1: q is triggered but k=1, so it is disabled and does not fire; the trigger is not carried over (D2). Step 2: k=2 so q would be enabled, but it is no longer triggered and is passive, so it does not fire. r stays 0 at every step. If the trigger were carried over r would be 2 after step 2.",
+  "diagram": {"schema_version": "0.1", "id": "activator_02", "resolution": "sorted",
+    "nodes": [{"id": "a", "kind": "source", "activation": "start"}, {"id": "pa", "kind": "pool", "initial": {"_": 0}},
+      {"id": "u", "kind": "source", "activation": "automatic"}, {"id": "k", "kind": "pool", "initial": {"_": 0}},
+      {"id": "q", "kind": "source"}, {"id": "r", "kind": "pool", "initial": {"_": 0}}],
+    "connections": [{"id": "fa", "kind": "resource", "from": "a", "to": "pa", "rate": "1"},
+      {"id": "fk", "kind": "resource", "from": "u", "to": "k", "rate": "1"},
+      {"id": "fq", "kind": "resource", "from": "q", "to": "r", "rate": "2"},
+      {"id": "t1", "kind": "trigger", "from": "a", "to": "q"},
+      {"id": "act", "kind": "activator", "from": "k", "to": "q", "condition": "k >= 2"}]},
+  "seed": 0,
+  "steps": 4,
+  "expect": {"amounts": {"-1": {"r": 0}, "0": {"r": 0, "pa": 1}, "1": {"r": 0, "k": 2}, "2": {"r": 0}, "3": {"r": 0}},
+    "events_include": [{"kind": "trigger", "step": 0, "conn": "t1", "from": "a", "to": "q"}],
+    "properties": [{"kind": "no_event", "match": {"kind": "flow", "conn": "fq"}}]}
+}

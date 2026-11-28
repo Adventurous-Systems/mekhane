@@ -1,0 +1,12 @@
+{
+  "id": "invalid-04",
+  "rule": "6.6",
+  "title": "A delay with two outgoing connections is rejected",
+  "derivation": "Section 6.6: a delay has exactly one outgoing connection in v0.1. Two outgoing connections (fd1, fd2) is a validation error.",
+  "diagram": {"schema_version": "0.1", "id": "invalid_04", "resolution": "sorted",
+    "nodes": [{"id": "s", "kind": "source", "activation": "start"}, {"id": "d", "kind": "delay", "delay": "2"}, {"id": "p", "kind": "pool", "initial": {"_": 0}}, {"id": "q", "kind": "pool", "initial": {"_": 0}}],
+    "connections": [{"id": "fs", "kind": "resource", "from": "s", "to": "d", "rate": "1"}, {"id": "fd1", "kind": "resource", "from": "d", "to": "p", "rate": "all"}, {"id": "fd2", "kind": "resource", "from": "d", "to": "q", "rate": "all"}]},
+  "seed": 0,
+  "steps": 2,
+  "error": "diagram"
+}

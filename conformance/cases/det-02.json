@@ -1,0 +1,12 @@
+{
+  "id": "det-02",
+  "rule": "9, 10",
+  "title": "Two seeds give different traces for a stochastic diagram",
+  "derivation": "The trace header carries the seed (section 10), so runs with seeds 1 and 2 differ in at least that field and therefore in the trace hash, whatever the draws are. The diagram also uses dice so that the body differs in practice. No exact values predicted.",
+  "diagram": {"schema_version": "0.1", "id": "det_02", "resolution": "sorted",
+    "nodes": [{"id": "s", "kind": "source", "activation": "automatic"}, {"id": "p", "kind": "pool", "initial": {"_": 0}}],
+    "connections": [{"id": "f", "kind": "resource", "from": "s", "to": "p", "rate": "dice(6)"}]},
+  "seed": 1,
+  "steps": 5,
+  "expect": {"amounts": {"-1": {"p": 0}}, "events_include": [], "properties": [{"kind": "seed_sensitive", "other_seed": 2}]}
+}

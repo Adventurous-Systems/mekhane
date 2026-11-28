@@ -1,0 +1,13 @@
+{
+  "id": "pool-01",
+  "rule": "6.1, 8.1",
+  "title": "A passive pool with no active neighbours never changes",
+  "derivation": "Pools p (5) and q (2) are both passive (default activation, section 2) and joined by connection f. Section 8.1 phase 2: a node is active only if automatic, start at step 0, clicked, triggered, or a due delay. None applies, so no node fires, no claim is made, and nothing moves (a passive pool does not fire merely because a connection touches it). Amounts stay p=5, q=2 at every step.",
+  "diagram": {"schema_version": "0.1", "id": "pool_01", "resolution": "sorted",
+    "nodes": [{"id": "p", "kind": "pool", "initial": {"_": 5}}, {"id": "q", "kind": "pool", "initial": {"_": 2}}],
+    "connections": [{"id": "f", "kind": "resource", "from": "p", "to": "q", "rate": "1"}]},
+  "seed": 0,
+  "steps": 3,
+  "expect": {"amounts": {"-1": {"p": 5, "q": 2}, "0": {"p": 5, "q": 2}, "1": {"p": 5, "q": 2}, "2": {"p": 5, "q": 2}},
+    "events_include": [], "properties": [{"kind": "no_event", "match": {"kind": "flow"}}]}
+}

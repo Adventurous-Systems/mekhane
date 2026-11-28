@@ -1,0 +1,21 @@
+{
+  "id": "cons-01",
+  "rule": "8.6",
+  "title": "Conservation holds on a diagram with sources, drain, random gate, delay and loss",
+  "derivation": "Fixed stand-in for the generated-diagram property test. Source s creates range(1,4) units per step into pa; pa pushes 2 per step into random gate g (40 and 40 percent, so 20 percent lost) feeding pb and pc; pb is drained at rate 1; pc pushes everything into delay dl (delay 2) which releases into pe. For every step and type: held (pools plus delay queue) = initial + created - destroyed, with created = source flows and destroyed = drain flows plus losses (8.6). Also gate flows balance. Exact numbers are random and not predicted.",
+  "diagram": {"schema_version": "0.1", "id": "cons_01",
+    "nodes": [{"id": "s", "kind": "source", "activation": "automatic"}, {"id": "pa", "kind": "pool", "initial": {"_": 5}, "activation": "automatic", "mode": "push"},
+      {"id": "g", "kind": "gate", "distribution": "random"}, {"id": "pb", "kind": "pool", "initial": {"_": 0}, "activation": "automatic", "mode": "push"},
+      {"id": "pc", "kind": "pool", "initial": {"_": 0}, "activation": "automatic", "mode": "push"}, {"id": "d", "kind": "drain"},
+      {"id": "dl", "kind": "delay", "delay": "2"}, {"id": "pe", "kind": "pool", "initial": {"_": 0}}],
+    "connections": [{"id": "c01", "kind": "resource", "from": "s", "to": "pa", "rate": "range(1, 4)"},
+      {"id": "c02", "kind": "resource", "from": "pa", "to": "g", "rate": "2"},
+      {"id": "c03", "kind": "resource", "from": "g", "to": "pb", "rate": "40"},
+      {"id": "c04", "kind": "resource", "from": "g", "to": "pc", "rate": "40"},
+      {"id": "c05", "kind": "resource", "from": "pb", "to": "d", "rate": "1"},
+      {"id": "c06", "kind": "resource", "from": "pc", "to": "dl", "rate": "all"},
+      {"id": "c07", "kind": "resource", "from": "dl", "to": "pe", "rate": "all"}]},
+  "seed": 21,
+  "steps": 10,
+  "expect": {"amounts": {"-1": {"pa": 5}}, "events_include": [], "properties": [{"kind": "conservation"}, {"kind": "gate_balance", "gate": "g"}, {"kind": "deterministic"}]}
+}

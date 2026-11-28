@@ -1,0 +1,17 @@
+{
+  "id": "q02-01",
+  "rule": "6.5, 10, Q2",
+  "title": "One flow event per connection per step, carrying the total, for gate outputs",
+  "derivation": "Source pushes 4 units into gate g in step 0 over gi. Weights 1 and 1 deal units alternately: go1 gets 2 deliveries of 1, go2 gets 2 deliveries of 1. By Q2 each connection has one flow event per step carrying its total: gi amount 4, go1 amount 2, go2 amount 2. Per-unit or per-delivery events would give amount 1 and not match.",
+  "diagram": {"schema_version": "0.1", "id": "q02_01", "resolution": "sorted",
+    "nodes": [{"id": "s", "kind": "source", "activation": "automatic"}, {"id": "g", "kind": "gate", "distribution": "deterministic"},
+      {"id": "x", "kind": "pool", "initial": {"_": 0}}, {"id": "y", "kind": "pool", "initial": {"_": 0}}],
+    "connections": [{"id": "gi", "kind": "resource", "from": "s", "to": "g", "rate": "4"},
+      {"id": "go1", "kind": "resource", "from": "g", "to": "x", "rate": "1"},
+      {"id": "go2", "kind": "resource", "from": "g", "to": "y", "rate": "1"}]},
+  "seed": 0,
+  "steps": 1,
+  "expect": {"amounts": {"-1": {"x": 0, "y": 0}, "0": {"x": 2, "y": 2}},
+    "events_include": [{"kind": "flow", "step": 0, "conn": "gi", "amount": 4}, {"kind": "flow", "step": 0, "conn": "go1", "from": "g", "to": "x", "amount": 2}, {"kind": "flow", "step": 0, "conn": "go2", "from": "g", "to": "y", "amount": 2}],
+    "properties": [{"kind": "gate_balance", "gate": "g"}]}
+}

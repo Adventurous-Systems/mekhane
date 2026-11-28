@@ -1,0 +1,16 @@
+{
+  "id": "converter-02",
+  "rule": "6.4, D4",
+  "title": "Short inputs: nothing is consumed",
+  "derivation": "The converter needs 2 of a (pa holds 5, enough) and 2 of c (pc holds 1, short). The conversion is atomic (D4): not every input is available in full, so nothing happens, including the a input. Partial inputs are not accumulated, so pa stays 5, pc stays 1, pb stays empty at every step.",
+  "diagram": {"schema_version": "0.1", "id": "converter_02", "resolution": "sorted",
+    "nodes": [{"id": "pa", "kind": "pool", "initial": {"a": 5}}, {"id": "pc", "kind": "pool", "initial": {"c": 1}},
+      {"id": "cv", "kind": "converter", "activation": "automatic"}, {"id": "pb", "kind": "pool", "initial": {}}],
+    "connections": [{"id": "i1", "kind": "resource", "from": "pa", "to": "cv", "type": "a", "rate": "2"},
+      {"id": "i2", "kind": "resource", "from": "pc", "to": "cv", "type": "c", "rate": "2"},
+      {"id": "o1", "kind": "resource", "from": "cv", "to": "pb", "type": "b", "rate": "1"}]},
+  "seed": 0,
+  "steps": 2,
+  "expect": {"amounts": {"-1": {"pa": {"a": 5}, "pc": {"c": 1}, "pb": 0}, "0": {"pa": {"a": 5}, "pc": {"c": 1}, "pb": 0}, "1": {"pa": {"a": 5}, "pc": {"c": 1}, "pb": 0}},
+    "events_include": [], "properties": [{"kind": "no_event", "match": {"kind": "flow"}}]}
+}

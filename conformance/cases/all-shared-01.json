@@ -1,0 +1,14 @@
+{
+  "id": "all-shared-01",
+  "rule": "8.3",
+  "title": "Two all connections from one origin are checked against their sum",
+  "derivation": "Pool t is automatic, pull, all, with two incoming connections c1 and c2 from the same origin o (5), each requesting 3. Each alone fits within 5, but 8.3 says connections that share an origin are checked against the combined total: 3 + 3 = 6 > 5. So none moves. o=5, t=0 at every step.",
+  "diagram": {"schema_version": "0.1", "id": "all_shared_01", "resolution": "sorted",
+    "nodes": [{"id": "o", "kind": "pool", "initial": {"_": 5}},
+      {"id": "t", "kind": "pool", "initial": {"_": 0}, "activation": "automatic", "mode": "pull", "how": "all"}],
+    "connections": [{"id": "c1", "kind": "resource", "from": "o", "to": "t", "rate": "3"}, {"id": "c2", "kind": "resource", "from": "o", "to": "t", "rate": "3"}]},
+  "seed": 0,
+  "steps": 2,
+  "expect": {"amounts": {"-1": {"o": 5, "t": 0}, "0": {"o": 5, "t": 0}, "1": {"o": 5, "t": 0}},
+    "events_include": [], "properties": [{"kind": "no_event", "match": {"kind": "flow"}}]}
+}

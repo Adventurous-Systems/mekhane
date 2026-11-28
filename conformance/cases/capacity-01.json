@@ -1,0 +1,14 @@
+{
+  "id": "capacity-01",
+  "rule": "8.3, 6.1",
+  "title": "max is respected under any",
+  "derivation": "Source s pushes 3 per step into p (max 5, initial 0). room = max - start total. Step 0: min(3, unlimited, 5)=3, p=3. Step 1: room 2, moves 2, p=5. Step 2: room 0, moves 0, p=5.",
+  "diagram": {"schema_version": "0.1", "id": "capacity_01", "resolution": "sorted",
+    "nodes": [{"id": "s", "kind": "source", "activation": "automatic"}, {"id": "p", "kind": "pool", "initial": {"_": 0}, "max": 5}],
+    "connections": [{"id": "f", "kind": "resource", "from": "s", "to": "p", "rate": "3"}]},
+  "seed": 0,
+  "steps": 3,
+  "expect": {"amounts": {"-1": {"p": 0}, "0": {"p": 3}, "1": {"p": 5}, "2": {"p": 5}},
+    "events_include": [{"kind": "flow", "step": 1, "conn": "f", "amount": 2}],
+    "properties": [{"kind": "amount_bounds", "pool": "p", "min": 0, "max": 5}]}
+}

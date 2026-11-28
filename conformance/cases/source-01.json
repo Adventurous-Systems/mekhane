@@ -1,0 +1,13 @@
+{
+  "id": "source-01",
+  "rule": "6.2, 8.1",
+  "title": "An automatic source at rate 1 adds 1 per step",
+  "derivation": "Source s is automatic, so it is active every step (8.1). Its supply is unlimited (6.2) and p has no max, so room is unlimited (8.3). Each step moves min(1, unlimited, unlimited) = 1. p: -1 -> 0, step 0 -> 1, step 1 -> 2, step 2 -> 3.",
+  "diagram": {"schema_version": "0.1", "id": "source_01", "resolution": "sorted",
+    "nodes": [{"id": "s", "kind": "source", "activation": "automatic"}, {"id": "p", "kind": "pool", "initial": {"_": 0}}],
+    "connections": [{"id": "f", "kind": "resource", "from": "s", "to": "p", "rate": "1"}]},
+  "seed": 0,
+  "steps": 3,
+  "expect": {"amounts": {"-1": {"p": 0}, "0": {"p": 1}, "1": {"p": 2}, "2": {"p": 3}},
+    "events_include": [{"kind": "flow", "step": 0, "conn": "f", "from": "s", "to": "p", "type": "_", "amount": 1}], "properties": []}
+}

@@ -1,0 +1,12 @@
+{
+  "id": "invalid-17",
+  "rule": "Q6",
+  "title": "A reserved word used as an id is rejected",
+  "derivation": "Q6: the words all, and, or, not, dice, range, every, min, max and abs may not be used as ids. A pool called range is rejected.",
+  "diagram": {"schema_version": "0.1", "id": "invalid_17", "resolution": "sorted",
+    "nodes": [{"id": "range", "kind": "pool", "initial": {"_": 0}}],
+    "connections": []},
+  "seed": 0,
+  "steps": 2,
+  "error": "diagram"
+}

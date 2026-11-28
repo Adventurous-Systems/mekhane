@@ -1,0 +1,15 @@
+{
+  "id": "trader-01",
+  "rule": "6.7",
+  "title": "Both legs move",
+  "derivation": "Trader t (automatic) swaps: leg 0 moves 2 of a from pa to pb, leg 1 moves 1 of b from pb to pa. Start: pa {a:4}, pb {b:2}. Step 0: both legs can move in full, so pa {a:2, b:1}, pb {a:2, b:1}. Step 1: pa has a=2 (enough), pb has b=1 (enough): pa {a:0, b:2}, pb {a:4, b:0}.",
+  "diagram": {"schema_version": "0.1", "id": "trader_01", "resolution": "sorted",
+    "nodes": [{"id": "pa", "kind": "pool", "initial": {"a": 4}}, {"id": "pb", "kind": "pool", "initial": {"b": 2}},
+      {"id": "t", "kind": "trader", "activation": "automatic", "legs": [
+        {"from": "pa", "to": "pb", "type": "a", "rate": "2"}, {"from": "pb", "to": "pa", "type": "b", "rate": "1"}]}],
+    "connections": []},
+  "seed": 0,
+  "steps": 2,
+  "expect": {"amounts": {"-1": {"pa": {"a": 4}, "pb": {"b": 2}}, "0": {"pa": {"a": 2, "b": 1}, "pb": {"a": 2, "b": 1}}, "1": {"pa": {"a": 0, "b": 2}, "pb": {"a": 4, "b": 0}}},
+    "events_include": [], "properties": [{"kind": "conservation"}]}
+}

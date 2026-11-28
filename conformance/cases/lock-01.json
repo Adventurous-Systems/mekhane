@@ -1,0 +1,16 @@
+{
+  "id": "lock-01",
+  "rule": "8.4",
+  "title": "In a chain a to b to c, a unit moves one connection per step",
+  "derivation": "b and c are automatic pull-any pools; b pulls from a over ab, c pulls from b over bc. Resolution is sorted so b is visited before c, but arrivals are locked until commit (8.4) and availability reads the start-of-step amount. Step 0: b pulls 1 from a; c finds b's start amount 0 and moves 0. a=0, b=1, c=0. Step 1: b finds a empty; c pulls 1 from b. a=0,b=0,c=1. Step 2: nothing moves.",
+  "diagram": {"schema_version": "0.1", "id": "lock_01", "resolution": "sorted",
+    "nodes": [{"id": "a", "kind": "pool", "initial": {"_": 1}},
+      {"id": "b", "kind": "pool", "initial": {"_": 0}, "activation": "automatic"},
+      {"id": "c", "kind": "pool", "initial": {"_": 0}, "activation": "automatic"}],
+    "connections": [{"id": "ab", "kind": "resource", "from": "a", "to": "b", "rate": "1"}, {"id": "bc", "kind": "resource", "from": "b", "to": "c", "rate": "1"}]},
+  "seed": 0,
+  "steps": 3,
+  "expect": {"amounts": {"-1": {"a": 1, "b": 0, "c": 0}, "0": {"a": 0, "b": 1, "c": 0}, "1": {"a": 0, "b": 0, "c": 1}, "2": {"a": 0, "b": 0, "c": 1}},
+    "events_include": [{"kind": "flow", "step": 0, "conn": "ab", "amount": 1}, {"kind": "flow", "step": 1, "conn": "bc", "amount": 1}],
+    "properties": [{"kind": "conservation"}]}
+}

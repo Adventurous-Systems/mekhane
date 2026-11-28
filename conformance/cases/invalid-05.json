@@ -1,0 +1,12 @@
+{
+  "id": "invalid-05",
+  "rule": "6.5, Q10",
+  "title": "A gate without distribution is rejected",
+  "derivation": "Q10: distribution is required on a gate (there is no default). Gate g omits it, so validation must reject the diagram.",
+  "diagram": {"schema_version": "0.1", "id": "invalid_05", "resolution": "sorted",
+    "nodes": [{"id": "s", "kind": "source", "activation": "start"}, {"id": "g", "kind": "gate"}, {"id": "p", "kind": "pool", "initial": {"_": 0}}],
+    "connections": [{"id": "fs", "kind": "resource", "from": "s", "to": "g", "rate": "1"}, {"id": "fg", "kind": "resource", "from": "g", "to": "p", "rate": "1"}]},
+  "seed": 0,
+  "steps": 2,
+  "error": "diagram"
+}

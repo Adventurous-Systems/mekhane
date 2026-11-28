@@ -1,0 +1,14 @@
+{
+  "id": "capacity-02",
+  "rule": "8.3",
+  "title": "An all push fails when the target lacks room",
+  "derivation": "Pool s (10) is automatic push all, requesting 3 into t (max 5, holds 3, room 2). 8.3 all: the full 3 does not fit, so nothing moves. s=10, t=3 at every step.",
+  "diagram": {"schema_version": "0.1", "id": "capacity_02", "resolution": "sorted",
+    "nodes": [{"id": "s", "kind": "pool", "initial": {"_": 10}, "activation": "automatic", "mode": "push", "how": "all"},
+      {"id": "t", "kind": "pool", "initial": {"_": 3}, "max": 5}],
+    "connections": [{"id": "f", "kind": "resource", "from": "s", "to": "t", "rate": "3"}]},
+  "seed": 0,
+  "steps": 2,
+  "expect": {"amounts": {"-1": {"s": 10, "t": 3}, "0": {"s": 10, "t": 3}, "1": {"s": 10, "t": 3}},
+    "events_include": [], "properties": [{"kind": "no_event", "match": {"kind": "flow"}}]}
+}

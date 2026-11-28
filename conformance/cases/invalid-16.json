@@ -1,0 +1,12 @@
+{
+  "id": "invalid-16",
+  "rule": "6.9, Q13",
+  "title": "An end condition with an activation is rejected",
+  "derivation": "Q13: registers (other than interactive), end conditions and assertions take no activation. End e with activation automatic is rejected.",
+  "diagram": {"schema_version": "0.1", "id": "invalid_16", "resolution": "sorted",
+    "nodes": [{"id": "p", "kind": "pool", "initial": {"_": 0}}, {"id": "e", "kind": "end", "condition": "p >= 1", "activation": "automatic"}],
+    "connections": []},
+  "seed": 0,
+  "steps": 2,
+  "error": "diagram"
+}

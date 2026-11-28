@@ -1,0 +1,15 @@
+{
+  "id": "q08-01",
+  "rule": "6.8, Q8",
+  "title": "Registers are computed in dependency order, so one reads the other's new value",
+  "derivation": "Register rx = ry * 10 and register ry = p + 1. By id order rx would come first, but Q8 evaluates in dependency order, so ry is computed first and rx reads its new value. Initial (p=0): ry=1, rx=10. After step 0 (p=1): ry=2, rx=20. After step 1 (p=2): ry=3, rx=30. Evaluating rx first on stale ry would give rx=10 after step 0.",
+  "diagram": {"schema_version": "0.1", "id": "q08_01", "resolution": "sorted",
+    "nodes": [{"id": "s", "kind": "source", "activation": "automatic"}, {"id": "p", "kind": "pool", "initial": {"_": 0}},
+      {"id": "rx", "kind": "register", "expression": "ry * 10"}, {"id": "ry", "kind": "register", "expression": "p + 1"}],
+    "connections": [{"id": "f", "kind": "resource", "from": "s", "to": "p", "rate": "1"}]},
+  "seed": 0,
+  "steps": 2,
+  "expect": {"amounts": {"-1": {"p": 0}, "0": {"p": 1}, "1": {"p": 2}},
+    "events_include": [{"kind": "state", "step": -1, "registers": {"ry": 1, "rx": 10}}, {"kind": "state", "step": 0, "registers": {"ry": 2, "rx": 20}}, {"kind": "state", "step": 1, "registers": {"ry": 3, "rx": 30}}],
+    "properties": []}
+}

@@ -1,0 +1,12 @@
+{
+  "id": "invalid-03",
+  "rule": "6.6, Q9",
+  "title": "A delay with automatic activation is rejected",
+  "derivation": "Q9: a delay's activation must be passive; it is active only when a unit is due. Automatic activation is a validation error.",
+  "diagram": {"schema_version": "0.1", "id": "invalid_03", "resolution": "sorted",
+    "nodes": [{"id": "s", "kind": "source", "activation": "start"}, {"id": "d", "kind": "delay", "delay": "2", "activation": "automatic"}, {"id": "p", "kind": "pool", "initial": {"_": 0}}],
+    "connections": [{"id": "fs", "kind": "resource", "from": "s", "to": "d", "rate": "1"}, {"id": "fd", "kind": "resource", "from": "d", "to": "p", "rate": "all"}]},
+  "seed": 0,
+  "steps": 2,
+  "error": "diagram"
+}

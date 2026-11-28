@@ -1,0 +1,14 @@
+{
+  "id": "pull-all-01",
+  "rule": "6.1, 8.3",
+  "title": "The same with all: nothing moves",
+  "derivation": "As pull-any-01 but t has how all. 8.3 all: if every connection can move its full requested amount they all do, otherwise none moves. Connection ca requests 3 but a has only 1, so nothing moves, including cb. a=1, b=5, t=0 in every step.",
+  "diagram": {"schema_version": "0.1", "id": "pull_all_01", "resolution": "sorted",
+    "nodes": [{"id": "a", "kind": "pool", "initial": {"_": 1}}, {"id": "b", "kind": "pool", "initial": {"_": 5}},
+      {"id": "t", "kind": "pool", "initial": {"_": 0}, "activation": "automatic", "mode": "pull", "how": "all"}],
+    "connections": [{"id": "ca", "kind": "resource", "from": "a", "to": "t", "rate": "3"}, {"id": "cb", "kind": "resource", "from": "b", "to": "t", "rate": "3"}]},
+  "seed": 0,
+  "steps": 2,
+  "expect": {"amounts": {"-1": {"a": 1, "b": 5, "t": 0}, "0": {"a": 1, "b": 5, "t": 0}, "1": {"a": 1, "b": 5, "t": 0}},
+    "events_include": [], "properties": [{"kind": "no_event", "match": {"kind": "flow"}}]}
+}

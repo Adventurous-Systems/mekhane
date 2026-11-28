@@ -1,0 +1,16 @@
+{
+  "id": "expr-01",
+  "rule": "5",
+  "title": "Integer arithmetic and floor division",
+  "derivation": "Rates are evaluated once per step on constants; each source feeds its own pool. f1: ((7 + 3) * 2) - (20 / 3) + (7 % 4) = 20 - 6 + 3 = 17, since 20 / 3 is floor division = 6. f2: 10 + ((0 - 7) / 2): floor(-3.5) = -4, so 10 - 4 = 6. f3: max(min(9, 4), abs(0 - 2)) = max(4, 2) = 4. Parentheses are used so the result does not depend on operator precedence. After step 0 the pools hold 17, 6 and 4; after step 1, 34, 12 and 8.",
+  "diagram": {"schema_version": "0.1", "id": "expr_01", "resolution": "sorted",
+    "nodes": [{"id": "s1", "kind": "source", "activation": "automatic"}, {"id": "s2", "kind": "source", "activation": "automatic"}, {"id": "s3", "kind": "source", "activation": "automatic"},
+      {"id": "p1", "kind": "pool", "initial": {"_": 0}}, {"id": "p2", "kind": "pool", "initial": {"_": 0}}, {"id": "p3", "kind": "pool", "initial": {"_": 0}}],
+    "connections": [{"id": "f1", "kind": "resource", "from": "s1", "to": "p1", "rate": "((7 + 3) * 2) - (20 / 3) + (7 % 4)"},
+      {"id": "f2", "kind": "resource", "from": "s2", "to": "p2", "rate": "10 + ((0 - 7) / 2)"},
+      {"id": "f3", "kind": "resource", "from": "s3", "to": "p3", "rate": "max(min(9, 4), abs(0 - 2))"}]},
+  "seed": 0,
+  "steps": 2,
+  "expect": {"amounts": {"-1": {"p1": 0, "p2": 0, "p3": 0}, "0": {"p1": 17, "p2": 6, "p3": 4}, "1": {"p1": 34, "p2": 12, "p3": 8}},
+    "events_include": [], "properties": []}
+}

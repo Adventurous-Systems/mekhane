@@ -1,0 +1,14 @@
+{
+  "id": "push-any-01",
+  "rule": "6.1, 8.3, 8.5",
+  "title": "Push to two targets, one nearly full: partial move",
+  "derivation": "Pool s (10) is automatic, push, any, rate 3 on each outgoing connection. Target x has max 2 and holds 1 (room 1); y has no max. Step 0: cx moves min(3, 10, 1)=1; cy moves min(3, 10-1=9, unlimited)=3. s=6, x=2, y=3. Step 1: x is full (room 0): cx moves 0; cy moves min(3,6)=3. s=3, x=2, y=6.",
+  "diagram": {"schema_version": "0.1", "id": "push_any_01", "resolution": "sorted",
+    "nodes": [{"id": "s", "kind": "pool", "initial": {"_": 10}, "activation": "automatic", "mode": "push", "how": "any"},
+      {"id": "x", "kind": "pool", "initial": {"_": 1}, "max": 2}, {"id": "y", "kind": "pool", "initial": {"_": 0}}],
+    "connections": [{"id": "cx", "kind": "resource", "from": "s", "to": "x", "rate": "3"}, {"id": "cy", "kind": "resource", "from": "s", "to": "y", "rate": "3"}]},
+  "seed": 0,
+  "steps": 2,
+  "expect": {"amounts": {"-1": {"s": 10, "x": 1, "y": 0}, "0": {"s": 6, "x": 2, "y": 3}, "1": {"s": 3, "x": 2, "y": 6}},
+    "events_include": [{"kind": "flow", "step": 0, "conn": "cx", "amount": 1}, {"kind": "flow", "step": 0, "conn": "cy", "amount": 3}], "properties": []}
+}

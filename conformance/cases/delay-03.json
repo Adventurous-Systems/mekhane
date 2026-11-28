@@ -1,0 +1,18 @@
+{
+  "id": "delay-03",
+  "rule": "6.6, 8.5, D3",
+  "title": "A blocked release waits and retries",
+  "derivation": "p has max 1 and starts full (1). Start source s sends 1 unit into d (delay 1) in step 0; it is due in step 1. Step 1: d is active but p has room 0, so the unit stays queued. Step 2: interactive drain dr is clicked and removes 1 from p, but a departure does not free room in the same step (D3), so d is still blocked; p=0 after step 2. Step 3: room is 1, d releases the unit, p=1. Step 4: d is empty and inactive, p=1.",
+  "diagram": {"schema_version": "0.1", "id": "delay_03", "resolution": "sorted",
+    "nodes": [{"id": "s", "kind": "source", "activation": "start"}, {"id": "d", "kind": "delay", "delay": "1"},
+      {"id": "p", "kind": "pool", "initial": {"_": 1}, "max": 1}, {"id": "dr", "kind": "drain", "activation": "interactive"}],
+    "connections": [{"id": "fs", "kind": "resource", "from": "s", "to": "d", "rate": "1"},
+      {"id": "fd", "kind": "resource", "from": "d", "to": "p", "rate": "all"},
+      {"id": "pd", "kind": "resource", "from": "p", "to": "dr", "rate": "1"}]},
+  "seed": 0,
+  "steps": 5,
+  "inputs": {"2": [{"action": "click", "node": "dr"}]},
+  "expect": {"amounts": {"-1": {"p": 1}, "0": {"p": 1}, "1": {"p": 1}, "2": {"p": 0}, "3": {"p": 1}, "4": {"p": 1}},
+    "events_include": [{"kind": "flow", "step": 2, "conn": "pd", "amount": 1}, {"kind": "flow", "step": 3, "conn": "fd", "amount": 1}],
+    "properties": [{"kind": "conservation"}, {"kind": "no_event", "match": {"kind": "flow", "conn": "fd", "step": 1}}, {"kind": "no_event", "match": {"kind": "flow", "conn": "fd", "step": 2}}]}
+}

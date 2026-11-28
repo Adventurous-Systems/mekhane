@@ -1,0 +1,14 @@
+{
+  "id": "pull-any-01",
+  "rule": "6.1, 8.3",
+  "title": "Pull from two origins, one short: partial move",
+  "derivation": "Pool t is automatic, pull, any (defaults) and pulls on both incoming connections, rate 3 each. Origins are distinct pools so availability is independent. Step 0: from a (1): min(3,1,unlimited)=1; from b (5): min(3,5)=3. a=0, b=2, t=4. Step 1: from a: 0; from b: min(3,2)=2. b=0, t=6. Step 2 moves nothing.",
+  "diagram": {"schema_version": "0.1", "id": "pull_any_01", "resolution": "sorted",
+    "nodes": [{"id": "a", "kind": "pool", "initial": {"_": 1}}, {"id": "b", "kind": "pool", "initial": {"_": 5}},
+      {"id": "t", "kind": "pool", "initial": {"_": 0}, "activation": "automatic", "mode": "pull", "how": "any"}],
+    "connections": [{"id": "ca", "kind": "resource", "from": "a", "to": "t", "rate": "3"}, {"id": "cb", "kind": "resource", "from": "b", "to": "t", "rate": "3"}]},
+  "seed": 0,
+  "steps": 3,
+  "expect": {"amounts": {"-1": {"a": 1, "b": 5, "t": 0}, "0": {"a": 0, "b": 2, "t": 4}, "1": {"a": 0, "b": 0, "t": 6}, "2": {"a": 0, "b": 0, "t": 6}},
+    "events_include": [{"kind": "flow", "step": 0, "conn": "ca", "amount": 1}, {"kind": "flow", "step": 0, "conn": "cb", "amount": 3}], "properties": []}
+}

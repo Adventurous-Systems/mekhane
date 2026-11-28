@@ -1,0 +1,17 @@
+{
+  "id": "q10-02",
+  "rule": "6.5, Q10",
+  "title": "Random percentages summing above 100 emit a violation and lose every unit",
+  "derivation": "Random gate g has outgoing percentages 60 and 60 (sum 120 > 100). By Q10 a violation is emitted and every unit is lost that step: x and y stay 0, loss amount equals the 3 units entering. No draws are needed, so the result is exact.",
+  "diagram": {"schema_version": "0.1", "id": "q10_02", "resolution": "sorted",
+    "nodes": [{"id": "s", "kind": "source", "activation": "automatic"}, {"id": "g", "kind": "gate", "distribution": "random"},
+      {"id": "x", "kind": "pool", "initial": {"_": 0}}, {"id": "y", "kind": "pool", "initial": {"_": 0}}],
+    "connections": [{"id": "gi", "kind": "resource", "from": "s", "to": "g", "rate": "3"},
+      {"id": "go1", "kind": "resource", "from": "g", "to": "x", "rate": "60"},
+      {"id": "go2", "kind": "resource", "from": "g", "to": "y", "rate": "60"}]},
+  "seed": 0,
+  "steps": 2,
+  "expect": {"amounts": {"-1": {"x": 0, "y": 0}, "0": {"x": 0, "y": 0}, "1": {"x": 0, "y": 0}},
+    "events_include": [{"kind": "violation", "step": 0}, {"kind": "loss", "step": 0, "node": "g", "amount": 3}],
+    "properties": [{"kind": "gate_balance", "gate": "g"}, {"kind": "conservation"}]}
+}

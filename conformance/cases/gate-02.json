@@ -1,0 +1,16 @@
+{
+  "id": "gate-02",
+  "rule": "6.5",
+  "title": "Deterministic weights 1 and 2 split six units into 2 and 4",
+  "derivation": "Six units enter g in step 0. Units are dealt in ascending connection id order, each connection receiving its weight before the next: go1 (weight 1), go2 (weight 2), repeating. The cycle is x, y, y, x, y, y: six units give x=2, y=4.",
+  "diagram": {"schema_version": "0.1", "id": "gate_02", "resolution": "sorted",
+    "nodes": [{"id": "s", "kind": "source", "activation": "automatic"}, {"id": "g", "kind": "gate", "distribution": "deterministic"},
+      {"id": "x", "kind": "pool", "initial": {"_": 0}}, {"id": "y", "kind": "pool", "initial": {"_": 0}}],
+    "connections": [{"id": "gi", "kind": "resource", "from": "s", "to": "g", "rate": "6"},
+      {"id": "go1", "kind": "resource", "from": "g", "to": "x", "rate": "1"},
+      {"id": "go2", "kind": "resource", "from": "g", "to": "y", "rate": "2"}]},
+  "seed": 0,
+  "steps": 1,
+  "expect": {"amounts": {"-1": {"x": 0, "y": 0}, "0": {"x": 2, "y": 4}},
+    "events_include": [], "properties": [{"kind": "gate_balance", "gate": "g"}]}
+}

@@ -1,0 +1,14 @@
+{
+  "id": "expr-06",
+  "rule": "5, 11",
+  "title": "A run parameter overrides the diagram's",
+  "derivation": "The diagram sets params k=1, but the run passes k=4, which overrides it (section 11). The rate $k is 4 every step: p = 4, 8, 12 after steps 0, 1, 2. With the diagram default it would be 1, 2, 3.",
+  "diagram": {"schema_version": "0.1", "id": "expr_06", "resolution": "sorted", "params": {"k": 1},
+    "nodes": [{"id": "s", "kind": "source", "activation": "automatic"}, {"id": "p", "kind": "pool", "initial": {"_": 0}}],
+    "connections": [{"id": "f", "kind": "resource", "from": "s", "to": "p", "rate": "$k"}]},
+  "seed": 0,
+  "steps": 3,
+  "params": {"k": 4},
+  "expect": {"amounts": {"-1": {"p": 0}, "0": {"p": 4}, "1": {"p": 8}, "2": {"p": 12}},
+    "events_include": [], "properties": []}
+}

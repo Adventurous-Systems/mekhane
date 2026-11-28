@@ -1,0 +1,15 @@
+{
+  "id": "det-03",
+  "rule": "2, 9",
+  "title": "Reordering nodes and connections in the file does not change the trace",
+  "derivation": "Under mm, each resolution group is sorted by id and then shuffled by seeded draws (8.2, 9), and rates are evaluated in ascending connection id order (5). The order of entries in the file has no effect (section 2), so reversing the nodes and connections lists gives the same trace hash. The diagram has a contested origin and a dice rate so both ordering and draws matter.",
+  "diagram": {"schema_version": "0.1", "id": "det_03",
+    "nodes": [{"id": "a", "kind": "pool", "initial": {"_": 4}},
+      {"id": "x", "kind": "pool", "initial": {"_": 0}, "activation": "automatic"}, {"id": "y", "kind": "pool", "initial": {"_": 0}, "activation": "automatic"},
+      {"id": "z", "kind": "pool", "initial": {"_": 0}, "activation": "automatic"}],
+    "connections": [{"id": "cx", "kind": "resource", "from": "a", "to": "x", "rate": "2"}, {"id": "cy", "kind": "resource", "from": "a", "to": "y", "rate": "dice(3)"},
+      {"id": "cz", "kind": "resource", "from": "a", "to": "z", "rate": "2"}]},
+  "seed": 4,
+  "steps": 4,
+  "expect": {"amounts": {"-1": {"a": 4}}, "events_include": [], "properties": [{"kind": "order_invariant"}, {"kind": "deterministic"}, {"kind": "pools_total", "pools": ["a", "x", "y", "z"], "step": 3, "equals": 4}]}
+}

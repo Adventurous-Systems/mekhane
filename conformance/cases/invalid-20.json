@@ -1,0 +1,12 @@
+{
+  "id": "invalid-20",
+  "rule": "4, Q17",
+  "title": "A click on an unknown node id is an input error",
+  "derivation": "No node called zz exists. Q17 lists an unknown id among invalid inputs.",
+  "diagram": {"schema_version": "0.1", "id": "invalid_20", "resolution": "sorted",
+    "nodes": [{"id": "s", "kind": "source", "activation": "interactive"}, {"id": "p", "kind": "pool", "initial": {"_": 0}}],
+    "connections": [{"id": "f", "kind": "resource", "from": "s", "to": "p", "rate": "1"}]},
+  "seed": 0,
+  "steps": 2, "inputs": {"1": [{"action": "click", "node": "zz"}]},
+  "error": "input"
+}

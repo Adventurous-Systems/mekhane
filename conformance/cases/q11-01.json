@@ -1,0 +1,14 @@
+{
+  "id": "q11-01",
+  "rule": "6.4, 8.3, Q11",
+  "title": "Pushing into a converter finds room 0",
+  "derivation": "Pool pa (4 of type a) is automatic push, requesting 2 over cin into converter cv, which is passive. By Q11 pushing into a converter finds room 0, so nothing moves: pa stays {a:4} and pb stays empty. (The converter pulls its own inputs only when it fires; it is passive and never does.)",
+  "diagram": {"schema_version": "0.1", "id": "q11_01", "resolution": "sorted",
+    "nodes": [{"id": "pa", "kind": "pool", "initial": {"a": 4}, "activation": "automatic", "mode": "push"}, {"id": "cv", "kind": "converter"}, {"id": "pb", "kind": "pool", "initial": {}}],
+    "connections": [{"id": "cin", "kind": "resource", "from": "pa", "to": "cv", "type": "a", "rate": "2"},
+      {"id": "cout", "kind": "resource", "from": "cv", "to": "pb", "type": "b", "rate": "1"}]},
+  "seed": 0,
+  "steps": 2,
+  "expect": {"amounts": {"-1": {"pa": {"a": 4}, "pb": 0}, "0": {"pa": {"a": 4}, "pb": 0}, "1": {"pa": {"a": 4}, "pb": 0}},
+    "events_include": [], "properties": [{"kind": "no_event", "match": {"kind": "flow"}}]}
+}

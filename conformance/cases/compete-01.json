@@ -1,0 +1,15 @@
+{
+  "id": "compete-01",
+  "rule": "8.2, 8.3",
+  "title": "Two pulling pools, one unit: exactly one moves; with sorted the lower id wins",
+  "derivation": "Pool a holds 1. Pools x and y are automatic pull-any and each requests 1 from a. Resolution is sorted (no shuffle, 8.2), group pull-any ascending id: x first, then y. x claims 1; y sees available = 1 - 1 = 0 (8.3). a=0, x=1, y=0. Under mm the winner would be chosen by the seeded shuffle, so this case fixes sorted. Step 1 moves nothing.",
+  "diagram": {"schema_version": "0.1", "id": "compete_01", "resolution": "sorted",
+    "nodes": [{"id": "a", "kind": "pool", "initial": {"_": 1}},
+      {"id": "x", "kind": "pool", "initial": {"_": 0}, "activation": "automatic"},
+      {"id": "y", "kind": "pool", "initial": {"_": 0}, "activation": "automatic"}],
+    "connections": [{"id": "cx", "kind": "resource", "from": "a", "to": "x", "rate": "1"}, {"id": "cy", "kind": "resource", "from": "a", "to": "y", "rate": "1"}]},
+  "seed": 0,
+  "steps": 2,
+  "expect": {"amounts": {"-1": {"a": 1, "x": 0, "y": 0}, "0": {"a": 0, "x": 1, "y": 0}, "1": {"a": 0, "x": 1, "y": 0}},
+    "events_include": [{"kind": "flow", "step": 0, "conn": "cx", "amount": 1}], "properties": [{"kind": "conservation"}]}
+}

@@ -1,0 +1,15 @@
+{
+  "id": "trader-02",
+  "rule": "6.7",
+  "title": "One leg short: neither moves",
+  "derivation": "Leg 0 would move 2 of a (pa holds 4, enough) but leg 1 needs 1 of b from pb, which holds none. The swap is atomic, so neither leg moves. pa {a:4} and pb empty at every step.",
+  "diagram": {"schema_version": "0.1", "id": "trader_02", "resolution": "sorted",
+    "nodes": [{"id": "pa", "kind": "pool", "initial": {"a": 4}}, {"id": "pb", "kind": "pool", "initial": {}},
+      {"id": "t", "kind": "trader", "activation": "automatic", "legs": [
+        {"from": "pa", "to": "pb", "type": "a", "rate": "2"}, {"from": "pb", "to": "pa", "type": "b", "rate": "1"}]}],
+    "connections": []},
+  "seed": 0,
+  "steps": 2,
+  "expect": {"amounts": {"-1": {"pa": {"a": 4}, "pb": 0}, "0": {"pa": {"a": 4}, "pb": 0}, "1": {"pa": {"a": 4}, "pb": 0}},
+    "events_include": [], "properties": [{"kind": "no_event", "match": {"kind": "flow"}}]}
+}

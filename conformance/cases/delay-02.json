@@ -1,0 +1,14 @@
+{
+  "id": "delay-02",
+  "rule": "6.6",
+  "title": "Several units in transit keep their order and their due steps",
+  "derivation": "Automatic source s sends 1 unit per step into delay d (delay 3). The unit entering at step t is due at step t + 3, so one unit leaves per step from step 3. p: steps 0, 1, 2 -> 0; step 3 -> 1 (unit from step 0); step 4 -> 2 (unit from step 1). Units leave in arrival order, one due per step here so none overtakes another. Conservation counts queued units as held.",
+  "diagram": {"schema_version": "0.1", "id": "delay_02", "resolution": "sorted",
+    "nodes": [{"id": "s", "kind": "source", "activation": "automatic"}, {"id": "d", "kind": "delay", "delay": "3"}, {"id": "p", "kind": "pool", "initial": {"_": 0}}],
+    "connections": [{"id": "fs", "kind": "resource", "from": "s", "to": "d", "rate": "1"}, {"id": "fd", "kind": "resource", "from": "d", "to": "p", "rate": "all"}]},
+  "seed": 0,
+  "steps": 5,
+  "expect": {"amounts": {"-1": {"p": 0}, "0": {"p": 0}, "1": {"p": 0}, "2": {"p": 0}, "3": {"p": 1}, "4": {"p": 2}},
+    "events_include": [{"kind": "flow", "step": 3, "conn": "fd", "amount": 1}, {"kind": "flow", "step": 4, "conn": "fd", "amount": 1}],
+    "properties": [{"kind": "conservation"}, {"kind": "no_event", "match": {"kind": "flow", "conn": "fd", "step": 2}}]}
+}

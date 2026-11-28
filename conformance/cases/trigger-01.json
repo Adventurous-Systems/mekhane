@@ -1,0 +1,17 @@
+{
+  "id": "trigger-01",
+  "rule": "7.2, D1, 8.1",
+  "title": "The target fires in the step after its source was satisfied",
+  "derivation": "s is a start source (fires only in step 0), moving 1 into pp over fp in full, so it is satisfied (7.2). A trigger event is emitted in step 0 and q is in state.triggered for step 1 (D1). q is a passive source (rate 2 to r); being triggered makes it active in step 1 only. r: step 0 -> 0, step 1 -> 2. In step 1 s does not fire (not step 0), so no new trigger; step 2 r stays 2.",
+  "diagram": {"schema_version": "0.1", "id": "trigger_01", "resolution": "sorted",
+    "nodes": [{"id": "s", "kind": "source", "activation": "start"}, {"id": "pp", "kind": "pool", "initial": {"_": 0}},
+      {"id": "q", "kind": "source"}, {"id": "r", "kind": "pool", "initial": {"_": 0}}],
+    "connections": [{"id": "fp", "kind": "resource", "from": "s", "to": "pp", "rate": "1"},
+      {"id": "fq", "kind": "resource", "from": "q", "to": "r", "rate": "2"},
+      {"id": "t1", "kind": "trigger", "from": "s", "to": "q"}]},
+  "seed": 0,
+  "steps": 3,
+  "expect": {"amounts": {"-1": {"r": 0}, "0": {"r": 0}, "1": {"r": 2}, "2": {"r": 2}},
+    "events_include": [{"kind": "trigger", "step": 0, "conn": "t1", "from": "s", "to": "q"}, {"kind": "flow", "step": 1, "conn": "fq", "amount": 2}],
+    "properties": [{"kind": "no_event", "match": {"kind": "flow", "step": 0, "conn": "fq"}}]}
+}

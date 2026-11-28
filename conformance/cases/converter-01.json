@@ -1,0 +1,15 @@
+{
+  "id": "converter-01",
+  "rule": "6.4, D4",
+  "title": "Two of type a become one of type b",
+  "derivation": "Converter c (automatic) takes 2 of type a from pa and makes 1 of type b into pb per conversion. pa holds 4 a. Step 0: inputs available in full (4>=2), output room unlimited: pa a=2, pb b=1. Step 1: pa a=0, pb b=2. Step 2: only 0 a available, nothing moves.",
+  "diagram": {"schema_version": "0.1", "id": "converter_01", "resolution": "sorted",
+    "nodes": [{"id": "pa", "kind": "pool", "initial": {"a": 4}}, {"id": "c", "kind": "converter", "activation": "automatic"}, {"id": "pb", "kind": "pool", "initial": {}}],
+    "connections": [{"id": "cin", "kind": "resource", "from": "pa", "to": "c", "type": "a", "rate": "2"},
+      {"id": "cout", "kind": "resource", "from": "c", "to": "pb", "type": "b", "rate": "1"}]},
+  "seed": 0,
+  "steps": 3,
+  "expect": {"amounts": {"-1": {"pa": {"a": 4}, "pb": 0}, "0": {"pa": {"a": 2}, "pb": {"b": 1}}, "1": {"pa": {"a": 0}, "pb": {"b": 2}}, "2": {"pa": {"a": 0}, "pb": {"b": 2}}},
+    "events_include": [{"kind": "flow", "step": 0, "conn": "cin", "type": "a", "amount": 2}, {"kind": "flow", "step": 0, "conn": "cout", "type": "b", "amount": 1}],
+    "properties": [{"kind": "conservation"}]}
+}

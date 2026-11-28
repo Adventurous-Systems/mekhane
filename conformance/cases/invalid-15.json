@@ -1,0 +1,12 @@
+{
+  "id": "invalid-15",
+  "rule": "5, Q5",
+  "title": "A rate with two dice draws is rejected",
+  "derivation": "Q5: a rate holds at most one dice or range, since the draw key gives one draw per connection per step. dice(6) + dice(6) is a validation error.",
+  "diagram": {"schema_version": "0.1", "id": "invalid_15", "resolution": "sorted",
+    "nodes": [{"id": "s", "kind": "source", "activation": "automatic"}, {"id": "p", "kind": "pool", "initial": {"_": 0}}],
+    "connections": [{"id": "f", "kind": "resource", "from": "s", "to": "p", "rate": "dice(6) + dice(6)"}]},
+  "seed": 0,
+  "steps": 2,
+  "error": "diagram"
+}

@@ -1,0 +1,12 @@
+{
+  "id": "invalid-06",
+  "rule": "2",
+  "title": "A duplicate id across a node and a connection is rejected",
+  "derivation": "Section 2: ids are unique across nodes, connections and parameters. The pool p and the connection p share an id, so the diagram is rejected.",
+  "diagram": {"schema_version": "0.1", "id": "invalid_06", "resolution": "sorted",
+    "nodes": [{"id": "s", "kind": "source", "activation": "start"}, {"id": "p", "kind": "pool", "initial": {"_": 0}}],
+    "connections": [{"id": "p", "kind": "resource", "from": "s", "to": "p", "rate": "1"}]},
+  "seed": 0,
+  "steps": 2,
+  "error": "diagram"
+}

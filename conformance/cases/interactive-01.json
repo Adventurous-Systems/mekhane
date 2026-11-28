@@ -1,0 +1,14 @@
+{
+  "id": "interactive-01",
+  "rule": "4, 8.1",
+  "title": "An interactive node fires only in a step where it is clicked",
+  "derivation": "Source s is interactive with rate 2. It is clicked in steps 1 and 3 only. Steps 0 and 2 have no click so nothing is active. p: step 0 -> 0, step 1 -> 2, step 2 -> 2, step 3 -> 4.",
+  "diagram": {"schema_version": "0.1", "id": "interactive_01", "resolution": "sorted",
+    "nodes": [{"id": "s", "kind": "source", "activation": "interactive"}, {"id": "p", "kind": "pool", "initial": {"_": 0}}],
+    "connections": [{"id": "f", "kind": "resource", "from": "s", "to": "p", "rate": "2"}]},
+  "seed": 0,
+  "steps": 4,
+  "inputs": {"1": [{"action": "click", "node": "s"}], "3": [{"action": "click", "node": "s"}]},
+  "expect": {"amounts": {"-1": {"p": 0}, "0": {"p": 0}, "1": {"p": 2}, "2": {"p": 2}, "3": {"p": 4}},
+    "events_include": [], "properties": []}
+}

@@ -1,0 +1,17 @@
+{
+  "id": "q12-01",
+  "rule": "6.7, 10, Q12",
+  "title": "Trader legs emit flow events named after the trader, and may use all",
+  "derivation": "Trader tr has leg 0: 2 of a from pa to pb, and leg 1: all of b from pb to pa. Start pa {a:4}, pb {b:3}. Leg 1 rate all resolves to available = 3 (Q12 allows all). Both legs can move in full, so step 0: pa {a:2, b:3}, pb {a:2}. By Q12 the flow events use conn tr[0] and tr[1]: tr[0] moves 2 of a from pa to pb; tr[1] moves 3 of b from pb to pa. Only one step is run so that the zero-valued all of the next step is not needed.",
+  "diagram": {"schema_version": "0.1", "id": "q12_01", "resolution": "sorted",
+    "nodes": [{"id": "pa", "kind": "pool", "initial": {"a": 4}}, {"id": "pb", "kind": "pool", "initial": {"b": 3}},
+      {"id": "tr", "kind": "trader", "activation": "automatic", "legs": [
+        {"from": "pa", "to": "pb", "type": "a", "rate": "2"}, {"from": "pb", "to": "pa", "type": "b", "rate": "all"}]}],
+    "connections": []},
+  "seed": 0,
+  "steps": 1,
+  "expect": {"amounts": {"-1": {"pa": {"a": 4}, "pb": {"b": 3}}, "0": {"pa": {"a": 2, "b": 3}, "pb": {"a": 2, "b": 0}}},
+    "events_include": [{"kind": "flow", "step": 0, "conn": "tr[0]", "from": "pa", "to": "pb", "type": "a", "amount": 2},
+      {"kind": "flow", "step": 0, "conn": "tr[1]", "from": "pb", "to": "pa", "type": "b", "amount": 3}],
+    "properties": [{"kind": "conservation"}]}
+}

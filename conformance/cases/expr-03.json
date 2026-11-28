@@ -1,0 +1,13 @@
+{
+  "id": "expr-03",
+  "rule": "5, 9",
+  "title": "range(2, 4) stays in 2..4",
+  "derivation": "range(a, b) is uniform in a..b inclusive (section 5), so each step moves between 2 and 4 units on f, and p never exceeds 40 after 10 steps (at most 4 per step). Exact values depend on SHA-256 and are not predicted.",
+  "diagram": {"schema_version": "0.1", "id": "expr_03", "resolution": "sorted",
+    "nodes": [{"id": "s", "kind": "source", "activation": "automatic"}, {"id": "p", "kind": "pool", "initial": {"_": 0}}],
+    "connections": [{"id": "f", "kind": "resource", "from": "s", "to": "p", "rate": "range(2, 4)"}]},
+  "seed": 9,
+  "steps": 10,
+  "expect": {"amounts": {"-1": {"p": 0}},
+    "events_include": [], "properties": [{"kind": "flow_bounds", "conn": "f", "min": 2, "max": 4}, {"kind": "amount_bounds", "pool": "p", "min": 0, "max": 40}]}
+}

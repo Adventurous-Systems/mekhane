@@ -1,0 +1,15 @@
+{
+  "id": "det-01",
+  "rule": "9, 10",
+  "title": "Two runs with the same seed have the same trace hash",
+  "derivation": "Default mm resolution with dice, range and a contested pool, so shuffle and rate draws are used. Every draw is a pure function of seed, step, key and index (section 9), so two runs with seed 11 are byte-identical and have the same trace hash. No exact values predicted.",
+  "diagram": {"schema_version": "0.1", "id": "det_01",
+    "nodes": [{"id": "s1", "kind": "source", "activation": "automatic"}, {"id": "s2", "kind": "source", "activation": "automatic"},
+      {"id": "p", "kind": "pool", "initial": {"_": 3}}, {"id": "d", "kind": "drain", "activation": "automatic"}],
+    "connections": [{"id": "f1", "kind": "resource", "from": "s1", "to": "p", "rate": "dice(6)"},
+      {"id": "f2", "kind": "resource", "from": "s2", "to": "p", "rate": "range(1, 3)"},
+      {"id": "f3", "kind": "resource", "from": "p", "to": "d", "rate": "dice(2)"}]},
+  "seed": 11,
+  "steps": 8,
+  "expect": {"amounts": {"-1": {"p": 3}}, "events_include": [], "properties": [{"kind": "deterministic"}, {"kind": "conservation"}]}
+}
