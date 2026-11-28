@@ -59,6 +59,15 @@ uv run mekhane run ../../examples/commons.json --steps 20 --backend radcad
 
 The same diagram and seed give the same events and final state on every backend.
 
+### In a container
+
+```sh
+docker compose up --build   # then open http://localhost:8000
+```
+
+One image holds the built editor and the service, runs as a non-root user, and includes ffmpeg for
+converting exported videos to MP4 and GIF. It stores nothing: recordings live in files and share links.
+
 ## Command line
 
 | Command | Does |
@@ -67,6 +76,8 @@ The same diagram and seed give the same events and final state on every backend.
 | `mekhane run FILE --steps N --seed S [--param k=v] [--inputs FILE] [--runs R] [--out FILE]` | Runs it and writes the trace as JSON Lines; prints the trace hash. |
 | `mekhane schema` | Prints the diagram JSON Schema. |
 | `mekhane hash TRACE` | Prints the SHA-256 of a trace file. |
+| `mekhane record PROJECT --steps N [--seed S] [--param k=v] [--inputs FILE] [--out FILE]` | Runs a project and writes a recording: the project, the run's settings and inputs, the trace and its hash. |
+| `mekhane verify RECORDING` | Re-runs a recording and checks the trace hash; on a mismatch, prints the first differing trace line. |
 
 ## Layout
 
