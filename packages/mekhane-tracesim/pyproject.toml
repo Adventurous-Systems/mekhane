@@ -1,0 +1,21 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mekhane-tracesim"
+version = "0.1.0"
+description = "Simulation models of the TRACE circular-materials platform, built on the mekhane engine"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Adventurous Systems Ltd" }]
+dependencies = ["mekhane"]
+
+[project.scripts]
+mekhane-tracesim = "mekhane_tracesim.cli:main"
+
+[tool.uv.sources]
+mekhane = { workspace = true }
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mekhane_tracesim"]

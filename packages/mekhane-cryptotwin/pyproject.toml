@@ -1,0 +1,21 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mekhane-cryptotwin"
+version = "0.1.0"
+description = "Building life-cycle simulation of CryptoTwin building graphs, built on the mekhane engine"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Adventurous Systems Ltd" }]
+dependencies = ["mekhane"]
+
+[project.scripts]
+mekhane-cryptotwin = "mekhane_cryptotwin.cli:main"
+
+[tool.uv.sources]
+mekhane = { workspace = true }
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mekhane_cryptotwin"]

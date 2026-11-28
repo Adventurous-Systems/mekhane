@@ -47,11 +47,11 @@ Do not start any of these: radCAD or cadCAD adapters, the rest of phase 3 (WebSo
 
 ## Tooling
 
-- Python 3.11 and 3.12. Layout: `src/mekhane/`, `tests/`, `conformance/cases/`.
-- Environment: `uv sync --all-extras` (install uv with `pip install uv` if it is missing).
+- Python 3.11 and 3.12. Layout: `src/mekhane/`, `tests/`, `conformance/cases/`, and hook packages in `packages/` (a uv workspace).
+- Environment: `uv sync --all-extras --all-packages` (install uv with `pip install uv` if it is missing).
 - Tests: `uv run pytest -q`
 - Lint and format: `uv run ruff check . && uv run ruff format --check .`
-- Types: `uv run mypy --strict src`
+- Types: `uv run mypy --strict` (the files are listed in `pyproject.toml`)
 - Editor: `cd web && npm ci && npm run build`
 
 All of these must pass before pushing.
