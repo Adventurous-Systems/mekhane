@@ -39,6 +39,7 @@ class RadcadRunner:
         seed: int = 0,
         inputs: InputsByStep | None = None,
         halt_on_violation: bool = False,
+        items: str | None = None,
     ) -> RunResult:
         return self.sweep(
             diagram,
@@ -48,6 +49,7 @@ class RadcadRunner:
             seed=seed,
             inputs=inputs,
             halt_on_violation=halt_on_violation,
+            items=items,
         )
 
     def sweep(
@@ -61,6 +63,7 @@ class RadcadRunner:
         seed: int = 0,
         inputs: InputsByStep | None = None,
         halt_on_violation: bool = False,
+        items: str | None = None,
     ) -> RunResult:
         """Every combination of ``grid``'s values, each run ``runs`` times with seeds ``seed`` up."""
         model = compile_blocks(
@@ -71,6 +74,7 @@ class RadcadRunner:
             grid=grid,
             inputs=inputs,
             halt_on_violation=halt_on_violation,
+            items=items,
         )
         return rebuild_result(model, self.raw(model, steps), backend=self.name)
 
@@ -106,10 +110,16 @@ class RadcadRunner:
         seed: int = 0,
         inputs: InputsByStep | None = None,
         halt_on_violation: bool = False,
+        items: str | None = None,
     ) -> Iterator[StepResult]:
         """One step at a time through radCAD's iterable model, starting with the initial state."""
         model = compile_blocks(
-            diagram, seed=seed, params=params, inputs=inputs, halt_on_violation=halt_on_violation
+            diagram,
+            seed=seed,
+            params=params,
+            inputs=inputs,
+            halt_on_violation=halt_on_violation,
+            items=items,
         )
         run = model.runs[0]
         yield StepResult(

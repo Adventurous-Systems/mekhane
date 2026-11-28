@@ -13,7 +13,7 @@ import json
 import os
 from collections.abc import Mapping, Sequence
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import FastAPI, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
@@ -47,14 +47,20 @@ class Unprocessable(Exception):
         super().__init__("; ".join(e["msg"] for e in errors))
 
 
+# A run's override of the diagram's `items` field (semantics 16.12).
+ItemsMode = Literal["tracked", "counted"] | None
+
+
 class ValidateRequest(BaseModel):
     diagram: dict[str, Any]
+    items: ItemsMode = None
 
 
 class InitRequest(BaseModel):
     diagram: dict[str, Any]
     seed: int = 0
     params: dict[str, int] | None = None
+    items: ItemsMode = None
 
 
 class StepRequest(BaseModel):
@@ -62,6 +68,7 @@ class StepRequest(BaseModel):
     state: dict[str, Any]
     params: dict[str, int] | None = None
     inputs: list[dict[str, Any]] = Field(default_factory=list)
+    items: ItemsMode = None
 
 
 class RunRequest(BaseModel):
@@ -71,6 +78,7 @@ class RunRequest(BaseModel):
     params: dict[str, int] | None = None
     inputs: dict[str, list[dict[str, Any]]] = Field(default_factory=dict)
     halt_on_violation: bool = False
+    items: ItemsMode = None
 
 
 class RecordRequest(BaseModel):
@@ -83,6 +91,7 @@ class RecordRequest(BaseModel):
     session: list[dict[str, Any]] = Field(default_factory=list, max_length=100_000)
     workshop: dict[str, Any] | None = None
     consent: list[dict[str, Any]] = Field(default_factory=list, max_length=10_000)
+    items: ItemsMode = None
 
 
 class VerifyRequest(BaseModel):
@@ -96,6 +105,7 @@ class SweepRequest(BaseModel):
     runs: int = Field(default=1, ge=1, le=MAX_SWEEP_RUNS)
     grid: dict[str, list[int]] = Field(default_factory=dict)
     params: dict[str, int] | None = None
+    items: ItemsMode = None
 
 
 def _inputs(raw: Mapping[str, Any]) -> dict[int, list[Any]]:
@@ -110,9 +120,11 @@ def research_mode() -> bool:
     return os.environ.get("MEKHANE_RESEARCH_MODE", "").strip().lower() == "on"
 
 
-def _compile(diagram: Mapping[str, Any], params: Mapping[str, int] | None) -> CompiledDiagram:
+def _compile(
+    diagram: Mapping[str, Any], params: Mapping[str, int] | None, items: str | None = None
+) -> CompiledDiagram:
     try:
-        return compile_diagram(diagram, params)
+        return compile_diagram(diagram, params, items)
     except DiagramError as e:
         raise Unprocessable([i.to_json() for i in e.issues]) from None
 
@@ -216,21 +228,23 @@ def create_app() -> FastAPI:
     @app.post("/api/validate")
     def validate(req: ValidateRequest) -> dict[str, Any]:
         try:
-            cd = compile_diagram(req.diagram)
+            cd = compile_diagram(req.diagram, None, req.items)
         except DiagramError as e:
             return {"ok": False, "errors": [i.to_json() for i in e.issues]}
         return {"ok": True, "diagram_hash": diagram_hash(cd.diagram), "errors": []}
 
     @app.post("/api/init")
     def init(req: InitRequest) -> dict[str, Any]:
-        cd = _compile(req.diagram, req.params)
+        cd = _compile(req.diagram, req.params, req.items)
         state, events = initial_state(cd, req.seed)
-        header = make_header(cd.diagram, seed=req.seed, params=cd.params, backend="native")
+        header = make_header(
+            cd.diagram, seed=req.seed, params=cd.params, backend="native", items=cd.items_mode
+        )
         return {"state": state.to_json(), "events": events, "header": header}
 
     @app.post("/api/step")
     def step_once(req: StepRequest) -> dict[str, Any]:
-        cd = _compile(req.diagram, req.params)
+        cd = _compile(req.diagram, req.params, req.items)
         state = _state(req.state)
         try:
             new_state, events = step(cd, state, req.inputs)
@@ -240,7 +254,7 @@ def create_app() -> FastAPI:
 
     @app.post("/api/run")
     def run(req: RunRequest) -> dict[str, Any]:
-        cd = _compile(req.diagram, req.params)
+        cd = _compile(req.diagram, req.params, req.items)
         inputs = _inputs(req.inputs)
         try:
             trace = (
@@ -269,7 +283,7 @@ def create_app() -> FastAPI:
     @app.post("/api/record")
     def record(req: RecordRequest) -> dict[str, Any]:
         project = as_project(req.project)
-        _compile(project.get("diagram") or {}, req.params)
+        _compile(project.get("diagram") or {}, req.params, req.items)
         try:
             recording = make_recording(
                 project,
@@ -281,6 +295,7 @@ def create_app() -> FastAPI:
                 session=req.session,
                 workshop=req.workshop,
                 consent=req.consent,
+                items=req.items,
             )
         except ConsentError as e:
             raise Unprocessable([{"loc": "consent", "msg": m} for m in e.problems]) from None
@@ -330,7 +345,7 @@ def create_app() -> FastAPI:
                     }
                 ]
             )
-        cd = _compile(req.diagram, req.params)
+        cd = _compile(req.diagram, req.params, req.items)
         result = NativeRunner().sweep(
             cd, steps=req.steps, grid=req.grid, runs=req.runs, seed=req.seed
         )

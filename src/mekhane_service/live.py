@@ -55,14 +55,22 @@ class _Session:
         if not isinstance(seed, int) or isinstance(seed, bool):
             await self.error("seed must be an integer", "seed")
             return
+        items = msg.get("items")
+        if items not in (None, "tracked", "counted"):
+            await self.error("items is 'tracked' or 'counted'", "items")
+            return
         try:
-            self.compiled = compile_diagram(msg.get("diagram") or {}, params)
+            self.compiled = compile_diagram(msg.get("diagram") or {}, params, items)
         except DiagramError as e:
             await self.send({"type": "error", "errors": [i.to_json() for i in e.issues]})
             return
         self.state, events = initial_state(self.compiled, seed)
         header = make_header(
-            self.compiled.diagram, seed=seed, params=self.compiled.params, backend="native"
+            self.compiled.diagram,
+            seed=seed,
+            params=self.compiled.params,
+            backend="native",
+            items=self.compiled.items_mode,
         )
         await self.send(
             {"type": "started", "header": header, "state": self.state.to_json(), "events": events}

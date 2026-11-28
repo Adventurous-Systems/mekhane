@@ -36,6 +36,7 @@ class CadcadRunner:
         seed: int = 0,
         inputs: InputsByStep | None = None,
         halt_on_violation: bool = False,
+        items: str | None = None,
     ) -> RunResult:
         return self.sweep(
             diagram,
@@ -45,6 +46,7 @@ class CadcadRunner:
             seed=seed,
             inputs=inputs,
             halt_on_violation=halt_on_violation,
+            items=items,
         )
 
     def sweep(
@@ -58,6 +60,7 @@ class CadcadRunner:
         seed: int = 0,
         inputs: InputsByStep | None = None,
         halt_on_violation: bool = False,
+        items: str | None = None,
     ) -> RunResult:
         """Every combination of ``grid``'s values, each run ``runs`` times with seeds ``seed`` up."""
         model = compile_blocks(
@@ -68,6 +71,7 @@ class CadcadRunner:
             grid=grid,
             inputs=inputs,
             halt_on_violation=halt_on_violation,
+            items=items,
         )
         return rebuild_result(model, self.raw(model, steps), backend=self.name)
 
@@ -98,9 +102,15 @@ class CadcadRunner:
         seed: int = 0,
         inputs: InputsByStep | None = None,
         halt_on_violation: bool = False,
+        items: str | None = None,
     ) -> Iterator[StepResult]:
         """cadCAD has no step-at-a-time interface, so the live view uses the native loop, which
         the equivalence tests hold to the same results."""
         return NativeRunner().stepper(
-            diagram, params=params, seed=seed, inputs=inputs, halt_on_violation=halt_on_violation
+            diagram,
+            params=params,
+            seed=seed,
+            inputs=inputs,
+            halt_on_violation=halt_on_violation,
+            items=items,
         )

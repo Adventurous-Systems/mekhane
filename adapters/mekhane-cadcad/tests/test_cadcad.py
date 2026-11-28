@@ -49,6 +49,7 @@ def test_conformance_diagrams_match_native(case: dict[str, Any]) -> None:
         "seed": case["seed"],
         "params": case.get("params") or None,
         "inputs": _inputs(case),
+        "items": case.get("items"),
     }
     assert (
         differences(
