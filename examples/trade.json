@@ -1,0 +1,23 @@
+{
+  "format": "mekhane-project",
+  "version": 1,
+  "title": "Token for credit",
+  "description": "Each step a trader swaps one of Alice's tokens for two of Bob's credits, atomically: both legs move or neither does. Bob runs out of credit first, and the trade stops.",
+  "diagram": {
+    "schema_version": "0.1",
+    "id": "trade",
+    "resolution": "mm",
+    "params": {},
+    "nodes": [
+      {"id": "alice", "kind": "pool", "initial": {"token": 10}},
+      {"id": "bob", "kind": "pool", "initial": {"credit": 9}},
+      {"id": "swap", "kind": "trader", "activation": "automatic", "legs": [
+        {"from": "alice", "to": "bob", "type": "token", "rate": "1"},
+        {"from": "bob", "to": "alice", "type": "credit", "rate": "2"}
+      ]},
+      {"id": "done", "kind": "end", "condition": "bob.credit < 2"}
+    ],
+    "connections": []
+  },
+  "layout": {"alice": {"x": 80, "y": 180}, "swap": {"x": 320, "y": 180}, "bob": {"x": 560, "y": 180}, "done": {"x": 320, "y": 340}}
+}

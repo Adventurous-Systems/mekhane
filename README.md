@@ -1,2 +1,75 @@
 # mekhane
-an ecosystem simulation engine.
+
+An ecosystem simulation engine: a Machinations-style engine in pure Python for architecture,
+engineering and construction. It simulates common-pool resources and token economies, and is planned to
+connect to TRACE and to Topologic tokenised digital twins. `mekhane` is a placeholder name [CONFIRM].
+Owner: Adventurous Systems Ltd.
+
+A diagram of pools, sources, drains, converters, gates, delays, traders, registers, end conditions and
+assertions is advanced one step at a time by a pure function, `step(diagram, state, inputs)`. Every
+random draw is a counter-based function of the seed, so the same diagram, seed and inputs always give a
+byte-identical trace.
+
+Status: phase 1 (core engine and native runner) and phase 3a (a thin service and a browser editor), as
+set out in [`docs/BUILD_PLAN.md`](docs/BUILD_PLAN.md). The semantics are a draft awaiting sign-off: see
+the decisions and open questions in sections 14 and 15 of [`docs/semantics.md`](docs/semantics.md).
+
+## Quick start
+
+Requires Python 3.11 or 3.12 and [uv](https://docs.astral.sh/uv/); Node 22 for the editor.
+
+```sh
+uv sync --all-extras
+uv run mekhane run examples/logo.json --steps 3     # pool p reads 7, 14, 28, 56
+uv run mekhane validate examples/commons.json
+uv run pytest -q
+```
+
+### The editor
+
+In two terminals:
+
+```sh
+uv run mekhane-service              # API on http://127.0.0.1:8000
+cd web && npm install && npm run dev # editor on http://localhost:5173
+```
+
+Open an example, press Step or Play, click interactive nodes, and watch the chart. `npm run build`
+produces `web/dist/`, which `mekhane-service` then serves itself on port 8000.
+
+### From Python
+
+```python
+from mekhane.runners import NativeRunner
+from mekhane.frames import to_frame   # needs the frames extra (pandas)
+
+result = NativeRunner().run(diagram, steps=50, seed=7)
+print(result.trace.hash)
+frame = to_frame(result)
+```
+
+## Command line
+
+| Command | Does |
+| --- | --- |
+| `mekhane validate FILE` | Checks a diagram (or an editor project file) and prints its hash, or lists every problem with its location. |
+| `mekhane run FILE --steps N --seed S [--param k=v] [--inputs FILE] [--runs R] [--out FILE]` | Runs it and writes the trace as JSON Lines; prints the trace hash. |
+| `mekhane schema` | Prints the diagram JSON Schema. |
+| `mekhane hash TRACE` | Prints the SHA-256 of a trace file. |
+
+## Layout
+
+| Path | What |
+| --- | --- |
+| `docs/PLAN.md` | Architecture, phases, acceptance tests. |
+| `docs/semantics.md` | The normative behaviour of the engine. |
+| `docs/BUILD_PLAN.md` | The build plan for the first engine and editor, and what follows. |
+| `src/mekhane/` | The core: `schema`, `semantics`, `trace`, `runners`, `frames`, `cli`. Depends on pydantic only. |
+| `src/mekhane_service/` | The stateless HTTP API (extra `service`). |
+| `web/` | The editor: React 18, Vite, `@xyflow/react`, zustand. |
+| `conformance/` | Conformance cases as data, with their format. |
+| `examples/` | Example diagrams as editor project files. |
+
+## Licence
+
+Not decided yet [CONFIRM]. Until it is, the repository carries no licence file.

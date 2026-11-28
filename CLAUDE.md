@@ -13,9 +13,11 @@ Read these before doing anything:
 
 ## Current scope
 
-Phases 0 and 1 of `docs/PLAN.md` only: schema, `step()`, native runner, trace, command line, conformance suite.
+Phases 0 and 1 of `docs/PLAN.md`: schema, `step()`, native runner, trace, command line, conformance suite.
 
-Do not start any of these: radCAD or cadCAD adapters, the service, the web editor, instance resources, components, policy nodes, hooks. If a task seems to need one, stop and say so.
+Plus phase 3a of `docs/BUILD_PLAN.md`, added at the owner's request on 28 November 2026: the thin stateless service in `src/mekhane_service/` and the editor in `web/`, limited to the lists in `docs/BUILD_PLAN.md` sections 4 G and 4 H.
+
+Do not start any of these: radCAD or cadCAD adapters, the rest of phase 3 (WebSocket stream, recordings, sharing, storage, sign-in), instance resources, components, policy nodes, hooks. If a task seems to need one, stop and say so.
 
 ## Source of truth
 
@@ -27,7 +29,7 @@ Do not start any of these: radCAD or cadCAD adapters, the service, the web edito
 ## Architecture rules
 
 1. `step()` is a pure function. No I/O, no globals, no wall clock, no use of the `random` module. All randomness comes from the counter-based draw function in `docs/semantics.md` section 9.
-2. Dependency direction is `schema <- semantics <- runners <- cli`. The core imports nothing from adapters, hooks, services or web code.
+2. Dependency direction is `schema <- semantics <- trace <- runners <- cli`. The core (`src/mekhane/`) imports nothing from adapters, hooks, services or web code; `src/mekhane_service/` imports the core, never the reverse.
 3. The only runtime dependency of the core is pydantic v2. pandas is an optional extra (`mekhane[frames]`). Ask before adding any other runtime dependency.
 4. State is JSON-serialisable. Amounts are non-negative integers. No floats anywhere in state or trace.
 5. Determinism: the same diagram, seed and inputs give a byte-identical trace. Never iterate over a set. Sort by id wherever order could leak in.
@@ -50,8 +52,9 @@ Do not start any of these: radCAD or cadCAD adapters, the service, the web edito
 - Tests: `uv run pytest -q`
 - Lint and format: `uv run ruff check . && uv run ruff format --check .`
 - Types: `uv run mypy --strict src`
+- Editor: `cd web && npm ci && npm run build`
 
-All three must pass before pushing.
+All of these must pass before pushing.
 
 ## Tests
 

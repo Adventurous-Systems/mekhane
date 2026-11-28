@@ -1,0 +1,31 @@
+{
+  "format": "mekhane-project",
+  "version": 1,
+  "title": "Demolition sorting",
+  "description": "Six units of material arrive each step and a deterministic gate deals them by weight: one to reuse, three to recycling, two to landfill. The reuse store holds at most 8, so later units sent there are lost.",
+  "diagram": {
+    "schema_version": "0.1",
+    "id": "sorting",
+    "resolution": "mm",
+    "params": {},
+    "nodes": [
+      {"id": "demolition", "kind": "source", "activation": "automatic"},
+      {"id": "sort", "kind": "gate", "distribution": "deterministic"},
+      {"id": "reuse", "kind": "pool", "max": 8},
+      {"id": "recycle", "kind": "pool"},
+      {"id": "landfill", "kind": "pool"},
+      {"id": "diverted", "kind": "register", "expression": "reuse + recycle"}
+    ],
+    "connections": [
+      {"id": "arrive", "kind": "resource", "from": "demolition", "to": "sort", "rate": "6"},
+      {"id": "to_reuse", "kind": "resource", "from": "sort", "to": "reuse", "rate": "1"},
+      {"id": "to_recycle", "kind": "resource", "from": "sort", "to": "recycle", "rate": "3"},
+      {"id": "to_landfill", "kind": "resource", "from": "sort", "to": "landfill", "rate": "2"}
+    ]
+  },
+  "layout": {
+    "demolition": {"x": 40, "y": 200}, "sort": {"x": 260, "y": 200},
+    "reuse": {"x": 500, "y": 60}, "recycle": {"x": 500, "y": 200}, "landfill": {"x": 500, "y": 340},
+    "diverted": {"x": 740, "y": 130}
+  }
+}

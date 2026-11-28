@@ -1,0 +1,31 @@
+{
+  "format": "mekhane-project",
+  "version": 1,
+  "title": "Timber to frames",
+  "description": "A forest supplies two logs a step. The mill turns three logs into one frame, which dries for two steps before it reaches the yard. Click the site drain to install a frame.",
+  "diagram": {
+    "schema_version": "0.1",
+    "id": "timber",
+    "resolution": "sorted",
+    "params": {},
+    "nodes": [
+      {"id": "forest", "kind": "source", "activation": "automatic"},
+      {"id": "logs", "kind": "pool"},
+      {"id": "mill", "kind": "converter", "activation": "automatic"},
+      {"id": "drying", "kind": "delay", "delay": "2"},
+      {"id": "yard", "kind": "pool", "max": 10},
+      {"id": "site", "kind": "drain", "activation": "interactive"}
+    ],
+    "connections": [
+      {"id": "fell", "kind": "resource", "from": "forest", "to": "logs", "type": "log", "rate": "2"},
+      {"id": "feed", "kind": "resource", "from": "logs", "to": "mill", "type": "log", "rate": "3"},
+      {"id": "cut", "kind": "resource", "from": "mill", "to": "drying", "type": "frame", "rate": "1"},
+      {"id": "dried", "kind": "resource", "from": "drying", "to": "yard", "type": "frame", "rate": "all"},
+      {"id": "install", "kind": "resource", "from": "yard", "to": "site", "type": "frame", "rate": "1"}
+    ]
+  },
+  "layout": {
+    "forest": {"x": 40, "y": 180}, "logs": {"x": 220, "y": 180}, "mill": {"x": 400, "y": 180},
+    "drying": {"x": 580, "y": 180}, "yard": {"x": 760, "y": 180}, "site": {"x": 940, "y": 180}
+  }
+}

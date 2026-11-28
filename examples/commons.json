@@ -1,0 +1,31 @@
+{
+  "format": "mekhane-project",
+  "version": 1,
+  "title": "Renewable commons",
+  "description": "A fish stock regrows by a fifth of itself each step, up to its capacity of 40. Two boats each catch $catch per step. Raise the catch to 5 and the stock collapses; the assertion flags when it drops below 5.",
+  "diagram": {
+    "schema_version": "0.1",
+    "id": "commons",
+    "resolution": "mm",
+    "params": {"catch": 3},
+    "nodes": [
+      {"id": "regrowth", "kind": "source", "activation": "automatic"},
+      {"id": "fish", "kind": "pool", "initial": {"_": 20}, "max": 40},
+      {"id": "boat_a", "kind": "pool", "activation": "automatic"},
+      {"id": "boat_b", "kind": "pool", "activation": "automatic"},
+      {"id": "landed", "kind": "register", "expression": "boat_a + boat_b"},
+      {"id": "safe_minimum", "kind": "assertion", "condition": "fish >= 5", "message": "fish stock is below the safe minimum of 5"},
+      {"id": "collapse", "kind": "end", "condition": "fish == 0"}
+    ],
+    "connections": [
+      {"id": "grow", "kind": "resource", "from": "regrowth", "to": "fish", "rate": "fish / 5"},
+      {"id": "catch_a", "kind": "resource", "from": "fish", "to": "boat_a", "rate": "$catch"},
+      {"id": "catch_b", "kind": "resource", "from": "fish", "to": "boat_b", "rate": "$catch"}
+    ]
+  },
+  "layout": {
+    "regrowth": {"x": 60, "y": 200}, "fish": {"x": 300, "y": 200},
+    "boat_a": {"x": 560, "y": 100}, "boat_b": {"x": 560, "y": 300},
+    "landed": {"x": 800, "y": 200}, "safe_minimum": {"x": 300, "y": 40}, "collapse": {"x": 300, "y": 360}
+  }
+}
