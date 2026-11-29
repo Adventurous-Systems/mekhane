@@ -97,6 +97,7 @@ converting exported videos to MP4 and GIF. It stores nothing: recordings live in
 | `conformance/` | Conformance cases as data, with their format. |
 | `examples/` | Example diagrams as editor project files. `grading` and `tokenise` use items (schema 0.2). |
 | `e2e/` | Browser tests of the editor, as plain Node scripts. |
+| `studies/` | Measured comparisons of design options, each with its harness, models and results. |
 
 ## Licence
 

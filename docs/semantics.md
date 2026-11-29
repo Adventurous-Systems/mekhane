@@ -804,4 +804,4 @@ Written from this text, in `conformance/cases/`, by an author who does not read 
 - References from items and nodes to Topologic cells, faces and vertices, and components (4.3).
 - Random choice of items; filters on gate outputs; inputs that name an item, such as a participant choosing which beam to release.
 - Filling a pool's initial items from an outside system through a `Source` hook (phase 5).
-- A way to list positions less often than every step (16.11), should recordings of large models need it.
+- A way to list positions less often than every step (16.11), should recordings of large models need it. `studies/d18` measures the options; the findings are in `docs/studies/d18-item-positions.md`.
