@@ -453,6 +453,13 @@ D18, which lists every item's position in every state event: about one id per it
 from those figures, not a measurement). Such recordings travel as files, not share links; a way to list
 positions less often is noted in semantics 16.17.
 
+The D18 study (`docs/studies/d18-item-positions.md`, 29 November 2026) measured the options. Listing
+only the initial positions, as first drafted, loses the order of items whenever a gate fills one pool
+through several connections, so the owner's choice avoided a real defect. The cost of D18 is in share
+links: with IFC ids, a year of daily steps stops fitting in a link at about 1,250 items. Recommended,
+for the owner's decision: keep D18, and let recordings and links carry only what arrived where,
+expanded losslessly on load (0.41 to 0.56 million characters at 5,000 items, within the limit).
+
 Not covered yet: the editor shows at most 200 items of a pool at once and has no search, and no model
 of real size has been loaded in the browser.
 
