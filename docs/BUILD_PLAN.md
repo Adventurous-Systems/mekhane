@@ -433,6 +433,29 @@ Effort figures are rough estimates from the scope, not a quote [CONFIRM].
 | **4.4 Libraries** | Component sets, each with an example and cases: **AEC life cycle** (in use, released, recovered, graded, listed, then reinstalled, downcycled or landfilled); **TRACE platform** (passport statuses, the off-chain order machine with its 72 h response and 48 h dispute windows, quality grading, inspector score; from `docs/research/20261128_trace_public_survey.md`); **token** (a fungible CircularBuildToken with mint, rewards, staking, slashing, vesting, treasury and fee splitting; items as non-fungible tokens); **commons and governance** (Ostrom's principles as switchable components; proposal, voting period, quorum, and the parameter change it makes). | Each component's rules have cases; each library has a failure-mode run with one principle or rule switched off | 1 to 1.5 |
 | **4.5 Reference scenarios** | PLAN's three: a reuse hub, a design commons, a building as a material bank, saved as projects. | All three run from saved diagrams in the editor and on all three backends (PLAN's phase 4 acceptance) | 0.5 |
 
+### Iteration 4.1: status
+
+Built on 28 November 2026, in the order above.
+
+| Step | State |
+| --- | --- |
+| Semantics | Done: `docs/semantics.md` section 16. Decisions D9 to D20 signed off; the detail written for the three alternatives the owner chose is in Q21 to Q27, and Q28 records the order in which a node goes through its connections. Q21 to Q28 are provisional. |
+| Schema | Done: version 0.2, with its line in `docs/schema-changelog.md`. A 0.1 diagram is still valid and keeps its hash. |
+| Cases | Done: 86 cases (`item-01` to `item-29`, `item-cons-01`, 56 invalid diagrams), written from the text by an author who did not read or run the engine. All 86 passed the first time they were run against the engine. |
+| Engine | Done: engine 0.2.0. The native runner, the block compiler, radCAD and cadCAD give the same events on every item case and on both item examples. Fingerprints written by engine 0.1.0 pin every 0.1 run (`tests/data/engine-0.1.0-fingerprints.json`), and `verify` accepts a recording whose header differs only in the engine version (D19). Property tests check identity conservation, and that a counted run gives the same amounts. |
+| Editor | Done: item types and attributes in the diagram settings; a pool's initial items as a count or a list; filter, order and set on connections and trader legs; the items a pool or delay holds at the step on show, with their attributes; item ids in the event list. `e2e/items.mjs` passes, and so do `e2e/smoke.mjs` and `e2e/phase3.mjs`. |
+| Sign-off | Open: Q21 to Q28. |
+
+Measured on the build machine, native runner, 100 steps: 500 items take 0.05 s and give a 0.5 MB trace;
+5,000 items take 0.35 s and give a 4.9 MB trace, against 0.03 MB counted. Nearly all of that is decision
+D18, which lists every item's position in every state event: about one id per item per step. With
+22-character IFC GlobalIds and a year of daily steps, 5,000 items come to roughly 45 MB (an estimate
+from those figures, not a measurement). Such recordings travel as files, not share links; a way to list
+positions less often is noted in semantics 16.17.
+
+Not covered yet: the editor shows at most 200 items of a pool at once and has no search, and no model
+of real size has been loaded in the browser.
+
 Questions to settle as each iteration's semantics are written, not before:
 
 - the order in which items leave a pool (by id, or first in first out);

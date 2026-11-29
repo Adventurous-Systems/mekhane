@@ -10,9 +10,12 @@ assertions is advanced one step at a time by a pure function, `step(diagram, sta
 random draw is a counter-based function of the seed, so the same diagram, seed and inputs always give a
 byte-identical trace.
 
-Status: phase 1 (core engine and native runner), phase 2 (radCAD and cadCAD backends) and phase 3a (a
-thin service and a browser editor), as set out in [`docs/BUILD_PLAN.md`](docs/BUILD_PLAN.md). The semantics are a draft awaiting sign-off: see
-the decisions and open questions in sections 14 and 15 of [`docs/semantics.md`](docs/semantics.md).
+Status: phases 1 to 3 are built (core engine and native runner; radCAD and cadCAD backends; a thin
+service and a browser editor with recordings, share links, replay and sweeps), and so is the first
+iteration of phase 4: items, resources that keep an identity and attributes as they move (schema 0.2).
+[`docs/BUILD_PLAN.md`](docs/BUILD_PLAN.md) has the plan and the state of each part. The semantics in
+[`docs/semantics.md`](docs/semantics.md) are normative: the owner signed off decisions D1 to D20 and
+open questions Q1 to Q20 on 28 November 2026; Q21 to Q28 are provisional until signed off.
 
 ## Quick start
 
@@ -22,6 +25,7 @@ Requires Python 3.11 or 3.12 and [uv](https://docs.astral.sh/uv/); Node 22 for t
 uv sync --all-extras
 uv run mekhane run examples/logo.json --steps 3     # pool p reads 7, 14, 28, 56
 uv run mekhane validate examples/commons.json
+uv run mekhane run examples/grading.json --steps 4  # four beams, each named in the trace
 uv run pytest -q
 ```
 
@@ -91,7 +95,8 @@ converting exported videos to MP4 and GIF. It stores nothing: recordings live in
 | `adapters/` | The radCAD and cadCAD backends, each its own package and environment. |
 | `web/` | The editor: React 18, Vite, `@xyflow/react`, zustand. |
 | `conformance/` | Conformance cases as data, with their format. |
-| `examples/` | Example diagrams as editor project files. |
+| `examples/` | Example diagrams as editor project files. `grading` and `tokenise` use items (schema 0.2). |
+| `e2e/` | Browser tests of the editor, as plain Node scripts. |
 
 ## Licence
 
