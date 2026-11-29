@@ -33,7 +33,7 @@ Do not start any of these before their iteration: server-side storage, accounts 
 
 - `docs/semantics.md` is normative. If code and the document disagree, the code is wrong.
 - If the document is ambiguous or looks wrong, do not guess. Add an entry under "Open questions" in `docs/semantics.md`, implement the most conservative behaviour, mark the code with `# SEMANTICS-OPEN: Q<n>`, and list it in the pull request description.
-- Decisions D1 to D20 and open questions Q1 to Q20 were signed off by the owner on 28 November 2026 (D9 to D20 are the items of schema 0.2, `docs/semantics.md` section 16). Do not change them unasked; a change needs the owner's agreement and matching conformance cases. Q21 to Q28, and any new open question, are provisional until signed off.
+- Decisions D1 to D20 and open questions Q1 to Q20 were signed off by the owner on 28 November 2026, and Q21 to Q28 on 29 November 2026 (D9 to D20 and Q21 to Q28 are the items of schema 0.2, `docs/semantics.md` section 16). Do not change them unasked; a change needs the owner's agreement and matching conformance cases. Any new open question is provisional until signed off.
 - Expected values in conformance cases are derived from the document by hand. Never generate an expected value by running the implementation and pasting its output.
 
 ## Architecture rules

@@ -15,7 +15,7 @@ service and a browser editor with recordings, share links, replay and sweeps), a
 iteration of phase 4: items, resources that keep an identity and attributes as they move (schema 0.2).
 [`docs/BUILD_PLAN.md`](docs/BUILD_PLAN.md) has the plan and the state of each part. The semantics in
 [`docs/semantics.md`](docs/semantics.md) are normative: the owner signed off decisions D1 to D20 and
-open questions Q1 to Q20 on 28 November 2026; Q21 to Q28 are provisional until signed off.
+open questions Q1 to Q28 on 28 and 29 November 2026.
 
 ## Quick start
 

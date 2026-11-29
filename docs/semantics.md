@@ -1,6 +1,6 @@
 # Engine semantics, v0.2
 
-Status: normative. Sections 1 to 15 define schema 0.1 and were signed off by the owner on 28 November 2026, together with decisions D1 to D8 (section 14) and the behaviour chosen for open questions Q1 to Q20 (section 15). Section 16 adds items for schema 0.2; the owner signed off its decisions D9 to D20 on the same day, choosing the alternative for D11, D13 and D18. The detail written for those three alternatives is recorded as open questions Q21 to Q27, which are provisional until signed off, as is Q28. Phase 0's reader test, two people predicting five cases from the text alone, is still to be run [CONFIRM].
+Status: normative. Sections 1 to 15 define schema 0.1 and were signed off by the owner on 28 November 2026, together with decisions D1 to D8 (section 14) and the behaviour chosen for open questions Q1 to Q20 (section 15). Section 16 adds items for schema 0.2; the owner signed off its decisions D9 to D20 on the same day, choosing the alternative for D11, D13 and D18. The detail written for those three alternatives is recorded as open questions Q21 to Q27, and Q28 records the order in which a node goes through its connections; the owner signed off all eight as written on 29 November 2026. Phase 0's reader test, two people predicting five cases from the text alone, is still to be run [CONFIRM].
 
 This document defines what one simulation step does. It is written so that two people can predict the outcome of a conformance case from the text alone. It follows the Micro-Machinations family of semantics where those are clear, and says so where it chooses differently. No compatibility with machinations.io is claimed.
 
@@ -417,7 +417,7 @@ D9 to D20 were put to the owner as a draft with one alternative each. For D11, D
 
 Sessions add entries here as `Q1`, `Q2`, with the section they concern and the conservative behaviour implemented. Code that depends on an entry is marked `# SEMANTICS-OPEN: Q<n>`.
 
-Q1 to Q20 were signed off by the owner on 28 November 2026: the behaviour in their last column is normative. A new entry is provisional until the owner signs it off.
+Q1 to Q20 were signed off by the owner on 28 November 2026, and Q21 to Q28 on 29 November 2026: the behaviour in their last column is normative. A new entry is provisional until the owner signs it off.
 
 Raised on 28 November 2026, while starting phase 1.
 
@@ -444,7 +444,7 @@ Raised on 28 November 2026, while starting phase 1.
 | Q19 | 7.3 | What does a fault in an activator condition do? | The condition evaluates to 0, so the target is disabled, and a `violation` names the activator connection. |
 | Q20 | 5 | Operator precedence is not stated, including whether unary minus binds tighter than `/`. | From loosest to tightest: `or`; `and`; `not`; comparison; `+` and `-`; `*`, `/` and `%`; unary `-`. Binary operators group from the left, so `2 - 3 - 4` is -5 and `-7 / 2` is `(-7) / 2`, which is -4. Raised by the conformance case author. |
 
-Raised on 28 November 2026, while writing section 16 after the sign-off of D9 to D20. The owner chose the alternative for D11, D13 and D18 from a one-line description; these entries record the detail filled in. Provisional until signed off.
+Raised on 28 November 2026, while writing section 16 after the sign-off of D9 to D20. The owner chose the alternative for D11, D13 and D18 from a one-line description; these entries record the detail filled in. Signed off by the owner, as written, on 29 November 2026.
 
 | Id | Section | Question | Conservative behaviour implemented |
 | --- | --- | --- | --- |
