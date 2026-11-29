@@ -1,8 +1,8 @@
 # mekhane
 
-An ecosystem simulation engine: a Machinations-style engine in pure Python for architecture,
+An ecosystem simulation engine in pure Python for architecture,
 engineering and construction. It simulates common-pool resources and token economies, and is planned to
-connect to TRACE and to Topologic tokenised digital twins. `mekhane` is a placeholder name [CONFIRM].
+connect to TRACE and to Topologic tokenised digital twins. `mekhane` is a a direct transliteration from the greek word μηχανή for engine.
 Owner: Adventurous Systems Ltd.
 
 A diagram of pools, sources, drains, converters, gates, delays, traders, registers, end conditions and
