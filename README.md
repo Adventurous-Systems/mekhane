@@ -2,7 +2,7 @@
 
 An ecosystem simulation engine in pure Python for architecture,
 engineering and construction. It simulates common-pool resources and token economies, and is planned to
-connect to TRACE and to Topologic tokenised digital twins. `mekhane` is a a direct transliteration from the greek word μηχανή for engine.
+connect to TRACE and to Topologic tokenised digital twins. `mekhane` is a direct transliteration of the Greek word μηχανή, engine.
 Owner: Adventurous Systems Ltd.
 
 A diagram of pools, sources, drains, converters, gates, delays, traders, registers, end conditions and

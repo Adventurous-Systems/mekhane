@@ -4,7 +4,7 @@ Standing instructions for Claude Code sessions in this repository.
 
 ## What this is
 
-`mekhane` [CONFIRM name] is a Machinations-style simulation engine in pure Python for architecture, engineering and construction. It simulates common-pool resources and token economies, and will connect to TRACE and to Topologic tokenised digital twins. Owner: Adventurous Systems Ltd.
+`mekhane`, from the Greek μηχανή (engine), is a Machinations-style simulation engine in pure Python for architecture, engineering and construction. It simulates common-pool resources and token economies, and will connect to TRACE and to Topologic tokenised digital twins. Owner: Adventurous Systems Ltd.
 
 Read these before doing anything:
 

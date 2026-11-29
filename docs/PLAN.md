@@ -2,7 +2,7 @@
 
 Exported from the planning doc on 28 November 2026. Author: Theo Dounas, Adventurous Systems Ltd.
 
-`mekhane` is a placeholder name [CONFIRM]. The normative behaviour of the engine is in `docs/semantics.md`; where the two files differ on behaviour, `docs/semantics.md` wins.
+`mekhane` is a transliteration of the Greek μηχανή, engine; the owner settled the name on 29 November 2026. The normative behaviour of the engine is in `docs/semantics.md`; where the two files differ on behaviour, `docs/semantics.md` wins.
 
 ## Summary
 
@@ -21,7 +21,7 @@ Three decisions are needed before code starts:
 
 - [x] Licence. Decided by the owner on 29 November 2026: the engine is Apache-2.0; the editor and the service are AGPL-3.0-or-later with a CLA and a commercial licence, as SpaceTope is; the documentation is CC BY 4.0. See `NOTICE`.
 - [ ] Whether the radCAD adapter ships as a separate package. Recommended, because radCAD is GPL-3.0.
-- [ ] A name. This plan uses `mekhane` as a placeholder [CONFIRM].
+- [x] A name: `mekhane`, from the Greek μηχανή, engine (the owner, 29 November 2026).
 
 Rough effort is 16 to 22 person-weeks to the end of the hooks phase. That is an estimate from the scope below, not a quote.
 
