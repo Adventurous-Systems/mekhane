@@ -239,7 +239,8 @@ Ordered; each item is a pull request or a small group of them.
 7. **Phase 4 libraries.** Components and instance pools, instance resources, units, then the token,
    commons and AEC libraries and the three reference scenarios.
 8. **Phase 5 hooks.** TRACE source and Hardhat replay, Topologic source and event sink, SpaceTope demand
-   schedule.
+   schedule. Since 29 November 2026 the component libraries and the hooks are developed in a private
+   repository.
 9. **AFlow node pack**, if chosen: the editor's node components already use AFlow's stack.
 
 ## 7. Risks for this slice
@@ -284,15 +285,15 @@ All six checks of section 2 pass.
 
 ### Phase 5 groundwork
 
-`mekhane.hooks` defines the `Source` and `Sink` protocols and their entry-point groups. Surveys of
-TRACE-public and CryptoTwin1 are in `docs/research/`. The simulations themselves wait for the owner's
-go-ahead after phase 2, ideally once phase 4's instance resources exist.
+`mekhane.hooks` defines the `Source` and `Sink` protocols and their entry-point groups. The surveys of
+TRACE-public and CryptoTwin1, and the phase 5 plan, moved to a private repository on 29 November 2026.
 
 ### Next, in order
 
 1. Phase 3, editor first (section 9), at the owner's request on 28 November 2026.
 2. The sign-off pass on D1 to D8 and Q1 to Q20, and phase 0's reader test [CONFIRM who].
-3. Phase 4; then the TRACE and CryptoTwin simulations, as the owner chooses.
+3. Phase 4; then the TRACE and CryptoTwin simulations, as the owner chooses (since 29 November 2026 in a
+   private repository).
 
 ## 9. Phase 3: record, share, replay, export (editor first)
 
@@ -412,8 +413,8 @@ bolted on (`docs/ethics/session-logging.md`).
 ## 10. Phase 4: libraries, in iterations
 
 Planned on 28 November 2026. Phase 4 is built in five iterations, ordered by what the phase 5 scenarios
-need (section 11). Scenario 1 follows individual components from building A into building B, so
-per-item records come first.
+need (section 11). Those follow individual components from one building to another, so per-item records
+come first. Iteration 4.4 and phase 5 are developed in a private repository from 29 November 2026.
 
 Every iteration is a vertical slice, done in this order:
 
@@ -434,8 +435,8 @@ Effort figures are rough estimates from the scope, not a quote [CONFIRM].
 | **4.1 Per-item records** (schema 0.2) | Resource types declared with typed attributes, for example a beam with `guid`, `ifc_type`, `grade` (A to D), `mass_g`, `carbon_g`, `token_id`, `building`, `topology_ref`. Pools of such types hold individual items, not counts. Flows move items in a stated order. A connection may filter on attributes. Flow events name the items moved. A counted mode runs a diagram without filters as amounts. Semantics: `docs/semantics.md` section 16, decisions D9 to D20 signed off on 28 November 2026 (the alternative chosen for D11, D13 and D18), and Q21 to Q28 on 29 November 2026. | Conformance cases for moving, filtering and ordering items; identity is conserved (no item duplicated, every item lost or destroyed is named); counted mode gives the same amounts for diagrams without filters, and refuses diagrams with them; all three backends match | 1 to 1.5 person-weeks |
 | **4.2 Units and conservation** | Units on resource types and attributes (count, g, m³ as mm³, gCO2e), integers in the smallest unit. Sums over a pool's items, such as total mass. A converter can declare that a quantity is conserved and raise a violation when it is not. A payment whose amount is read from the items that moved, such as paying each item's price or face value, so that money can follow an item. | Mass-balance cases; a converter that loses mass raises a violation | 0.5 |
 | **4.3 Components** | A component type is a sub-diagram with in and out ports, instantiated many times with namespaced ids (`a.storage`, `b.storage`), flattened before running so `step()` does not change. Nodes and items may carry a reference to a Topologic cell, face or vertex. In the editor, a component collapses to one node and opens into its sub-diagram. | A two-building diagram built from one component type gives the same trace as the same diagram written out by hand | 1 |
-| **4.4 Libraries** | Component sets, each with an example and cases: **AEC life cycle** (in use, released, recovered, graded, listed, then reinstalled, downcycled or landfilled); **TRACE platform** (passport statuses, the off-chain order machine with its 72 h response and 48 h dispute windows, quality grading, inspector score; from `docs/research/20261128_trace_public_survey.md`); **token** (a fungible CircularBuildToken with mint, rewards, staking, slashing, vesting, treasury and fee splitting; items as non-fungible tokens); **commons and governance** (Ostrom's principles as switchable components; proposal, voting period, quorum, and the parameter change it makes). | Each component's rules have cases; each library has a failure-mode run with one principle or rule switched off | 1 to 1.5 |
-| **4.5 Reference scenarios** | PLAN's three: a reuse hub, a design commons, a building as a material bank, saved as projects. | All three run from saved diagrams in the editor and on all three backends (PLAN's phase 4 acceptance) | 0.5 |
+| **4.4 Libraries** | Developed in a private repository from 29 November 2026 (the owner's decision): the AEC, TRACE, token, and commons and governance component sets, built on the public engine. | In the private repository | |
+| **4.5 Reference scenarios** | PLAN's three: a reuse hub, a design commons, a building as a material bank, saved as projects. Built from the public node kinds; any that needs the 4.4 libraries moves to the private repository with them [CONFIRM with the owner]. | All three run from saved diagrams in the editor and on all three backends (PLAN's phase 4 acceptance) | 0.5 |
 
 ### Iteration 4.1: status
 
@@ -472,62 +473,12 @@ Questions to settle as each iteration's semantics are written, not before:
 - the order in which items leave a pool (by id, or first in first out);
 - how a converter or grading step changes an item's attributes while keeping its identity;
 - string and enumerated attributes in the integer-only expression language;
-- the integer units of mass, volume and carbon;
-- integer pricing for a bonding curve.
+- the integer units of mass, volume and carbon.
 
-## 11. Phase 5: the owner's two scenarios
+## 11. Phase 5: in a private repository
 
-Set by the owner on 28 November 2026. Both join IFC, Topologic, CryptoTwin and TRACE through mekhane. The
-surveys in `docs/research/` hold what each system offers today.
-
-### Scenario 1: building A to building B
-
-Building A is disassembled; its components become tokens, pass through TRACE, and are built into
-building B.
-
-```
-IFC model A -> CryptoTwin: Topologic graph, one token per component
-            -> disassembly (AEC life cycle; order from adjacency)
-            -> TRACE: passport, listing, order, quality grade, completion, token rewards
-            -> matching against building B's IFC model -> assembly of B
-```
-
-| Id | Work | Notes |
-| --- | --- | --- |
-| 5.1 | **CryptoTwin source:** a separate package with its own environment (TopologicPy, IfcOpenShell, Kuzu). It reads an IFC file or a CryptoTwin graph and gives one item per element, with its type, GUID, storey, position, neighbours and token id, plus a GLB per element for the 3D view. | CryptoTwin's graph carries no material, mass or carbon. These come from an assumptions table per IFC type [CONFIRM the source, for example the ICE database]. CryptoTwin is AGPL-3.0, so a package that imports its code is AGPL-bound. |
-| 5.2 | **Disassembly order** from undirected adjacency | Open decision in PLAN. A proposal for sign-off: top down by storey and elevation, then by type (windows and doors, walls, slabs, beams, columns) [CONFIRM]. |
-| 5.3 | **TRACE model, source and sink:** passports from items; a source that starts a run from a TRACE snapshot (the REST shapes in the survey); a sink that emits TRACE-shaped events such as `PassportStatusChanged` | The time step must suit TRACE's 72 h and 48 h windows, for example one step per hour or per day [CONFIRM]. |
-| 5.4 | **Matching into B:** B's IFC elements become demand slots; recovered items fill them under a rule; unmatched slots take new material, counted for carbon | The rule, for example same IFC type, dimensions within a tolerance and grade at least B [CONFIRM]. |
-| 5.5 | **Run and view:** a 3D panel in the editor (Three.js through `@react-three/fiber`, as in SpaceTope) that colours each element by its state at the replayed step, A and B side by side, beside the TRACE and token charts; a CryptoTwin-shaped sink (`ConstructionStatusUpdated`, `ComponentVerified`) | Needs 4.1, 4.3 and the AEC, TRACE and token libraries of 4.4. |
-
-Acceptance: from two IFC files, a recorded run accounts for every component of A as reinstalled in B,
-downcycled or landfilled. TRACE passport events and token rewards match the run. `mekhane verify`
-passes, and the replay shows A coming apart and B going up.
-
-Data: two openly licensed IFC models, chosen on 28 November 2026 and described in
-`examples/ifc/README.md`. Building A, the donor, is Esplan's "Maleva 18" apartment block (IFC2X3,
-CC BY 4.0), which carries a weight and volume for most components. Building B, the receiver, is RWTH
-Aachen's DigitalHub (IFC4, MIT). `examples/ifc/fetch.sh` downloads both and checks their SHA-256. The
-Duplex that CryptoTwin ships is CC BY 4.0 as republished by buildingSMART and is the fallback receiver.
-
-### Scenario 2: a neighbourhood's circular economy
-
-Several buildings form a small circular economy through IFC, Topologic, CryptoTwin and TRACE. It tests
-TRACE's token economy and its governance, and shows the buildings' assembly and disassembly together
-with the token economy.
-
-| Id | Work | Notes |
-| --- | --- | --- |
-| 5.6 | **Neighbourhood builder:** buildings as components (4.3), each with its own construction and demolition timeline, connected through one or more reuse hubs and the TRACE marketplace; SpaceTope options can supply new buildings' demand, as PLAN describes | Which and how many buildings [CONFIRM] |
-| 5.7 | **Token and governance economy:** CircularBuildToken supply, rewards (TRACE's proposed values: 10 per passport, 5 per quality report, 2 per completed transaction, 50 per hub referral), staking for quality and slashing on disputes, treasury; governance proposals (100 tokens to propose, 7-day voting, 10 % quorum) that change reward rates or stake sizes through registers | These values are proposals that TRACE exports but does not use yet. Actors start as scripted or random; Mesa or LLM agents as policy nodes are a later choice [CONFIRM]. |
-| 5.8 | **Neighbourhood view and sweeps:** a map of the buildings, each coloured by assembly and disassembly progress, beside dashboards of token balances, stakes, treasury and proposals; radCAD sweeps over governance parameters | Builds on the 3D panel of 5.5 |
-
-Acceptance: a saved neighbourhood scenario runs over its timeline. A radCAD sweep over at least one
-governance parameter shows its effect on the reuse rate and on how tokens are distributed. The replay
-shows assembly, disassembly and the token economy together.
-
-### Order
-
-Phase 4's iterations 4.1 to 4.4 come first. Within phase 5: 5.1 and 5.3 can start alongside 4.4, since they
-only read outside systems. Then 5.2, 5.4 and 5.5, which complete scenario 1, then 5.6 to 5.8 for
-scenario 2. The AFlow connection comes after scenario 1, as the owner noted.
+Phase 5, the owner's scenarios, is developed in a private repository from 29 November 2026, together
+with the component libraries of iteration 4.4 (the owner's decision). This repository builds the engine
+features they rely on: items with attributes and identity (4.1), units and conservation (4.2),
+components and topology references (4.3), the `Source` and `Sink` protocols in `mekhane.hooks`,
+recordings, and the editor.

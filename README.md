@@ -98,6 +98,7 @@ converting exported videos to MP4 and GIF. It stores nothing: recordings live in
 | `examples/` | Example diagrams as editor project files. `grading` and `tokenise` use items (schema 0.2). |
 | `e2e/` | Browser tests of the editor, as plain Node scripts. |
 | `studies/` | Measured comparisons of design options, each with its harness, models and results. |
+| `to-private/` | Material for phase 4.4 and phase 5, staged to move to a private repository. Not licensed. |
 
 ## Licence
 

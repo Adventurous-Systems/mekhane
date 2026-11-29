@@ -1,6 +1,6 @@
 # IFC models for the phase 5 examples
 
-Two openly licensed building models for scenario 1 of `docs/BUILD_PLAN.md` section 11: building A is
+Two openly licensed building models for scenario 1 of `docs/phase-5-scenarios.md`: building A is
 disassembled, its components pass through TRACE, and they are matched into building B.
 
 The files are not kept in this repository. `./fetch.sh` downloads both from pinned commits into
