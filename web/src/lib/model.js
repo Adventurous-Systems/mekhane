@@ -4,7 +4,13 @@
 // field that kind accepts, with defaults filled in, so the inspector never has to guess. The
 // serialiser writes the schema form and leaves out optional fields that sit at their default.
 
-export const SCHEMA_VERSION = '0.1';
+// The newest schema version the editor writes. A diagram that uses no items is still written as 0.1,
+// so that its hash, and with it every recording made of it, stays what it was (semantics D19).
+export const SCHEMA_VERSION = '0.2';
+export const SCHEMA_VERSIONS = ['0.1', '0.2'];
+export const ATTR_TYPES = ['int', 'enum', 'string'];
+export const ITEMS_MODES = ['tracked', 'counted'];
+export const ITEM_ID_RE = /^[A-Za-z0-9_$.-]{1,64}$/;
 
 export const NODE_KINDS = [
   'pool', 'source', 'drain', 'converter', 'gate', 'delay', 'trader', 'register', 'end', 'assertion',
@@ -58,6 +64,11 @@ export function nextId(prefix, taken) {
   }
 }
 
+// What a connection or trader leg of an item type may add (semantics 16.5, 16.7): which items it
+// takes, in what order, and the attributes it sets on them. `order` holds {by, dir}; `set` holds
+// {attr, value}, the value as typed.
+const NO_SELECTION = { filter: '', order: [], set: [] };
+
 /** Default data for a node added from the palette. `pools` lets a new trader start with real legs. */
 export function defaultNodeData(kind, pools = []) {
   switch (kind) {
@@ -71,7 +82,10 @@ export function defaultNodeData(kind, pools = []) {
       const [a = '', b = ''] = pools;
       return {
         activation: 'passive',
-        legs: [{ from: a, to: b, type: '_', rate: '1' }, { from: b, to: a, type: '_', rate: '1' }],
+        legs: [
+          { from: a, to: b, type: '_', rate: '1', ...NO_SELECTION },
+          { from: b, to: a, type: '_', rate: '1', ...NO_SELECTION },
+        ],
       };
     }
     case 'register': return { regMode: 'computed', expression: '0', initial: 0 };
@@ -82,7 +96,7 @@ export function defaultNodeData(kind, pools = []) {
 }
 
 export function defaultConnectionData(kind, fromKind) {
-  if (kind === 'resource') return { kind, type: '_', rate: fromKind === 'delay' ? 'all' : '1' };
+  if (kind === 'resource') return { kind, type: '_', rate: fromKind === 'delay' ? 'all' : '1', ...NO_SELECTION };
   if (kind === 'activator') return { kind, condition: '1' };
   return { kind: 'trigger' };
 }
@@ -93,13 +107,73 @@ function putActivation(out, d) {
   if (d.activation && d.activation !== 'passive') out.activation = d.activation;
 }
 
-function rowsToObject(rows) {
+const INT_TEXT = /^-?\d+$/;
+const asValue = (v) => (typeof v === 'string' && INT_TEXT.test(v.trim()) ? parseInt(v, 10) : v);
+
+/** An item's attributes as the schema wants them: blanks left out, whole numbers as numbers. */
+function cleanAttrs(attrs, itemType) {
+  const out = {};
+  for (const [name, value] of Object.entries(attrs || {})) {
+    if (value === '' || value == null) continue;
+    const decl = itemType?.attributes.find((a) => a.name === name);
+    out[name] = !decl || decl.type === 'int' ? asValue(value) : String(value);
+  }
+  return out;
+}
+
+function rowsToObject(rows, types = []) {
   const obj = {};
-  for (const r of rows) obj[r.type] = (obj[r.type] || 0) + r.amount;
+  for (const r of rows) {
+    if (Array.isArray(r.items)) {
+      const itemType = types.find((t) => t.name === r.type && t.kind === 'item');
+      obj[r.type] = r.items.map((it) => ({ id: it.id, attrs: cleanAttrs(it.attrs, itemType) }));
+    } else if (!Array.isArray(obj[r.type])) {
+      obj[r.type] = (obj[r.type] || 0) + r.amount;
+    }
+  }
   return obj;
 }
 
-export function serialiseNode(n) {
+/** Add `filter`, `order` and `set` to a serialised connection or leg, where they are used. */
+function putSelection(out, d) {
+  if (d.filter && d.filter.trim()) out.filter = d.filter;
+  if (d.order?.length) out.order = d.order.map((k) => (k.dir === 'desc' ? { by: k.by, dir: 'desc' } : { by: k.by }));
+  if (d.set?.length) {
+    out.set = {};
+    for (const { attr, value } of d.set) out.set[attr] = String(value ?? '');
+  }
+  return out;
+}
+
+const selects = (d) => !!(d.filter && d.filter.trim()) || !!d.order?.length || !!d.set?.length;
+
+export function serialiseTypes(types) {
+  const out = {};
+  for (const t of types) {
+    if (t.kind === 'fungible') { out[t.name] = { kind: 'fungible' }; continue; }
+    const attributes = {};
+    for (const a of t.attributes) {
+      const decl = { type: a.type };
+      if (a.type === 'enum') decl.values = splitValues(a.values);
+      if (a.default !== '' && a.default != null) decl.default = a.type === 'int' ? asValue(a.default) : String(a.default);
+      attributes[a.name] = decl;
+    }
+    out[t.name] = { kind: 'item', attributes };
+  }
+  return out;
+}
+
+export const splitValues = (text) => String(text || '').split(',').map((v) => v.trim()).filter(Boolean);
+
+/** Does the diagram use anything that schema 0.1 does not have? */
+export function usesItems({ types = [], itemsMode = 'tracked', nodes, edges }) {
+  return types.length > 0 || itemsMode !== 'tracked'
+    || edges.some((e) => e.data.kind === 'resource' && selects(e.data))
+    || nodes.some((n) => (n.type === 'pool' && n.data.initial.some((r) => Array.isArray(r.items)))
+      || (n.type === 'trader' && n.data.legs.some(selects)));
+}
+
+export function serialiseNode(n, types = []) {
   const d = n.data;
   const out = { id: n.id, kind: n.type };
   switch (n.type) {
@@ -107,7 +181,7 @@ export function serialiseNode(n) {
       putActivation(out, d);
       if (d.mode !== 'pull') out.mode = d.mode;
       if (d.how !== 'any') out.how = d.how;
-      out.initial = rowsToObject(d.initial);
+      out.initial = rowsToObject(d.initial, types);
       if (d.max != null) out.max = d.max;
       break;
     case 'source':
@@ -130,7 +204,7 @@ export function serialiseNode(n) {
       break;
     case 'trader':
       putActivation(out, d);
-      out.legs = d.legs.map((l) => ({ from: l.from, to: l.to, type: l.type, rate: l.rate }));
+      out.legs = d.legs.map((l) => putSelection({ from: l.from, to: l.to, type: l.type, rate: l.rate }, l));
       break;
     case 'register':
       if (d.regMode === 'interactive') {
@@ -159,6 +233,7 @@ export function serialiseEdge(e) {
   if (d.kind === 'resource') {
     if (d.type && d.type !== '_') out.type = d.type;
     out.rate = d.rate;
+    putSelection(out, d);
   } else if (d.kind === 'activator') {
     out.condition = d.condition;
   }
@@ -166,17 +241,17 @@ export function serialiseEdge(e) {
 }
 
 /** The diagram exactly as the schema defines it. */
-export function serialiseDiagram({ diagramId, resolution, params, nodes, edges }) {
+export function serialiseDiagram(s) {
+  const { diagramId, resolution, params, nodes, edges, types = [], itemsMode = 'tracked' } = s;
   const p = {};
   for (const { name, value } of params) p[name] = value;
-  return {
-    schema_version: SCHEMA_VERSION,
-    id: diagramId,
-    resolution,
-    params: p,
-    nodes: nodes.map(serialiseNode),
-    connections: edges.map(serialiseEdge),
-  };
+  const v2 = s.schemaVersion === '0.2' || usesItems(s);
+  const out = { schema_version: v2 ? '0.2' : '0.1', id: diagramId, resolution, params: p };
+  if (v2 && types.length) out.types = serialiseTypes(types);
+  if (v2 && itemsMode !== 'tracked') out.items = itemsMode;
+  out.nodes = nodes.map((n) => serialiseNode(n, types));
+  out.connections = edges.map(serialiseEdge);
+  return out;
 }
 
 /** The project file. Extra top-level keys read from an imported project (a title, say) are kept. */
@@ -205,6 +280,29 @@ const pick = (v, allowed, dflt) => (allowed.includes(v) ? v : dflt);
 const str = (v, dflt) => (v === undefined || v === null ? dflt : String(v));
 const int = (v, dflt) => (Number.isInteger(v) ? v : dflt);
 
+function importSelection(raw) {
+  return {
+    filter: str(raw?.filter, ''),
+    order: (Array.isArray(raw?.order) ? raw.order : []).map((k) => ({ by: str(k?.by, ''), dir: k?.dir === 'desc' ? 'desc' : 'asc' })),
+    set: Object.entries(raw?.set && typeof raw.set === 'object' ? raw.set : {}).map(([attr, value]) => ({ attr, value: String(value) })),
+  };
+}
+
+function importTypes(raw) {
+  if (!raw || typeof raw !== 'object') return [];
+  return Object.entries(raw).map(([name, decl]) => {
+    if (decl?.kind !== 'item') return { name, kind: 'fungible', attributes: [] };
+    const attributes = Object.entries(decl.attributes && typeof decl.attributes === 'object' ? decl.attributes : {})
+      .map(([attr, a]) => ({
+        name: attr,
+        type: pick(a?.type, ATTR_TYPES, 'int'),
+        values: Array.isArray(a?.values) ? a.values.join(', ') : '',
+        default: a?.default === undefined || a?.default === null ? '' : String(a.default),
+      }));
+    return { name, kind: 'item', attributes };
+  });
+}
+
 function importNodeData(raw, notes) {
   const kind = raw.kind;
   const d = defaultNodeData(kind);
@@ -227,7 +325,13 @@ function importNodeData(raw, notes) {
   switch (kind) {
     case 'pool': {
       const init = raw.initial && typeof raw.initial === 'object' ? raw.initial : {};
-      d.initial = Object.entries(init).map(([type, amount]) => ({ type, amount: int(amount, 0) }));
+      d.initial = Object.entries(init).map(([type, held]) => (Array.isArray(held)
+        ? {
+          type,
+          amount: held.length,
+          items: held.map((it) => ({ id: str(it?.id, ''), attrs: { ...(it?.attrs && typeof it.attrs === 'object' ? it.attrs : {}) } })),
+        }
+        : { type, amount: int(held, 0) }));
       d.max = Number.isInteger(raw.max) ? raw.max : null;
       break;
     }
@@ -237,7 +341,7 @@ function importNodeData(raw, notes) {
       const legs = Array.isArray(raw.legs) ? raw.legs : [];
       d.legs = [0, 1].map((i) => ({
         from: str(legs[i]?.from, ''), to: str(legs[i]?.to, ''),
-        type: str(legs[i]?.type, '_'), rate: str(legs[i]?.rate, '1'),
+        type: str(legs[i]?.type, '_'), rate: str(legs[i]?.rate, '1'), ...importSelection(legs[i]),
       }));
       if (legs.length !== 2) notes.push(`Trader ${raw.id}: expected two legs, found ${legs.length}.`);
       break;
@@ -253,7 +357,7 @@ function importNodeData(raw, notes) {
 }
 
 function importEdgeData(raw) {
-  if (raw.kind === 'resource') return { kind: 'resource', type: str(raw.type, '_'), rate: str(raw.rate, '1') };
+  if (raw.kind === 'resource') return { kind: 'resource', type: str(raw.type, '_'), rate: str(raw.rate, '1'), ...importSelection(raw) };
   if (raw.kind === 'activator') return { kind: 'activator', condition: str(raw.condition, '1') };
   return { kind: 'trigger' };
 }
@@ -277,8 +381,8 @@ export function importProject(input) {
     throw new Error('Neither a mekhane project file nor a diagram: no "nodes" list found.');
   }
   const notes = [];
-  if (diagram.schema_version !== undefined && diagram.schema_version !== SCHEMA_VERSION) {
-    notes.push(`The diagram declares schema version ${diagram.schema_version}; this editor writes ${SCHEMA_VERSION}.`);
+  if (diagram.schema_version !== undefined && !SCHEMA_VERSIONS.includes(diagram.schema_version)) {
+    notes.push(`The diagram declares schema version ${diagram.schema_version}; this editor reads ${SCHEMA_VERSIONS.join(' and ')}.`);
   }
   const nodes = [];
   for (const raw of diagram.nodes) {
@@ -316,6 +420,9 @@ export function importProject(input) {
   return {
     diagramId: String(diagram.id ?? 'untitled'),
     resolution: pick(diagram.resolution, RESOLUTIONS, 'mm'),
+    schemaVersion: diagram.schema_version === '0.2' ? '0.2' : '0.1',
+    types: importTypes(diagram.types),
+    itemsMode: pick(diagram.items, ITEMS_MODES, 'tracked'),
     params,
     nodes,
     edges: kept,
@@ -427,8 +534,11 @@ export function poolTotal(amounts) {
 }
 
 export function initialTotal(node) {
-  return node.data.initial.reduce((a, r) => a + r.amount, 0);
+  return node.data.initial.reduce((a, r) => a + (Array.isArray(r.items) ? r.items.length : r.amount), 0);
 }
+
+/** The declared item type of that name, or undefined: a type that is not declared is fungible. */
+export const itemTypeOf = (types, name) => (types || []).find((t) => t.name === name && t.kind === 'item');
 
 export function isInteractive(node) {
   return node && node.type !== 'register' && HAS_ACTIVATION.has(node.type) && node.data.activation === 'interactive';

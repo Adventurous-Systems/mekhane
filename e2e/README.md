@@ -1,12 +1,18 @@
 # End-to-end tests
 
-Two plain Node scripts, not Playwright Test suites, that drive the editor in a headless Chromium:
+Three plain Node scripts, not Playwright Test suites, that drive the editor in a headless Chromium:
 
 - `smoke.mjs` opens the logo example from the Examples menu, presses Step three times, and checks
   that pool `p` reads 56 and that the chart has four points (the browser check of
   `docs/BUILD_PLAN.md` section 2, item 5).
 - `phase3.mjs` is the phase 3 acceptance test (`docs/BUILD_PLAN.md` section 9, work item P3-E),
   described below.
+- `items.mjs` checks items in the editor (`docs/BUILD_PLAN.md` section 10, iteration 4.1). It opens
+  the two worked examples of `docs/semantics.md` section 16.15 and checks, step by step, which beams
+  each pool holds and what a beam becomes as a token, as the text derives by hand. It then widens a
+  filter, checks that a filter misusing text is reported, adds an item to a pool, imports a trader
+  whose leg picks items, and checks that saved projects keep their diagram hash, with a diagram without items still saved as schema 0.1. It
+  asks the service for the hashes, at `MEKHANE_API_URL` (default `http://localhost:8000`).
 
 ## What they need
 
@@ -38,6 +44,7 @@ Then, in a third terminal:
 ```sh
 node e2e/smoke.mjs
 node e2e/phase3.mjs
+node e2e/items.mjs
 ```
 
 Each prints its steps and ends with `PASS`, exiting 0. On failure it prints `FAIL` with the reason,
@@ -93,6 +100,12 @@ without breaking them.
 
 - `smoke.mjs`: `examples`, `example-logo`, `step`, `run-status` (with `data-step`), `node-p-amount`,
   `chart` (with `data-points`), `service-status`.
+- `items.mjs`: `examples`, `example-grading`, `example-tokenise`, `example-logo`, `export`, `step`,
+  `run-status`, `scrubber`, `node-<id>`, `node-<id>-amount`, `edge-sell-label`, `type-beam`,
+  `type-0-attr-0-name`, `type-0-attr-0-values`, `held-<id>` (with `data-count`) and its `held-item`
+  rows, `tab-events`, `events`, `event`, `tab-errors`, `errors`, `validation`, `selection-filter`,
+  `add-item-beam`, `initial-item-<n>-id`, `initial-item-<n>-<attribute>`, `import-file`,
+  `leg-<n>-selection-filter`, `leg-<n>-selection-order-<k>-dir`, `leg-<n>-selection-set-<k>-value`.
 - `phase3.mjs`: `service-status`, `palette-source`, `palette-pool`, `palette-end`, `inspector-id`,
   `inspector-activation`, `pool-initial-0-amount`, `inspector-max`, `inspector-condition`,
   `inspector-rate`, `node-<id>` (and its handles), `edge-<id>-label`, `canvas`, `diagram-id`,

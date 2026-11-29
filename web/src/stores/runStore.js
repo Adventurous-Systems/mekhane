@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { api, ApiError, normaliseErrors } from '../lib/api';
 import { openLive } from '../lib/live';
 import { activityOf } from '../lib/activity';
+import { itemFields } from '../lib/recording';
 import useDiagramStore, { currentDiagram } from './diagramStore';
 import useServiceStore from './serviceStore';
 import useSessionStore from './sessionStore';
@@ -15,6 +16,7 @@ const stateEntry = (ev, fallbackStep, fallbackState) => ({
   step: ev ? ev.step : fallbackStep,
   amounts: (ev ? ev.amounts : fallbackState?.amounts) || {},
   registers: (ev ? ev.registers : fallbackState?.registers) || {},
+  ...itemFields(ev),
 });
 
 /** What the canvas shows: the state at the scrubber position and what moved in that step. */
@@ -28,7 +30,7 @@ function withDisplay(s) {
   return {
     ...s,
     display: {
-      index, step: h.step, amounts: h.amounts, registers: h.registers, flows, fired, events,
+      index, step: h.step, amounts: h.amounts, registers: h.registers, held: h.held, queued: h.queued, flows, fired, events,
       latest: index === s.history.length - 1,
     },
   };

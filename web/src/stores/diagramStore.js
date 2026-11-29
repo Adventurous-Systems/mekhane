@@ -6,7 +6,11 @@ import { locateAll } from '../lib/errors';
 import useServiceStore from './serviceStore';
 import useSessionStore from './sessionStore';
 
-const EMPTY = { diagramId: 'untitled', resolution: 'mm', params: [], nodes: [], edges: [], extras: {} };
+const EMPTY = {
+  diagramId: 'untitled', resolution: 'mm', params: [], nodes: [], edges: [], extras: {},
+  // Schema 0.2 (semantics section 16): declared resource types, and whether items are followed.
+  schemaVersion: '0.1', types: [], itemsMode: 'tracked',
+};
 
 const deselect = (x) => (x.selected ? { ...x, selected: false } : x);
 const selectOnly = (list, id) => list.map((x) => (x.id === id ? (x.selected ? x : { ...x, selected: true }) : deselect(x)));
@@ -150,6 +154,8 @@ const useDiagramStore = create((set, get) => {
       return null;
     },
     setResolution: (resolution) => commit({ resolution }),
+    setTypes: (types) => commit({ types }),
+    setItemsMode: (itemsMode) => commit({ itemsMode }),
     addParam: () => commit((s) => ({ params: [...s.params, { name: M.nextId('param', M.takenIds(s)), value: 0 }] })),
     renameParam: (index, name) => {
       const s = get();

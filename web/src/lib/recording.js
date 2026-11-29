@@ -7,6 +7,17 @@ export const RECORDING_FORMAT = 'mekhane-recording';
 export const isRecording = (obj) => !!obj && typeof obj === 'object' && obj.format === RECORDING_FORMAT;
 
 /**
+ * What a `state` event of a run that follows items adds to a history entry (semantics 16.11): where
+ * every item is, and in the initial event the items' full records. Nothing for any other run.
+ */
+export function itemFields(e) {
+  if (!e || e.held === undefined) return {};
+  const out = { held: e.held || {}, queued: e.queued || {} };
+  if (e.items !== undefined) out.items = e.items;
+  return out;
+}
+
+/**
  * Read a JSON Lines trace: the header first, then events. `state` events become the history (one
  * entry per step, step -1 being the initial state); every other event is grouped by its step.
  */
@@ -22,7 +33,7 @@ export function parseTrace(text) {
   const eventsByStep = {};
   for (const e of parsed.slice(1)) {
     if (!e || typeof e !== 'object' || !Number.isInteger(e.step)) continue;
-    if (e.kind === 'state') history.push({ step: e.step, amounts: e.amounts || {}, registers: e.registers || {} });
+    if (e.kind === 'state') history.push({ step: e.step, amounts: e.amounts || {}, registers: e.registers || {}, ...itemFields(e) });
     else (eventsByStep[e.step] ||= []).push(e);
   }
   history.sort((a, b) => a.step - b.step);

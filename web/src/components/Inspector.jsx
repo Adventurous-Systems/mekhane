@@ -2,9 +2,10 @@ import useDiagramStore from '../stores/diagramStore';
 import useRunStore from '../stores/runStore';
 import {
   ACTIVATIONS, DISTRIBUTIONS, HAS_ACTIVATION, HAS_HOW, HAS_MODE, HOWS, KIND_LABELS, MODES, RESOLUTIONS,
-  isInteractive, poolTotal,
+  isInteractive, itemTypeOf, poolTotal,
 } from '../lib/model';
 import { IdField, IdInput, IntField, IntInput, SelectField, TextField } from './fields';
+import { HeldItems, InitialItems, ItemSelection, ItemTypes } from './ItemPanels';
 import useSweepStore from '../stores/sweepStore';
 import useServiceStore from '../stores/serviceStore';
 import { parseValues, sweepSize } from '../lib/sweep';
@@ -14,7 +15,11 @@ const EXPR_HINT = 'Integer expression: pool ids give amounts, $name a parameter.
 
 function PoolInitial({ node, update }) {
   const rows = node.data.initial;
+  const types = useDiagramStore((s) => s.types);
   const set = (i, patch) => update({ initial: rows.map((r, j) => (j === i ? { ...r, ...patch } : r)) });
+  // An item type starts with a count of items alike, or with a list that names each one.
+  const listed = (r) => Array.isArray(r.items);
+  const toggle = (i, r) => set(i, listed(r) ? { items: undefined, amount: r.items.length } : { items: [] });
   return (
     <div className="field">
       <span className="field__label">Initial amounts</span>
@@ -24,7 +29,17 @@ function PoolInitial({ node, update }) {
           {rows.map((r, i) => (
             <tr key={i}>
               <td><input className="field__input field__input--mono" value={r.type} spellCheck={false} onChange={(e) => set(i, { type: e.target.value })} data-testid={`pool-initial-${i}-type`} /></td>
-              <td><IntInput value={r.amount} min={0} onChange={(v) => set(i, { amount: v })} testid={`pool-initial-${i}-amount`} /></td>
+              <td>
+                {listed(r)
+                  ? <span className="field__note" data-testid={`pool-initial-${i}-listed`}>{r.items.length} listed below</span>
+                  : <IntInput value={r.amount} min={0} onChange={(v) => set(i, { amount: v })} testid={`pool-initial-${i}-amount`} />}
+                {itemTypeOf(types, r.type) && (
+                  <button type="button" className="btn btn--small" onClick={() => toggle(i, r)} data-testid={`pool-initial-${i}-toggle`}
+                          title={listed(r) ? 'Start with a number of items alike' : 'Name each item and give its attributes'}>
+                    {listed(r) ? 'Use a count' : 'List the items'}
+                  </button>
+                )}
+              </td>
               <td><button type="button" className="btn btn--icon" title="Remove this type" onClick={() => update({ initial: rows.filter((_, j) => j !== i) })}>&times;</button></td>
             </tr>
           ))}
@@ -32,6 +47,12 @@ function PoolInitial({ node, update }) {
       </table>
       <button type="button" className="btn btn--small" onClick={() => update({ initial: [...rows, { type: rows.length ? '' : '_', amount: 0 }] })}>Add a type</button>
       <span className="field__hint">The default type is _. Amounts are whole numbers, 0 or more.</span>
+      {rows.map((r, i) => {
+        const itemType = itemTypeOf(types, r.type);
+        return listed(r) && itemType
+          ? <InitialItems key={i} poolId={node.id} row={r} itemType={itemType} onChange={(items) => set(i, { items, amount: items.length })} />
+          : null;
+      })}
     </div>
   );
 }
@@ -57,6 +78,7 @@ function CurrentAmounts({ id }) {
 
 function TraderLegs({ node, update, pools }) {
   const legs = node.data.legs;
+  const types = useDiagramStore((s) => s.types);
   const set = (i, patch) => update({ legs: legs.map((l, j) => (j === i ? { ...l, ...patch } : l)) });
   const options = [['', '(choose a pool)'], ...pools.map((p) => [p, p])];
   return legs.map((leg, i) => (
@@ -70,6 +92,9 @@ function TraderLegs({ node, update, pools }) {
         <TextField label="Type" value={leg.type} onChange={(v) => set(i, { type: v })} />
         <TextField label="Rate" value={leg.rate} onChange={(v) => set(i, { rate: v })} />
       </div>
+      {itemTypeOf(types, leg.type) && (
+        <ItemSelection data={leg} update={(patch) => set(i, patch)} itemType={itemTypeOf(types, leg.type)} fromPool testid={`leg-${i}-selection`} />
+      )}
     </fieldset>
   ));
 }
@@ -94,6 +119,9 @@ function NodeInspector({ node }) {
       </div>
       <IdField label="Id" value={id} onCommit={(v) => renameNode(id, v)} testid="inspector-id"
                hint="Renaming updates connections and trader legs, not expressions." />
+      {/* What the run shows for this node comes first, so it is in view without scrolling. */}
+      {kind === 'pool' && <CurrentAmounts id={id} />}
+      {(kind === 'pool' || kind === 'delay') && <HeldItems id={id} kind={kind} />}
 
       {HAS_ACTIVATION.has(kind) && (
         <SelectField label="Activation" value={data.activation} options={ACTIVATIONS} onChange={(v) => update({ activation: v })} testid="inspector-activation" />
@@ -108,7 +136,6 @@ function NodeInspector({ node }) {
         <>
           <PoolInitial node={node} update={update} />
           <IntField label="Capacity (max)" value={data.max} min={0} allowEmpty placeholder="no limit" onChange={(v) => update({ max: v })} testid="inspector-max" />
-          <CurrentAmounts id={id} />
         </>
       )}
       {kind === 'gate' && (
@@ -167,7 +194,10 @@ function EdgeInspector({ edge }) {
   const deleteEdge = useDiagramStore((s) => s.deleteEdge);
   const moved = useRunStore((s) => (s.display ? s.display.flows[edge.id] || 0 : null));
   const step = useRunStore((s) => s.display?.step);
+  const types = useDiagramStore((s) => s.types);
+  const fromPool = useDiagramStore((s) => s.nodes.find((n) => n.id === edge.source)?.type === 'pool');
   const { id, data } = edge;
+  const itemType = data.kind === 'resource' ? itemTypeOf(types, data.type || '_') : undefined;
   const update = (patch) => updateEdgeData(id, patch);
   const title = { resource: 'Resource connection', trigger: 'Trigger', activator: 'Activator' }[data.kind];
   return (
@@ -179,8 +209,10 @@ function EdgeInspector({ edge }) {
         <>
           <TextField label="Rate" value={data.rate} onChange={(v) => update({ rate: v })} testid="inspector-rate"
                      hint="Integer expression, or all, dice(n), range(a, b), every(n, x)." />
-          <TextField label="Resource type" value={data.type} onChange={(v) => update({ type: v })} hint="_ is the default type." />
+          <TextField label="Resource type" value={data.type} onChange={(v) => update({ type: v })} testid="inspector-type"
+                     hint={itemType ? 'An item type: each unit is followed.' : '_ is the default type.'} />
           {moved !== null && step >= 0 && <p className="field__note">Moved {moved} in step {step}.</p>}
+          {itemType && <ItemSelection data={data} update={update} itemType={itemType} fromPool={fromPool} />}
         </>
       )}
       {data.kind === 'activator' && (
@@ -283,6 +315,7 @@ function DiagramSettings() {
         <button type="button" className="btn btn--small" onClick={addParam} data-testid="add-param">Add a parameter</button>
       </div>
       <SweepRunner params={params} />
+      <ItemTypes />
       <p className="field__note">Select a node or connection to edit it.</p>
     </div>
   );

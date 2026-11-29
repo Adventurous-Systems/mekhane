@@ -3,6 +3,8 @@
 // took part in a flow and could have been active that step (automatic, start at step 0, clicked,
 // triggered by the previous step, or a gate, delay, converter or trader, which only move when active).
 
+import { listIds } from './items';
+
 const ALWAYS_ACTIVE_WHEN_MOVING = new Set(['gate', 'delay', 'converter', 'trader']);
 
 export function activityOf(step, events, prevEvents, inputs, nodesById) {
@@ -36,11 +38,17 @@ export function activityOf(step, events, prevEvents, inputs, nodesById) {
   return { flows, fired };
 }
 
+const named = (e) => (Array.isArray(e.items) && e.items.length ? ` (${listIds(e.items)})` : '');
+const setTo = (e) => {
+  const pairs = Object.entries(e.set || {});
+  return pairs.length ? `; set ${pairs.map(([k, v]) => `${k}=${v}`).join(', ')}` : '';
+};
+
 /** One line of text per event, for the event list. */
 export function describeEvent(e) {
   switch (e.kind) {
-    case 'flow': return `${e.conn}: ${e.amount} ${e.type === '_' ? '' : `${e.type} `}from ${e.from} to ${e.to}`;
-    case 'loss': return `${e.node} lost ${e.amount}${e.type === '_' ? '' : ` ${e.type}`}`;
+    case 'flow': return `${e.conn}: ${e.amount} ${e.type === '_' ? '' : `${e.type} `}from ${e.from} to ${e.to}${named(e)}${setTo(e)}`;
+    case 'loss': return `${e.node} lost ${e.amount}${e.type === '_' ? '' : ` ${e.type}`}${named(e)}`;
     case 'trigger': return `${e.conn}: ${e.from} triggers ${e.to} next step`;
     case 'violation': return `${e.source}: ${e.message}`;
     case 'end': return `ended by ${e.source}`;
