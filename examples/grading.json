@@ -1,0 +1,146 @@
+{
+  "format": "mekhane-project",
+  "version": 1,
+  "title": "Grading released beams",
+  "description": "Four beams leave a building, two per step from the top storey down. A gate grades them a and b in turn, and the grade a beams are sold one per step. Each beam keeps its id and its attributes: select a pool to see which beams it holds. This is the first worked example of docs/semantics.md, section 16.15.",
+  "diagram": {
+    "schema_version": "0.2",
+    "id": "grading",
+    "resolution": "sorted",
+    "types": {
+      "beam": {
+        "kind": "item",
+        "attributes": {
+          "grade": {
+            "type": "enum",
+            "values": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "default": "c"
+          },
+          "storey": {
+            "type": "int"
+          }
+        }
+      }
+    },
+    "nodes": [
+      {
+        "id": "released",
+        "kind": "pool",
+        "activation": "automatic",
+        "mode": "push",
+        "initial": {
+          "beam": [
+            {
+              "id": "b1",
+              "attrs": {
+                "storey": 1
+              }
+            },
+            {
+              "id": "b2",
+              "attrs": {
+                "storey": 2
+              }
+            },
+            {
+              "id": "b3",
+              "attrs": {
+                "storey": 2
+              }
+            },
+            {
+              "id": "b4",
+              "attrs": {
+                "storey": 1
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "grader",
+        "kind": "gate",
+        "distribution": "deterministic"
+      },
+      {
+        "id": "graded",
+        "kind": "pool"
+      },
+      {
+        "id": "sold",
+        "kind": "pool",
+        "activation": "automatic"
+      }
+    ],
+    "connections": [
+      {
+        "id": "inspect",
+        "kind": "resource",
+        "from": "released",
+        "to": "grader",
+        "type": "beam",
+        "rate": "2",
+        "order": [
+          {
+            "by": "storey",
+            "dir": "desc"
+          }
+        ]
+      },
+      {
+        "id": "to_a",
+        "kind": "resource",
+        "from": "grader",
+        "to": "graded",
+        "type": "beam",
+        "rate": "1",
+        "set": {
+          "grade": "a"
+        }
+      },
+      {
+        "id": "to_b",
+        "kind": "resource",
+        "from": "grader",
+        "to": "graded",
+        "type": "beam",
+        "rate": "1",
+        "set": {
+          "grade": "b"
+        }
+      },
+      {
+        "id": "sell",
+        "kind": "resource",
+        "from": "graded",
+        "to": "sold",
+        "type": "beam",
+        "rate": "1",
+        "filter": "@grade == 'a'"
+      }
+    ]
+  },
+  "layout": {
+    "released": {
+      "x": 40,
+      "y": 200
+    },
+    "grader": {
+      "x": 270,
+      "y": 200
+    },
+    "graded": {
+      "x": 500,
+      "y": 200
+    },
+    "sold": {
+      "x": 730,
+      "y": 200
+    }
+  }
+}

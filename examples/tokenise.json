@@ -1,0 +1,144 @@
+{
+  "format": "mekhane-project",
+  "version": 1,
+  "title": "Turning beams into tokens",
+  "description": "One beam per step becomes a token, for a fee of 2. The beam keeps its id through the converter while its type changes: the grade is kept where the token type has that value, the storey and IFC type are dropped, and the mass is set. This is the second worked example of docs/semantics.md, section 16.15.",
+  "diagram": {
+    "schema_version": "0.2",
+    "id": "tokenise",
+    "resolution": "sorted",
+    "types": {
+      "beam": {
+        "kind": "item",
+        "attributes": {
+          "grade": {
+            "type": "enum",
+            "values": [
+              "a",
+              "b",
+              "c"
+            ],
+            "default": "c"
+          },
+          "storey": {
+            "type": "int"
+          },
+          "ifc_type": {
+            "type": "string"
+          }
+        }
+      },
+      "token": {
+        "kind": "item",
+        "attributes": {
+          "grade": {
+            "type": "enum",
+            "values": [
+              "a",
+              "b"
+            ],
+            "default": "b"
+          },
+          "mass_kg": {
+            "type": "int"
+          },
+          "status": {
+            "type": "enum",
+            "values": [
+              "listed",
+              "sold"
+            ]
+          }
+        }
+      }
+    },
+    "nodes": [
+      {
+        "id": "yard",
+        "kind": "pool",
+        "initial": {
+          "beam": [
+            {
+              "id": "b1",
+              "attrs": {
+                "grade": "a",
+                "storey": 1,
+                "ifc_type": "IfcBeam"
+              }
+            },
+            {
+              "id": "b2",
+              "attrs": {
+                "grade": "c",
+                "storey": 2,
+                "ifc_type": "IfcBeam"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "cash",
+        "kind": "pool",
+        "initial": {
+          "_": 5
+        }
+      },
+      {
+        "id": "mint",
+        "kind": "converter",
+        "activation": "automatic"
+      },
+      {
+        "id": "registry",
+        "kind": "pool"
+      }
+    ],
+    "connections": [
+      {
+        "id": "take",
+        "kind": "resource",
+        "from": "yard",
+        "to": "mint",
+        "type": "beam",
+        "rate": "1"
+      },
+      {
+        "id": "fee",
+        "kind": "resource",
+        "from": "cash",
+        "to": "mint",
+        "rate": "2"
+      },
+      {
+        "id": "issue",
+        "kind": "resource",
+        "from": "mint",
+        "to": "registry",
+        "type": "token",
+        "rate": "1",
+        "set": {
+          "mass_kg": "120"
+        }
+      }
+    ]
+  },
+  "layout": {
+    "yard": {
+      "x": 40,
+      "y": 110
+    },
+    "cash": {
+      "x": 40,
+      "y": 300
+    },
+    "mint": {
+      "x": 290,
+      "y": 200
+    },
+    "registry": {
+      "x": 540,
+      "y": 200
+    }
+  }
+}
