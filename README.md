@@ -34,8 +34,8 @@ uv run pytest -q
 In two terminals:
 
 ```sh
-uv run mekhane-service              # API on http://127.0.0.1:8000
-cd web && npm install && npm run dev # editor on http://localhost:5173
+cd service && uv sync && uv run mekhane-service   # API on http://127.0.0.1:8000
+cd web && npm install && npm run dev               # editor on http://localhost:5173
 ```
 
 Open an example, press Step or Play, click interactive nodes, and watch the chart. `npm run build`
@@ -91,7 +91,7 @@ converting exported videos to MP4 and GIF. It stores nothing: recordings live in
 | `docs/semantics.md` | The normative behaviour of the engine. |
 | `docs/BUILD_PLAN.md` | The build plan for the first engine and editor, and what follows. |
 | `src/mekhane/` | The core: `schema`, `semantics`, `trace`, `runners`, `frames`, `cli`. Depends on pydantic only. |
-| `src/mekhane_service/` | The stateless HTTP API (extra `service`). |
+| `service/` | The stateless HTTP API and live stream, which also serves the editor: its own package and environment. |
 | `adapters/` | The radCAD and cadCAD backends, each its own package and environment. |
 | `web/` | The editor: React 18, Vite, `@xyflow/react`, zustand. |
 | `conformance/` | Conformance cases as data, with their format. |

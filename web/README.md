@@ -12,10 +12,11 @@ JSX.
 ## Running it
 
 The editor needs the service for examples, checking, runs and recording. Replay does not. Start the
-service from the repository root:
+service, which is its own package in `service/`:
 
 ```sh
-uv sync --all-extras
+cd service
+uv sync
 uv run mekhane-service          # http://localhost:8000
 ```
 

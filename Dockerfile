@@ -18,10 +18,11 @@ RUN apt-get update \
 WORKDIR /app
 COPY pyproject.toml uv.lock README.md ./
 COPY src ./src
+COPY service ./service
 COPY examples ./examples
-RUN uv sync --frozen --no-dev --extra service --no-editable
+RUN cd service && uv sync --frozen --no-dev --no-editable
 COPY --from=web /src/web/dist ./web/dist
-ENV PATH="/app/.venv/bin:$PATH" \
+ENV PATH="/app/service/.venv/bin:$PATH" \
     MEKHANE_HOST=0.0.0.0 \
     MEKHANE_PORT=8000 \
     MEKHANE_EXAMPLES=/app/examples \

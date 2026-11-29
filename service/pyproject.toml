@@ -1,0 +1,34 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mekhane-service"
+version = "0.2.0"
+description = "The mekhane service: a thin stateless HTTP and WebSocket API over the engine, which also serves the editor"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Adventurous Systems Ltd" }]
+dependencies = ["mekhane", "fastapi>=0.110", "uvicorn>=0.29", "websockets>=12"]
+
+[project.scripts]
+mekhane-service = "mekhane_service.app:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11", "httpx>=0.27"]
+
+[tool.uv.sources]
+mekhane = { path = "..", editable = true }
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mekhane_service"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --import-mode=importlib"
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["src"]
+plugins = ["pydantic.mypy"]

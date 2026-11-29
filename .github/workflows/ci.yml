@@ -23,22 +23,25 @@ jobs:
       - run: uv run ruff check . && uv run ruff format --check .
       - run: uv run mypy --strict
 
-  adapters:
+  # The service and the backend adapters are separate packages, each with its own environment.
+  packages:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        adapter: [mekhane-radcad, mekhane-cadcad]
+        package: [service, adapters/mekhane-radcad, adapters/mekhane-cadcad]
         python: ["3.11", "3.12"]
     env:
       UV_PYTHON: ${{ matrix.python }}
     defaults:
       run:
-        working-directory: adapters/${{ matrix.adapter }}
+        working-directory: ${{ matrix.package }}
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
       - run: uv sync --python ${{ matrix.python }}
+      - if: matrix.package == 'service'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
       - run: uv run pytest -q
       - run: uv run mypy --strict
 

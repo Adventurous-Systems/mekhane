@@ -14,7 +14,7 @@ from fastapi.testclient import TestClient
 from mekhane_service import media
 from mekhane_service.app import create_app
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 client = TestClient(create_app())
 COMMONS: dict[str, Any] = json.loads((ROOT / "examples" / "commons.json").read_text())
 TIMBER: dict[str, Any] = json.loads((ROOT / "examples" / "timber.json").read_text())

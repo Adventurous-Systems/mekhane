@@ -48,6 +48,10 @@ Phase 3a is deliberately small so it does not swallow the budget, which `docs/PL
 
 ## 3. Architecture of the slice
 
+Since 29 November 2026 the service is its own package in `service/` (`mekhane-service`), as the
+backend adapters are, so that the engine's package carries only the engine's licence. Paths below
+are as first planned.
+
 ```
 web/  (React 18, Vite 6, @xyflow/react 12, zustand 5: the SpaceTope and AFlow stack, plain JSX)
   |  fetch /api/...  (Vite proxies to :8000 in development)

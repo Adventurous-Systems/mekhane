@@ -26,10 +26,10 @@ Three plain Node scripts, not Playwright Test suites, that drive the editor in a
 
 ## Running them
 
-From the repository root, start the service:
+Start the service:
 
 ```sh
-uv run mekhane-service
+cd service && uv sync && uv run mekhane-service
 ```
 
 Start the editor in a second terminal, either the development server or the built bundle:

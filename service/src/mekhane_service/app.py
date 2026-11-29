@@ -33,7 +33,8 @@ from mekhane.trace import diagram_hash, make_header
 from mekhane_service import media
 from mekhane_service.live import live
 
-ROOT = Path(__file__).resolve().parents[2]
+# The repository root, when the service runs from a checkout: service/src/mekhane_service/app.py.
+ROOT = Path(__file__).resolve().parents[3]
 EXAMPLES = Path(os.environ.get("MEKHANE_EXAMPLES", ROOT / "examples"))
 WEB_DIST = Path(os.environ.get("MEKHANE_WEB_DIST", ROOT / "web" / "dist"))
 MAX_STEPS = 10_000

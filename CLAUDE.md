@@ -15,7 +15,7 @@ Read these before doing anything:
 
 Phases 0 and 1 of `docs/PLAN.md`: schema, `step()`, native runner, trace, command line, conformance suite.
 
-Plus phase 3a of `docs/BUILD_PLAN.md`, added at the owner's request on 28 November 2026: the thin stateless service in `src/mekhane_service/` and the editor in `web/`, limited to the lists in `docs/BUILD_PLAN.md` sections 4 G and 4 H.
+Plus phase 3a of `docs/BUILD_PLAN.md`, added at the owner's request on 28 November 2026: the thin stateless service in `service/` (its own package, `mekhane-service`, since 29 November 2026) and the editor in `web/`, limited to the lists in `docs/BUILD_PLAN.md` sections 4 G and 4 H.
 
 Plus phase 2 of `docs/PLAN.md`, added at the owner's request on 28 November 2026: the radCAD and cadCAD adapters in `adapters/`, each a separate package with its own environment. They run diagrams through `mekhane.runners.blocks`; the core never imports radCAD or cadCAD.
 
@@ -39,7 +39,7 @@ Do not start any of these before their iteration: server-side storage, accounts 
 ## Architecture rules
 
 1. `step()` is a pure function. No I/O, no globals, no wall clock, no use of the `random` module. All randomness comes from the counter-based draw function in `docs/semantics.md` section 9.
-2. Dependency direction is `schema <- semantics <- trace <- runners <- cli`. The core (`src/mekhane/`) imports nothing from adapters, hooks, services or web code; `src/mekhane_service/` imports the core, never the reverse.
+2. Dependency direction is `schema <- semantics <- trace <- runners <- cli`. The core (`src/mekhane/`) imports nothing from adapters, hooks, services or web code; the service (`service/src/mekhane_service/`) imports the core, never the reverse.
 3. The only runtime dependency of the core is pydantic v2. pandas is an optional extra (`mekhane[frames]`). Ask before adding any other runtime dependency.
 4. State is JSON-serialisable. Amounts are non-negative integers. No floats anywhere in state or trace.
 5. Determinism: the same diagram, seed and inputs give a byte-identical trace. Never iterate over a set. Sort by id wherever order could leak in.
@@ -57,12 +57,12 @@ Do not start any of these before their iteration: server-side storage, accounts 
 
 ## Tooling
 
-- Python 3.11 and 3.12. Layout: `src/mekhane/`, `tests/`, `conformance/cases/`; backend adapters in `adapters/`, each its own uv project with its own environment and lock.
+- Python 3.11 and 3.12. Layout: `src/mekhane/`, `tests/`, `conformance/cases/`; the service in `service/` and backend adapters in `adapters/`, each its own uv project with its own environment and lock.
 - Environment: `uv sync --all-extras` (install uv with `pip install uv` if it is missing). An adapter: `cd adapters/<name> && uv sync`.
 - Tests: `uv run pytest -q`
 - Lint and format: `uv run ruff check . && uv run ruff format --check .`
 - Types: `uv run mypy --strict` (the files are listed in `pyproject.toml`)
-- Adapters, in each of `adapters/mekhane-radcad` and `adapters/mekhane-cadcad`: `uv sync && uv run pytest -q && uv run mypy --strict`
+- The service and the adapters, in each of `service`, `adapters/mekhane-radcad` and `adapters/mekhane-cadcad`: `uv sync && uv run pytest -q && uv run mypy --strict`
 - Editor: `cd web && npm ci && npm run build`
 
 All of these must pass before pushing.
