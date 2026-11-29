@@ -1,0 +1,11 @@
+mekhane-service
+Copyright 2026 Adventurous Systems Ltd
+
+Licensed under the GNU Affero General Public License, version 3 or (at your option) any later
+version (AGPL-3.0-or-later): LICENSE. Also available under a commercial licence from Adventurous
+Systems Ltd, for use without the AGPL's obligations: COMMERCIAL.md in the mekhane repository.
+
+It depends on the mekhane engine, which is Apache-2.0. Its other runtime dependencies, with the
+licences they declare (checked 2026-11-29): FastAPI, anyio, h11 and annotated-doc (MIT); Starlette,
+Uvicorn, websockets, click and idna (BSD-3-Clause); opentelemetry-api (Apache-2.0). It runs ffmpeg,
+when installed, as a separate program; ffmpeg is not linked.

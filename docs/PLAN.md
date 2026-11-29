@@ -19,7 +19,7 @@ Order of work:
 
 Three decisions are needed before code starts:
 
-- [ ] Licence: AGPL-3.0-or-later with a CLA, matching SpaceTope and CryptoTwin, or something more permissive for the TRACE commons.
+- [x] Licence. Decided by the owner on 29 November 2026: the engine is Apache-2.0; the editor and the service are AGPL-3.0-or-later with a CLA and a commercial licence, as SpaceTope is; the documentation is CC BY 4.0. See `NOTICE`.
 - [ ] Whether the radCAD adapter ships as a separate package. Recommended, because radCAD is GPL-3.0.
 - [ ] A name. This plan uses `mekhane` as a placeholder [CONFIRM].
 

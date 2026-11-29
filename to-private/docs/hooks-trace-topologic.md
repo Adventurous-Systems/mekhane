@@ -51,5 +51,5 @@ The public repository holds no agent-simulation code. A `MesaPolicy` wrapper wou
 
 [SpaceTope](https://github.com/Adventurous-Systems/spacetope) supplies the demand side. Each candidate cell complex yields a schedule of components. Running that schedule against reclaimed supply over time scores design options by how much they can reuse, and the scores write back as dictionary values for display in 3D. This is the decentralised-design scenario.
 
-CryptoTwin and SpaceTope are both AGPL-3.0, so an AGPL engine keeps those tools in one licence family. TRACE-public is Apache-2.0. Its hook only calls the API and reads events, and could be Apache-2.0 to match.
+CryptoTwin and SpaceTope are both AGPL-3.0, so an AGPL engine keeps those tools in one licence family. (Decided otherwise on 29 November 2026: the engine is Apache-2.0, and the editor and the service are AGPL-3.0-or-later; see `NOTICE` in the public repository.) TRACE-public is Apache-2.0. Its hook only calls the API and reads events, and could be Apache-2.0 to match.
 

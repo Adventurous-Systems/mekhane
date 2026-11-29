@@ -44,6 +44,8 @@ code, .mono { font-family: var(--mono); font-size: 12px; }
 .topbar__diagram { color: var(--ink-2); }
 .topbar__files { display: flex; gap: 6px; margin-left: 10px; }
 .topbar__spacer { flex: 1; }
+.topbar__about { font-size: 12px; color: var(--ink-3); white-space: nowrap; }
+.topbar__about a { color: var(--ink-2); }
 
 .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; border: 1px solid transparent; white-space: nowrap; }
 .pill--ok { background: var(--ok-soft); color: var(--ok); }

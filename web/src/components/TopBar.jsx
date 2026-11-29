@@ -6,6 +6,7 @@ import { api } from '../lib/api';
 import { serialiseProject } from '../lib/model';
 import { isRecording, saveBlob } from '../lib/recording';
 import LibraryMenu from './LibraryMenu';
+import { LICENCE, NOTICES_URL, SOURCE_URL } from '../lib/about';
 
 export const confirmDiscard = () => useReplayStore.getState().status !== 'off' || !useDiagramStore.getState().dirty
   || window.confirm('Discard the unsaved changes to the current diagram? Export first to keep them.');
@@ -146,6 +147,11 @@ export default function TopBar() {
         <LibraryMenu />
       </nav>
       <span className="topbar__spacer" />
+      <span className="topbar__about" data-testid="about">
+        <a href={SOURCE_URL} target="_blank" rel="noreferrer" title={`The editor is free software under ${LICENCE}: its source code`}>source</a>
+        {' · '}
+        <a href={NOTICES_URL} target="_blank" rel="noreferrer" title="The licences of the libraries the editor bundles">licences</a>
+      </span>
       <span className={`pill pill--${status === 'up' ? 'ok' : status === 'down' ? 'bad' : 'muted'}`} data-testid="service-status"
             title={health ? `engine ${health.engine_version}, schema ${health.schema_version}` : undefined}>
         {statusText}

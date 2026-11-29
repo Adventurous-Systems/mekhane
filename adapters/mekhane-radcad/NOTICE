@@ -1,0 +1,8 @@
+mekhane-radcad
+Copyright 2026 Adventurous Systems Ltd
+
+Licensed under the Apache License, Version 2.0 (Apache-2.0): LICENSE.
+
+This adapter imports radCAD, which is licensed under GPL-3.0, and installs it as a dependency. The
+adapter's own code is Apache-2.0, which may be combined with GPL-3.0 code; anyone who distributes
+the adapter together with radCAD distributes the combination under GPL-3.0.

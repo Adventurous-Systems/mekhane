@@ -25,6 +25,9 @@ def test_health() -> None:
     body = client.get("/api/health").json()
     assert (body["engine_version"], body["schema_version"]) == ("0.2.0", "0.2")
     assert isinstance(body["video_conversion"], bool)
+    # AGPL-3.0 section 13: the service tells its users where its source is.
+    assert body["licence"] == "AGPL-3.0-or-later"
+    assert body["source"].startswith("https://")
 
 
 def test_logo_stepped_three_times_gives_56() -> None:

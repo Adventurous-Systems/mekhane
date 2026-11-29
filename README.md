@@ -102,4 +102,14 @@ converting exported videos to MP4 and GIF. It stores nothing: recordings live in
 
 ## Licence
 
-Not decided yet [CONFIRM]. Until it is, the repository carries no licence file.
+The repository is licensed in parts. `NOTICE` has the full map and the licences of third-party
+components.
+
+| Part | Licence |
+| --- | --- |
+| The engine: `src/mekhane`, the conformance suite, the backend adapters, studies, examples and tests | Apache-2.0 (`LICENSE`) |
+| The editor (`web/`) and the service (`service/`) | AGPL-3.0-or-later, or a commercial licence from Adventurous Systems Ltd (`COMMERCIAL.md`) |
+| Documentation (`docs/`) | CC BY 4.0 (`docs/LICENSE`) |
+
+Contributions need a DCO sign-off on each commit and a one-time contributor licence agreement
+(`CONTRIBUTING.md`).

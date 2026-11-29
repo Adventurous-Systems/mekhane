@@ -1,6 +1,8 @@
 # syntax=docker/dockerfile:1
 # mekhane in one image: the editor is built with Node, then served by the service on port 8000.
 # ffmpeg is included so the service can convert browser recordings (WebM) to MP4 and GIF.
+# Licences: the engine is Apache-2.0; the editor and service are AGPL-3.0-or-later; see NOTICE,
+# which also covers the third-party packages this image contains.
 
 FROM node:22-slim AS web
 WORKDIR /src/web
@@ -16,7 +18,7 @@ RUN apt-get update \
     && pip install --no-cache-dir uv==0.11.32 \
     && useradd --create-home --uid 10001 mekhane
 WORKDIR /app
-COPY pyproject.toml uv.lock README.md ./
+COPY pyproject.toml uv.lock README.md LICENSE NOTICE COMMERCIAL.md ./
 COPY src ./src
 COPY service ./service
 COPY examples ./examples

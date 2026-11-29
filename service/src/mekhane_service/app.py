@@ -38,6 +38,10 @@ ROOT = Path(__file__).resolve().parents[3]
 EXAMPLES = Path(os.environ.get("MEKHANE_EXAMPLES", ROOT / "examples"))
 WEB_DIST = Path(os.environ.get("MEKHANE_WEB_DIST", ROOT / "web" / "dist"))
 MAX_STEPS = 10_000
+# The service is licensed under AGPL-3.0-or-later. Section 13 asks anyone who runs a modified version
+# for users over a network to offer them its source: set MEKHANE_SOURCE_URL to that source.
+LICENCE = "AGPL-3.0-or-later"
+SOURCE_URL = os.environ.get("MEKHANE_SOURCE_URL", "https://github.com/Adventurous-Systems/mekhane")
 MAX_SWEEP_RUNS = 500
 MAX_SWEEP_STEPS = 200_000
 
@@ -179,6 +183,8 @@ def create_app() -> FastAPI:
             "schema_version": SCHEMA_VERSION,
             "video_conversion": media.available(),
             "research_mode": research_mode(),
+            "licence": LICENCE,
+            "source": SOURCE_URL,
         }
 
     @app.get("/api/schema")

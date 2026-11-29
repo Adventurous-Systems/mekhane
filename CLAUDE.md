@@ -49,11 +49,14 @@ Do not start any of these before their iteration: server-side storage, accounts 
 
 ## Provenance and licence rules
 
-- Do not fetch, read or copy from `vrozen/MM-AiR`. It is EPL-1.0, which is not compatible with our intended licence. Our tests are written from `docs/semantics.md`.
+- Do not fetch, read or copy from `vrozen/MM-AiR`. It is EPL-1.0, which is not compatible with our licences. Our tests are written from `docs/semantics.md`.
 - Do not copy from machinations.io or its documentation.
 - `vrozen/MM-Lib` (BSD 3-clause) and `queirozfcom/rachinations` (MIT) may be read to understand behaviour. Write our own implementation. If a snippet is ever adapted, record its copyright notice in `NOTICE`.
 - radCAD is GPL-3.0. Never import it, vendor it or add it as a dependency of the core package.
-- The licence of this repository is not decided [CONFIRM]. Until it is, add no `LICENSE` file and no licence headers.
+- Licences (owner's decision, 29 November 2026; the map is in `NOTICE`): the engine, meaning `src/mekhane`, tests, conformance cases, studies, examples, e2e and the backend adapters, is Apache-2.0 (`LICENSE`). The editor (`web/`) and the service (`service/`) are AGPL-3.0-or-later, dual-licensed with a commercial licence from Adventurous Systems Ltd (`COMMERCIAL.md`). `docs/` is CC BY 4.0. Each part's licence file covers it; add no per-file licence headers.
+- Put code where its licence belongs: anything the engine needs goes in `src/mekhane`, never in `web/` or `service/`.
+- Never copy GPL, AGPL or LGPL code into the repository, not even into `web/` or `service/`: the commercial licence could not include it. Record every new runtime dependency and its licence in `NOTICE`, and ask before adding a copyleft one.
+- Outside contributions need a DCO sign-off and the contributor licence agreement (`CONTRIBUTING.md`).
 
 ## Tooling
 

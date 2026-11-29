@@ -1,0 +1,74 @@
+mekhane
+Copyright 2026 Adventurous Systems Ltd
+
+This product includes software developed by Adventurous Systems Ltd.
+
+
+Licences
+--------
+
+The repository is licensed in parts. Each part's licence file is named below.
+
+  The engine: src/mekhane, tests, conformance, studies, examples, e2e, and the backend adapters
+  adapters/mekhane-radcad and adapters/mekhane-cadcad
+      Apache License, Version 2.0 (Apache-2.0): LICENSE, and a copy in each adapter.
+
+  The editor (web/) and the service (service/)
+      GNU Affero General Public License, version 3 or (at your option) any later version
+      (AGPL-3.0-or-later): web/LICENSE and service/LICENSE.
+      Or a commercial licence from Adventurous Systems Ltd, for use without the AGPL's
+      obligations: COMMERCIAL.md.
+
+  The documentation (docs/)
+      Creative Commons Attribution 4.0 International (CC-BY-4.0): docs/LICENSE.
+
+  to-private/
+      Not licensed. All rights reserved by Adventurous Systems Ltd. Staged to move to a private
+      repository (to-private/README.md).
+
+Versions published before 29 November 2026 carried no licence.
+
+
+Third-party components
+----------------------
+
+No third-party source code is copied into or adapted in this repository. Runtime dependencies are
+installed from PyPI and npm and keep their own licences. The licences below are as each package
+declares them, checked against the installed packages on 2026-11-29. Check again before
+distributing a container image or a hosted product.
+
+  Engine
+    pydantic, pydantic-core, annotated-types,     MIT
+    typing-inspection
+    typing-extensions                             PSF-2.0
+    pandas, python-dateutil                       BSD-3-Clause (optional: mekhane[frames])
+    numpy                                         BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0
+                                                  (optional, through pandas)
+    tzdata                                        Apache-2.0 (optional, through pandas)
+
+  Service
+    FastAPI, anyio, h11, annotated-doc            MIT
+    Starlette, Uvicorn, websockets, click, idna   BSD-3-Clause
+    opentelemetry-api                             Apache-2.0
+    ffmpeg                                        A separate program the service runs, when it is
+                                                  installed, to convert videos; it is not linked.
+                                                  The container image installs Debian's ffmpeg
+                                                  packages, which are under LGPL and GPL licences
+                                                  [CONFIRM the versions from Debian's copyright
+                                                  file]. A published image must offer their
+                                                  source [CONFIRM how].
+
+  Editor
+    58 packages bundled into the built editor, all under MIT, ISC or BSD-3-Clause: React,
+    @xyflow/react, zustand, recharts, html-to-image, d3 modules and their dependencies.
+    `npm run build` writes each one's licence text to THIRD-PARTY-NOTICES.txt beside the editor.
+
+  Backends
+    cadCAD 0.5.3                                  MIT, Copyright (c) 2018-2020 BlockScience.
+                                                  Its dependencies are BSD, MIT, and tqdm under
+                                                  MPL-2.0 AND MIT.
+    radCAD 0.14.0                                 GPL-3.0. adapters/mekhane-radcad is Apache-2.0
+                                                  and only imports radCAD. Anyone who distributes
+                                                  the adapter together with radCAD distributes
+                                                  the combination under GPL-3.0. The engine never
+                                                  imports radCAD.
