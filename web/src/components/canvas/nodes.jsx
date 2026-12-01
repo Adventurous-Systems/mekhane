@@ -1,20 +1,15 @@
-import { memo, useEffect, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { Handle, Position } from '@xyflow/react';
 import { ShapeBody } from '../shapes';
 import useRunStore from '../../stores/runStore';
 import useDiagramStore from '../../stores/diagramStore';
-import { initialTotal, isInteractive, poolTotal } from '../../lib/model';
+import { isInteractive } from '../../lib/model';
+import { colourOf, compactNumber, exactNumber, initialAmounts, typeColours, typeNamesKey } from '../../lib/display';
 
 const HANDLE_TOP = 28;
-const compact = new Intl.NumberFormat('en-GB', { notation: 'compact', maximumFractionDigits: 1 });
-
-/** Whole numbers up to six digits as they are; longer ones compact (7.5B), with the exact value in the title. */
-function shortNumber(n) {
-  return Math.abs(n) < 1e6 ? String(n) : compact.format(n);
-}
 
 /** Everything a node has in common: the shape, the activation marker, handles, state classes, label. */
-function Frame({ id, kind, data, selected, value, exact, valueTestId, sub, children, connectable = true }) {
+function Frame({ id, kind, data, selected, value, exact, valueTestId, valueMuted = false, sub, children, connectable = true, tint }) {
   const interactive = kind === 'register' ? data.regMode === 'interactive' : data.activation === 'interactive';
   const fired = useRunStore((s) => !!s.display?.fired?.[id]);
   const flashKey = useRunStore((s) => s.display?.step);
@@ -31,34 +26,67 @@ function Frame({ id, kind, data, selected, value, exact, valueTestId, sub, child
   if (clickable) cls.push('mk-node--clickable');
 
   return (
-    <div className={cls.join(' ')} data-testid={`node-${id}`} title={clickable ? 'Click to queue a click for the next step' : undefined}>
+    <div className={cls.join(' ')} data-testid={`node-${id}`} style={tint ? { '--tint': tint } : undefined}
+         title={clickable ? 'Click to queue a click for the next step' : undefined}>
       <div className="mk-node__shape">
         <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true">
           <ShapeBody kind={kind} interactive={interactive} random={kind === 'gate' && data.distribution === 'random'} />
         </svg>
         {value !== undefined && (
-          <span className={`mk-node__value mk-node__value--len${Math.min(String(value).length, 7)}`} data-testid={valueTestId}
-                title={exact !== undefined && String(exact) !== value ? String(exact) : undefined}>{value}</span>
+          <span className={`mk-node__value mk-node__value--len${Math.min(String(value).length, 7)}${valueMuted ? ' mk-node__value--muted' : ''}`} data-testid={valueTestId}
+                title={exact !== undefined && String(exact) !== value ? exactNumber(exact) : undefined}>{value}</span>
         )}
         {marker && <span className="mk-node__marker" title={data.activation}>{marker}</span>}
         {fired && <span key={flashKey} className="mk-node__flash" />}
         {pending && <span className="mk-node__queued">queued</span>}
       </div>
       <div className="mk-node__label">{id}</div>
-      {sub && <div className="mk-node__sub" title={sub}>{sub}</div>}
       {children}
+      {sub && <div className="mk-node__sub" title={sub}>{sub}</div>}
       <Handle type="target" position={Position.Left} isConnectable={connectable} style={{ top: HANDLE_TOP, left: 14 }} />
       <Handle type="source" position={Position.Right} isConnectable={connectable} style={{ top: HANDLE_TOP, right: 14 }} />
     </div>
   );
 }
 
+/**
+ * A pool shows its amount inside the shape when it holds one type. A pool of several types shows
+ * each type's amount on its own line beneath the shape, never their sum, which mixes units.
+ */
 const PoolNode = memo(function PoolNode({ id, data, selected }) {
   const amounts = useRunStore((s) => s.display?.amounts?.[id]);
   const hasRun = useRunStore((s) => !!s.display);
-  const total = hasRun ? poolTotal(amounts) : initialTotal({ data });
+  const typeKey = useDiagramStore(typeNamesKey);
+  const colours = useMemo(() => typeColours(typeKey), [typeKey]);
+  const start = initialAmounts(data);
+  const current = hasRun ? (amounts || {}) : start;
+  // The types the pool starts with or holds now, sorted; a type that ran out still shows 0.
+  const types = [...new Set([...Object.keys(start), ...Object.keys(current)])].sort();
   const sub = data.max != null ? `max ${data.max}` : null;
-  return <Frame id={id} kind="pool" data={data} selected={selected} value={shortNumber(total)} exact={total} valueTestId={`node-${id}-amount`} sub={sub} />;
+  if (types.length <= 1) {
+    const type = types[0] || '_';
+    const total = current[type] || 0;
+    return (
+      <Frame id={id} kind="pool" data={data} selected={selected} value={compactNumber(total)} exact={total} valueTestId={`node-${id}-amount`} sub={sub}
+             tint={type !== '_' ? colourOf(colours, type) : undefined}>
+        {type !== '_' && <div className="mk-node__type mono" style={{ color: colourOf(colours, type) }}>{type}</div>}
+      </Frame>
+    );
+  }
+  const title = types.map((t) => `${exactNumber(current[t] || 0)} ${t}`).join('\n');
+  return (
+    <Frame id={id} kind="pool" data={data} selected={selected} value={`${types.length} types`} valueMuted valueTestId={`node-${id}-types`} sub={sub}>
+      <ul className="mk-node__amounts" data-testid={`node-${id}-amounts`} title={title}>
+        {types.map((t) => (
+          <li key={t} className="mk-node__amount" data-testid={`node-${id}-amount-${t}`}>
+            <span className="mk-node__amount-key" style={{ background: colourOf(colours, t) }} aria-hidden="true" />
+            <span className="mk-node__amount-value">{compactNumber(current[t] || 0)}</span>
+            <span className="mk-node__amount-type" style={{ color: colourOf(colours, t) }}>{t === '_' ? 'untyped' : t}</span>
+          </li>
+        ))}
+      </ul>
+    </Frame>
+  );
 });
 
 const SourceNode = memo(function SourceNode({ id, data, selected }) {
@@ -115,7 +143,7 @@ const RegisterNode = memo(function RegisterNode({ id, data, selected }) {
   const latest = useRunStore((s) => !!s.display?.latest && !!s.state && !s.ended);
   const interactive = data.regMode === 'interactive';
   const raw = value !== undefined ? value : interactive ? data.initial : undefined;
-  const shown = raw !== undefined ? shortNumber(raw) : '–';
+  const shown = raw !== undefined ? compactNumber(raw) : '–';
   return (
     <Frame id={id} kind="register" data={data} selected={selected} value={shown} exact={raw} valueTestId={`node-${id}-value`}
            sub={interactive ? (latest ? null : 'interactive') : `= ${data.expression}`}>
