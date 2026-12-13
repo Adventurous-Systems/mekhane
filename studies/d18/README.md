@@ -17,7 +17,7 @@ order, at a cost a recording can carry? The findings are in
 
 Every encoding keeps the initial state event whole, with the full record of every item.
 
-The engine writes `every` only. The others are computed from its trace by `positions.py`, exactly:
+The engine writes `every` only. Recordings carry `changes` since 13 December 2026, when the owner chose the study's option B (recording format 2, `src/mekhane/trace/compact.py`). The others are computed from its trace by `positions.py`, exactly:
 nothing is lost or estimated in the projection, so the study measures the encodings themselves, not a
 second implementation of the engine. `positions.py` also replays each encoding with no engine, as an
 editor or another tool would, and compares the result with the engine's own state after every step.

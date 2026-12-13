@@ -33,7 +33,7 @@ Iteration 4.6, parties, cause and influence, was added to `docs/BUILD_PLAN.md` s
 
 Iteration 4.7, policy nodes, was added to `docs/BUILD_PLAN.md` section 10 at the owner's request on 13 December 2026: actors that observe state and return inputs, run outside `step()`. Its questions, Q46 to Q57, are signed off; it is built after 4.6. The owner's decision on fidelity, same day: mekhane models mechanism and behaviour, not execution (transaction ordering, atomic call sequences, fee markets).
 
-Do not start any of these before their iteration: server-side storage, accounts or sign-in; instance resources, components, policy nodes; hooks beyond the `Source` and `Sink` protocols in `mekhane.hooks`; an AFlow node pack. If a task seems to need one, stop and say so.
+Do not start any of these before their iteration: components (4.3); parties, cause, held registers and `mekhane.analysis` (4.6); chain profiles (after 4.6); policy nodes and the `Policy` protocol with its `mekhane.policies` entry-point group (4.7, Q54); any other hook beyond the `Source` and `Sink` protocols in `mekhane.hooks`. Not scheduled at all: server-side storage, accounts or sign-in; an AFlow node pack. If a task seems to need one, stop and say so.
 
 ## Source of truth
 
@@ -73,6 +73,7 @@ Do not start any of these before their iteration: server-side storage, accounts 
 - Types: `uv run mypy --strict` (the files are listed in `pyproject.toml`)
 - The service and the adapters, in each of `service`, `adapters/mekhane-radcad` and `adapters/mekhane-cadcad`: `uv sync && uv run pytest -q && uv run mypy --strict`
 - Editor: `cd web && npm ci && npm run build`
+- Backends against each other, as CI's `backends` job does: `tools/backend_fingerprints.py`, whose docstring gives the commands
 
 All of these must pass before pushing.
 

@@ -5,8 +5,11 @@
 **Answer.** Keep D18 as signed off in the engine. Every alternative that lists less is either lossy or
 makes a replay rebuild history. But D18's trace stops fitting in a share link at about 1,250 items over
 a year of daily steps. Add a lossless transport encoding, `changes`, for recordings and share links;
-that keeps links within the limit to 5,000 items and beyond. This needs the owner's decision; nothing
-has been changed.
+that keeps links within the limit to 5,000 items and beyond.
+
+**Decided.** The owner chose option B on 13 December 2026. It was built the same day as recording
+format 2 (`mekhane.trace.compact`; `docs/BUILD_PLAN.md` section 9). The engine's trace and D18 are
+unchanged.
 
 ## The question
 

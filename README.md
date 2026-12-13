@@ -13,9 +13,12 @@ byte-identical trace.
 Status: phases 1 to 3 are built (core engine and native runner; radCAD and cadCAD backends; a thin
 service and a browser editor with recordings, share links, replay and sweeps), and so is the first
 iteration of phase 4: items, resources that keep an identity and attributes as they move (schema 0.2).
-[`docs/BUILD_PLAN.md`](docs/BUILD_PLAN.md) has the plan and the state of each part. The semantics in
-[`docs/semantics.md`](docs/semantics.md) are normative: the owner signed off decisions D1 to D20 and
-open questions Q1 to Q28 on 28 and 29 November 2026.
+Next, in this order: units and conservation, components, then the token-engineering work, which covers
+parties, the cause of each flow, an influence graph, chain profiles for EVM, Solana and Sui, and policy
+nodes for actors who react. [`docs/BUILD_PLAN.md`](docs/BUILD_PLAN.md) has the plan and the state of
+each part. The semantics in [`docs/semantics.md`](docs/semantics.md) are normative: the owner signed off
+decisions D1 to D20 and open questions Q1 to Q28 on 28 and 29 November 2026, and Q29 to Q59, for the
+iterations still to build, on 13 December 2026.
 
 ## Quick start
 
@@ -80,8 +83,8 @@ converting exported videos to MP4 and GIF. It stores nothing: recordings live in
 | `mekhane run FILE --steps N --seed S [--param k=v] [--inputs FILE] [--runs R] [--out FILE]` | Runs it and writes the trace as JSON Lines; prints the trace hash. |
 | `mekhane schema` | Prints the diagram JSON Schema. |
 | `mekhane hash TRACE` | Prints the SHA-256 of a trace file. |
-| `mekhane record PROJECT --steps N [--seed S] [--param k=v] [--inputs FILE] [--out FILE]` | Runs a project and writes a recording: the project, the run's settings and inputs, the trace and its hash. |
-| `mekhane verify RECORDING` | Re-runs a recording and checks the trace hash; on a mismatch, prints the first differing trace line. |
+| `mekhane record PROJECT --steps N [--seed S] [--param k=v] [--inputs FILE] [--out FILE]` | Runs a project and writes a recording: the project, the run's settings and inputs, the trace and its hash. From recording format 2 the trace is stored in compact form, with item positions as arrivals; the hash is of the full trace. |
+| `mekhane verify RECORDING` | Re-runs a recording and checks the trace hash; on a mismatch, prints the first differing trace line. Reads recording formats 1 and 2. |
 
 ## Layout
 
@@ -97,7 +100,8 @@ converting exported videos to MP4 and GIF. It stores nothing: recordings live in
 | `conformance/` | Conformance cases as data, with their format. |
 | `examples/` | Example diagrams as editor project files. `grading` and `tokenise` use items (schema 0.2). |
 | `e2e/` | Browser tests of the editor, as plain Node scripts. |
-| `studies/` | Measured comparisons of design options, each with its harness, models and results. |
+| `studies/` | Measured comparisons of design options, each with its harness, models and results; the findings are in `docs/studies/`. |
+| `tools/` | Developer tools. `backend_fingerprints.py` compares the three backends across their environments, as CI does. |
 
 ## Licence
 
