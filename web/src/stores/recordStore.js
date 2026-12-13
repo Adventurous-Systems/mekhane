@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { api } from '../lib/api';
-import { compactInputs, defaultTitle, downloadRecording, firstDifference, parseTrace } from '../lib/recording';
+import { compactInputs, defaultTitle, downloadRecording, firstDifference, fullTrace, parseTrace } from '../lib/recording';
 import { LINK_LIMIT, shareLink, withoutSession } from '../lib/share';
 import { serialiseProject } from '../lib/model';
 import useDiagramStore, { currentDiagram } from './diagramStore';
@@ -76,7 +76,7 @@ const useRecordStore = create((set, get) => ({
       const recording = await api('/api/record', body);
       let mismatch = null;
       try {
-        const diff = firstDifference(parseTrace(recording.trace).history, run.history);
+        const diff = firstDifference(parseTrace(fullTrace(recording)).history, run.history);
         if (!diff.identical) mismatch = `The recorded run differs from the session shown at step ${diff.step} (${diff.why}).`;
       } catch (e) {
         mismatch = `The recording's trace could not be read: ${e.message}`;
