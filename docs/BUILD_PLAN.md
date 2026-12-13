@@ -255,7 +255,8 @@ Ordered; each item is a pull request or a small group of them.
 
 ## 8. Status
 
-Updated 28 November 2026.
+Updated 13 December 2026. The table below is the milestone of section 2, done on 28 November 2026.
+Phase 3 is in section 9 and phase 4 in section 10.
 
 | Milestone | State |
 | --- | --- |
@@ -280,20 +281,51 @@ All six checks of section 2 pass.
   as runners `radcad` and `cadcad`. `mekhane run --backend radcad` works from an adapter's environment.
 - Acceptance: on every example and every runnable conformance diagram, both backends give the same
   events and final state as the native runner; a 1,000-run sweep through radCAD completes in about
-  9 s on 4 cores. Not yet done: a cross-environment check in CI that compares the three backends'
-  outputs directly (equality to native on each side implies it).
+  9 s on 4 cores.
+- Since 13 December 2026 CI also compares the three backends with each other directly: each writes a
+  fingerprint of every example and runnable conformance diagram in its own environment, and the
+  fingerprints must agree (`tools/backend_fingerprints.py`). All 103 agree.
 
 ### Phase 5 groundwork
 
 `mekhane.hooks` defines the `Source` and `Sink` protocols and their entry-point groups. The surveys of
 TRACE-public and CryptoTwin1, and the phase 5 plan, moved to a private repository on 29 November 2026.
 
+### Done since
+
+- Phase 3, editor first (section 9): done on 28 November 2026.
+- The sign-off of D1 to D20 and Q1 to Q28 (28 and 29 November 2026) and of Q29 to Q59 (13 December
+  2026).
+- Iteration 4.1, items (section 10): done and signed off.
+- The influence study for 4.6 and 4.7 (section 10): done on 13 December 2026.
+- Recording format 2, which carries item positions compactly (section 9), the editor's search and
+  pages over a pool's items, and the direct comparison of the backends in CI: 13 December 2026.
+
 ### Next, in order
 
-1. Phase 3, editor first (section 9), at the owner's request on 28 November 2026.
-2. The sign-off pass on D1 to D8 and Q1 to Q20, and phase 0's reader test [CONFIRM who].
-3. Phase 4; then the TRACE and CryptoTwin simulations, as the owner chooses (since 29 November 2026 in a
-   private repository).
+The owner's order of 13 December 2026:
+
+1. **Iteration 4.2, units and conservation:** its semantics and questions first, for sign-off.
+2. **Iteration 4.3, components,** with the naming of Q59.
+3. **Iteration 4.6, parties, cause and influence,** then the **chain profiles** for EVM, Solana and Sui.
+4. **Iteration 4.7, policy nodes.**
+5. **Iteration 4.5, the reference scenarios.**
+
+In the private repository, alongside or after: the 4.4 libraries, then phase 5.
+
+Waiting on people, not on code:
+
+- Phase 0's reader test: two people who did not write the semantics predict five cases from the text
+  alone. Never run [CONFIRM who].
+- The four chain facts behind the influence study's drawings, before any profile is written
+  (`docs/studies/influence-graph.md`) [CONFIRM].
+- How much calibration data the TRACE pilots hold (`docs/PLAN.md`, the first risk) [CONFIRM].
+
+Known gaps in what is built:
+
+- In replay mode nodes cannot be selected, so the items a pool holds can be inspected only while
+  editing, not in a replayed recording.
+- No model of real size, such as a building's IFC export, has been loaded in the browser.
 
 ## 9. Phase 3: record, share, replay, export (editor first)
 
@@ -348,12 +380,12 @@ accepted.
 ```json
 {
   "format": "mekhane-recording",
-  "version": 1,
+  "version": 2,
   "title": "Renewable commons, catch 3",
   "project": {"format": "mekhane-project", "version": 1, "diagram": {}, "layout": {}},
   "run": {"seed": 0, "params": {"catch": 3}, "inputs": {"4": [{"action": "click", "node": "site"}]}, "steps": 20},
-  "trace": "<the JSON Lines trace, header first>",
-  "trace_hash": "<SHA-256 of the trace bytes>",
+  "trace": "<the JSON Lines trace, header first; in compact form from version 2>",
+  "trace_hash": "<SHA-256 of the full trace bytes>",
   "session": [{"at": "2026-11-28T14:03:12.481Z", "role": "Hub A", "step": 4, "action": "click", "node": "site"}],
   "session_hash": "<SHA-256 of the session log as canonical JSON Lines, or null when there is none>"
 }
@@ -371,6 +403,16 @@ fingerprint. The rules, and what `verify` reports (`consent_ok`, `consent_proble
 `docs/ethics/session-logging.md`, part 3.
 
 `mekhane record` and `mekhane verify` do the same from the command line.
+
+Version 2 (13 December 2026, the owner's choice of option B of the D18 study): `trace` holds the trace
+in compact form. Every `state` event after the initial one lists what arrived where in that step
+(`arrived`, `entered`) instead of every item's position (`held`, `queued`); what left follows from the
+flows. The full trace, which `trace_hash` covers and which is what D18 defines, is rebuilt exactly on
+load by `mekhane.trace.compact.expand_trace` and by the editor's `expandTrace`, and `verify` checks the
+hash of the rebuilt trace. A run without items has the same trace in both forms. Version 1 recordings
+are still read and verified. Share links carry the compact form, so a year of daily steps with 5,000
+items fits in a link where it did not (`docs/studies/d18-item-positions.md`); a run in which every item
+moves every step still does not.
 
 `run.steps` is the number of steps asked for; a run that ends early has fewer, and its trace shows how
 many. A share link whose session log was left out (not every role agreed to sharing) says so with
@@ -434,7 +476,7 @@ Effort figures are rough estimates from the scope, not a quote [CONFIRM].
 | --- | --- | --- | --- |
 | **4.1 Per-item records** (schema 0.2) | Resource types declared with typed attributes, for example a beam with `guid`, `ifc_type`, `grade` (A to D), `mass_g`, `carbon_g`, `token_id`, `building`, `topology_ref`. Pools of such types hold individual items, not counts. Flows move items in a stated order. A connection may filter on attributes. Flow events name the items moved. A counted mode runs a diagram without filters as amounts. Semantics: `docs/semantics.md` section 16, decisions D9 to D20 signed off on 28 November 2026 (the alternative chosen for D11, D13 and D18), and Q21 to Q28 on 29 November 2026. | Conformance cases for moving, filtering and ordering items; identity is conserved (no item duplicated, every item lost or destroyed is named); counted mode gives the same amounts for diagrams without filters, and refuses diagrams with them; all three backends match | 1 to 1.5 person-weeks |
 | **4.2 Units and conservation** | Units on resource types and attributes (count, g, m³ as mm³, gCO2e), integers in the smallest unit. Sums over a pool's items, such as total mass. A converter can declare that a quantity is conserved and raise a violation when it is not. A payment whose amount is read from the items that moved, such as paying each item's price or face value, so that money can follow an item. | Mass-balance cases; a converter that loses mass raises a violation | 0.5 |
-| **4.3 Components** | A component type is a sub-diagram with in and out ports, instantiated many times with namespaced ids (`a.storage`, `b.storage`), flattened before running so `step()` does not change. Nodes and items may carry a reference to a Topologic cell, face or vertex. In the editor, a component collapses to one node and opens into its sub-diagram. | A two-building diagram built from one component type gives the same trace as the same diagram written out by hand | 1 |
+| **4.3 Components** | A component type is a sub-diagram with in and out ports, instantiated many times with namespaced ids (`a.storage`, `b.storage`), flattened before running so `step()` does not change. Ids are joined with a dot, and a dotted name in an expression is resolved from the left (Q59, settled on 13 December 2026). Nodes and items may carry a reference to a Topologic cell, face or vertex. In the editor, a component collapses to one node and opens into its sub-diagram. | A two-building diagram built from one component type gives the same trace as the same diagram written out by hand | 1 |
 | **4.4 Libraries** | Developed in a private repository from 29 November 2026 (the owner's decision): the AEC, TRACE, token, and commons and governance component sets, built on the public engine. | In the private repository | |
 | **4.5 Reference scenarios** | PLAN's three: a reuse hub, a design commons, a building as a material bank, saved as projects. Built from the public node kinds; any that needs the 4.4 libraries moves to the private repository with them [CONFIRM with the owner]. | All three run from saved diagrams in the editor and on all three backends (PLAN's phase 4 acceptance) | 0.5 |
 | **4.6 Parties, cause and influence** | Added on 13 December 2026 (the owner's request), built after 4.3 because a contract is a component. The engine features needed to answer where value and governance flow through a token and a set of contracts: parties that own pools; a cause on every flow event; registers that a mechanism inside the run can set, so that a vote can change a rule; an influence graph read from the diagram; a party-to-party flow matrix read from a trace. Plan below; questions Q29 to Q41 in `docs/semantics.md` section 15. The owner signed off Q29 to Q36 and Q39 to Q41 on 13 December 2026; Q37 and Q38 wait, as do Q42 to Q45 on chain profiles. | Below, provisional until the semantics are written | 1.5 to 2 person-weeks [CONFIRM] |
@@ -457,18 +499,22 @@ Measured on the build machine, native runner, 100 steps: 500 items take 0.05 s a
 5,000 items take 0.35 s and give a 4.9 MB trace, against 0.03 MB counted. Nearly all of that is decision
 D18, which lists every item's position in every state event: about one id per item per step. With
 22-character IFC GlobalIds and a year of daily steps, 5,000 items come to roughly 45 MB (an estimate
-from those figures, not a measurement). Such recordings travel as files, not share links; a way to list
-positions less often is noted in semantics 16.17.
+from those figures, not a measurement). That is the size of the trace; recordings carry it in compact
+form, below.
 
 The D18 study (`docs/studies/d18-item-positions.md`, 29 November 2026) measured the options. Listing
 only the initial positions, as first drafted, loses the order of items whenever a gate fills one pool
 through several connections, so the owner's choice avoided a real defect. The cost of D18 is in share
-links: with IFC ids, a year of daily steps stops fitting in a link at about 1,250 items. Recommended,
-for the owner's decision: keep D18, and let recordings and links carry only what arrived where,
-expanded losslessly on load (0.41 to 0.56 million characters at 5,000 items, within the limit).
+links: with IFC ids, a year of daily steps stops fitting in a link at about 1,250 items. The owner chose
+the study's option B on 13 December 2026: D18 stands, and recordings and links carry only what arrived
+where, expanded losslessly on load (0.41 to 0.56 million characters at 5,000 items, within the limit).
+Built the same day as recording format 2 (section 9). `e2e/items.mjs` opens a version 2 recording of
+450 beams from a link with the service blocked and checks the hash of the rebuilt trace.
 
-Not covered yet: the editor shows at most 200 items of a pool at once and has no search, and no model
-of real size has been loaded in the browser.
+Since 13 December 2026 the editor pages a pool's items 200 at a time, both those a pool starts with
+and those it holds at a step, with a search over ids and attribute values. Not covered yet: no model
+of real size has been loaded in the browser, and a replayed recording's items cannot be inspected
+(section 8).
 
 Questions to settle as each iteration's semantics are written, not before:
 
@@ -512,13 +558,13 @@ the token economics of the owner's platforms and scenarios stay private. Where t
 the tree, and the licences of the chain documentation they are written from, are to settle
 [CONFIRM].
 
-Out of scope: policy nodes and agents (still reserved, semantics section 13); keys, signing and
+Out of scope: policy nodes and agents (iteration 4.7); keys, signing and
 anything on chain; gas and transaction ordering; the token and governance components themselves, which
 are iteration 4.4 in the private repository.
 
 Order of work:
 
-1. **Study, pulled forward.** `docs/studies/influence-graph.md` (not written yet): the influence graph
+1. **Study, pulled forward.** `docs/studies/influence-graph.md` (done on 13 December 2026): the influence graph
    as defined in Q38, worked by hand on public example diagrams and then computed by a script. It
    needs no schema change and no change to `step()`, so it can run before 4.2 and 4.3. Its purpose is
    to find out whether reading governance as activators, triggers and registers is expressive enough,
@@ -526,8 +572,7 @@ Order of work:
    and Sui (Q42), and includes one agent-driven case: a holder who watches a register and acts on
    it, written as a policy by hand (Q46 to Q55), to see how actors enter the cause of events and the
    graph. Findings on private diagrams stay in the private repository.
-2. **Sign-off of Q37 and Q38**, revised by what the study finds, and of Q42 to Q45. The other eleven
-   were signed off as proposed on 13 December 2026.
+2. **Sign-off:** done on 13 December 2026, Q37 and Q38 as revised by the study.
 3. The usual slice: semantics (a new section 17), schema 0.3 or later with its changelog line, cases
    written from the text, engine on all three backends, editor, sign-off.
 
@@ -626,8 +671,8 @@ Risks:
 | --- | --- |
 | Study | Done on 13 December 2026: `docs/studies/influence-graph.md`, with its diagrams, hand-worked tables and code in `studies/influence` and its tests in `tests/test_influence_study.py`. One mechanism drawn for EVM, Solana and Sui, and one case driven by actors. Every hand-worked table matched the engine. |
 | What it found | The approach holds. Q38 as drafted misses influence through competition for a balance and overstates who can act; a revised graph missed none of 112 observed influences. It recommends the alternative timing for Q37, a refinement of Q57 and a new question, Q58. The chain facts behind the drawings are still to check [CONFIRM]. |
-| Sign-off | Waiting for the owner: Q37, Q38 (as revised by the study), Q42 to Q58. |
-| Semantics, schema, cases, engine, editor | Not started. |
+| Sign-off | Done on 13 December 2026: Q29 to Q58, with Q37, Q38 and Q57 as revised by the study. Q39 was amended so that a converter that passes one type through counts as a transfer (finding 9), and Q59 settles the ids of 4.3. |
+| Semantics, schema, cases, engine, editor | Not started. Built after 4.2 and 4.3, in the order of section 8. |
 
 ## 11. Phase 5: in a private repository
 
