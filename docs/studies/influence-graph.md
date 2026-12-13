@@ -157,6 +157,11 @@ not changed here. Either profiles avoid converters for transfers, or the matrix 
 through a converter that neither creates nor destroys value. For the owner to decide with Q39 in
 view.
 
+Resolved later on 13 December 2026: Q39 was amended so that a converter with one incoming connection,
+all of whose connections carry one fungible type, passes amounts through. The Sui matrix now shows the
+payments as 294 moved from the payer to the recipient and 6 to the DAO, with the direct transfer of
+100 on top. `run.py` follows the amended rule, and its hand-worked table was redone first.
+
 ### 10. Policies beside `step()` work with the interface as it is
 
 Three actors were written as functions that see part of the start-of-step state and return clicks:
@@ -196,6 +201,10 @@ behaviours, and keep design parameters apart from behaviour parameters. These nu
 method on an invented model; they say nothing about any real token.
 
 ## Recommendations
+
+All of these were adopted on 13 December 2026: the owner signed off Q37, Q38 and Q42 to Q58 as
+recommended here, and Q39 was amended as finding 9 describes. The State column is as it was when the
+study was written.
 
 | Question | State | Recommendation |
 | --- | --- | --- |

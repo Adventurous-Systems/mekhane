@@ -316,17 +316,17 @@
     "matrix": {
       "moved": {
         "alice>alice:tok": 100,
-        "alice>bob:tok": 100,
+        "alice>bob:tok": 394,
+        "alice>dao:tok": 6,
         "admin>dao:cap": 1,
         "carol>dao:vote": 60
       },
       "minted": {
         "admin:tok": 10,
-        "dao:tok": 310,
+        "dao:tok": 10,
         "dao:pct": 1
       },
       "burned": {
-        "dao:tok": 300,
         "dao:vote": 50
       }
     }

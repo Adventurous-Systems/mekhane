@@ -194,8 +194,18 @@ def scripts_for(name: str, expected: Mapping[str, Any], steps: int) -> dict[str,
 def matrix(
     diagram: Mapping[str, Any], notes: Mapping[str, Any], result: Sequence[Any]
 ) -> dict[str, Any]:
+    """Q39 as amended on 13 December 2026: a converter with one incoming connection, all of whose
+    connections carry one type, passes amounts through; any other converter burns and mints."""
     kinds = {n["id"]: n["kind"] for n in diagram["nodes"]}
     party = lambda n: notes["parties"].get(n, "~")  # noqa: E731
+    conns = [c for c in diagram["connections"] if c["kind"] == "resource"]
+    through = {
+        nid
+        for nid, kind in kinds.items()
+        if kind == "converter"
+        and len([c for c in conns if c["to"] == nid]) == 1
+        and len({c.get("type", "_") for c in conns if nid in (c["from"], c["to"])}) == 1
+    }
     moved: dict[str, int] = {}
     minted: dict[str, int] = {}
     burned: dict[str, int] = {}
@@ -204,12 +214,27 @@ def matrix(
         table[key] = table.get(key, 0) + amount
 
     for events in result[:-1]:
+        flows = [e for e in events if e["kind"] == "flow"]
         for e in events:
             if e["kind"] == "loss":
                 add(burned, f"{party(e['node'])}:{e['type']}", e["amount"])
-            if e["kind"] != "flow":
+        for conv in sorted(through):
+            ins = [f for f in flows if f["to"] == conv]
+            outs = [f for f in flows if f["from"] == conv]
+            if not ins:
                 continue
+            rtype, origin = ins[0]["type"], ins[0]["from"]
+            for f in outs:
+                add(moved, f"{party(origin)}>{party(f['to'])}:{rtype}", f["amount"])
+            rest = ins[0]["amount"] - sum(f["amount"] for f in outs)
+            if rest > 0:
+                add(burned, f"{party(conv)}:{rtype}", rest)
+            elif rest < 0:
+                add(minted, f"{party(conv)}:{rtype}", -rest)
+        for e in flows:
             a, b, rtype, amount = e["from"], e["to"], e["type"], e["amount"]
+            if a in through or b in through:
+                continue
             if kinds[a] in ("source", "converter"):
                 add(minted, f"{party(a)}:{rtype}", amount)
             elif kinds[b] in ("drain", "converter"):

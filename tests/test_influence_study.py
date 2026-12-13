@@ -71,3 +71,13 @@ def test_agent_case_matches_and_replays(study: ModuleType, expected: Any) -> Non
     assert result["clicks_match"]
     assert result["final_match"]
     assert result["replay_from_recorded_inputs_identical"]
+
+
+def test_flow_matrices_match_the_hand_worked_tables(study: ModuleType, expected: Any) -> None:
+    for name in ("fee_evm", "fee_solana", "fee_sui"):
+        diagram = study.load(f"diagrams/{name}.json")
+        notes = study.load(f"diagrams/{name}.notes.json")
+        inputs = {int(k): v for k, v in expected[name]["inputs"].items()}
+        assert (
+            study.matrix(diagram, notes, study.run(diagram, inputs, 4)) == expected[name]["matrix"]
+        )
