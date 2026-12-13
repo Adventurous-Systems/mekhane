@@ -27,19 +27,23 @@ Phase 4 is planned in `docs/BUILD_PLAN.md` section 10; build it iteration by ite
 
 Iteration 4.1, items and schema 0.2, is in build (owner's sign-off of decisions D9 to D20, 28 November 2026): its semantics are `docs/semantics.md` section 16. This is the iteration for instance resources; the rest of the list below still waits.
 
+Iteration 4.6, parties, cause and influence, was added to `docs/BUILD_PLAN.md` section 10 at the owner's request on 13 December 2026. It is planned, not in build: only its study (`docs/studies/influence-graph.md`) may start before the rest of its questions are signed off. Chain profiles for EVM, Solana and Sui belong in this public repository (owner's decision, 13 December 2026): they are component types, conventions and checks, never chain-specific behaviour in `step()`, and they are written from the chains' public documentation without copying contract code.
+
+Iteration 4.7, policy nodes, was added to `docs/BUILD_PLAN.md` section 10 at the owner's request on 13 December 2026: actors that observe state and return inputs, run outside `step()`. It is planned, not in build; its questions are Q46 to Q57. The owner's decision on fidelity, same day: mekhane models mechanism and behaviour, not execution (transaction ordering, atomic call sequences, fee markets).
+
 Do not start any of these before their iteration: server-side storage, accounts or sign-in; instance resources, components, policy nodes; hooks beyond the `Source` and `Sink` protocols in `mekhane.hooks`; an AFlow node pack. If a task seems to need one, stop and say so.
 
 ## Source of truth
 
 - `docs/semantics.md` is normative. If code and the document disagree, the code is wrong.
 - If the document is ambiguous or looks wrong, do not guess. Add an entry under "Open questions" in `docs/semantics.md`, implement the most conservative behaviour, mark the code with `# SEMANTICS-OPEN: Q<n>`, and list it in the pull request description.
-- Decisions D1 to D20 and open questions Q1 to Q20 were signed off by the owner on 28 November 2026, and Q21 to Q28 on 29 November 2026 (D9 to D20 and Q21 to Q28 are the items of schema 0.2, `docs/semantics.md` section 16). Do not change them unasked; a change needs the owner's agreement and matching conformance cases. Any new open question is provisional until signed off.
+- Decisions D1 to D20 and open questions Q1 to Q20 were signed off by the owner on 28 November 2026, and Q21 to Q28 on 29 November 2026 (D9 to D20 and Q21 to Q28 are the items of schema 0.2, `docs/semantics.md` section 16). For iteration 4.6 the owner signed off Q29 to Q36 and Q39 to Q41 on 13 December 2026; Q37, Q38 and Q42 to Q58 are still provisional. Do not change them unasked; a change needs the owner's agreement and matching conformance cases. Any new open question is provisional until signed off.
 - Expected values in conformance cases are derived from the document by hand. Never generate an expected value by running the implementation and pasting its output.
 
 ## Architecture rules
 
 1. `step()` is a pure function. No I/O, no globals, no wall clock, no use of the `random` module. All randomness comes from the counter-based draw function in `docs/semantics.md` section 9.
-2. Dependency direction is `schema <- semantics <- trace <- runners <- cli`. The core (`src/mekhane/`) imports nothing from adapters, hooks, services or web code; the service (`service/src/mekhane_service/`) imports the core, never the reverse.
+2. Dependency direction is `schema <- semantics <- trace <- analysis <- runners <- cli`; `mekhane.analysis` is the module of iteration 4.6 (Q41, signed off on 13 December 2026) and does not exist yet. The core (`src/mekhane/`) imports nothing from adapters, hooks, services or web code; the service (`service/src/mekhane_service/`) imports the core, never the reverse.
 3. The only runtime dependency of the core is pydantic v2. pandas is an optional extra (`mekhane[frames]`). Ask before adding any other runtime dependency.
 4. State is JSON-serialisable. Amounts are non-negative integers. No floats anywhere in state or trace.
 5. Determinism: the same diagram, seed and inputs give a byte-identical trace. Never iterate over a set. Sort by id wherever order could leak in.

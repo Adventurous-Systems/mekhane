@@ -412,8 +412,8 @@ bolted on (`docs/ethics/session-logging.md`).
 
 ## 10. Phase 4: libraries, in iterations
 
-Planned on 28 November 2026. Phase 4 is built in five iterations, ordered by what the phase 5 scenarios
-need (section 11). Those follow individual components from one building to another, so per-item records
+Planned on 28 November 2026. Phase 4 was planned as five iterations, ordered by what the phase 5 scenarios
+need (section 11); 4.6 and 4.7 were added on 13 December 2026 at the owner's request. Those follow individual components from one building to another, so per-item records
 come first. Iteration 4.4 and phase 5 are developed in a private repository from 29 November 2026.
 
 Every iteration is a vertical slice, done in this order:
@@ -437,6 +437,8 @@ Effort figures are rough estimates from the scope, not a quote [CONFIRM].
 | **4.3 Components** | A component type is a sub-diagram with in and out ports, instantiated many times with namespaced ids (`a.storage`, `b.storage`), flattened before running so `step()` does not change. Nodes and items may carry a reference to a Topologic cell, face or vertex. In the editor, a component collapses to one node and opens into its sub-diagram. | A two-building diagram built from one component type gives the same trace as the same diagram written out by hand | 1 |
 | **4.4 Libraries** | Developed in a private repository from 29 November 2026 (the owner's decision): the AEC, TRACE, token, and commons and governance component sets, built on the public engine. | In the private repository | |
 | **4.5 Reference scenarios** | PLAN's three: a reuse hub, a design commons, a building as a material bank, saved as projects. Built from the public node kinds; any that needs the 4.4 libraries moves to the private repository with them [CONFIRM with the owner]. | All three run from saved diagrams in the editor and on all three backends (PLAN's phase 4 acceptance) | 0.5 |
+| **4.6 Parties, cause and influence** | Added on 13 December 2026 (the owner's request), built after 4.3 because a contract is a component. The engine features needed to answer where value and governance flow through a token and a set of contracts: parties that own pools; a cause on every flow event; registers that a mechanism inside the run can set, so that a vote can change a rule; an influence graph read from the diagram; a party-to-party flow matrix read from a trace. Plan below; questions Q29 to Q41 in `docs/semantics.md` section 15. The owner signed off Q29 to Q36 and Q39 to Q41 on 13 December 2026; Q37 and Q38 wait, as do Q42 to Q45 on chain profiles. | Below, provisional until the semantics are written | 1.5 to 2 person-weeks [CONFIRM] |
+| **4.7 Policy nodes** | Added on 13 December 2026 (the owner's request). Actors who react: a policy observes part of the state and returns inputs, outside `step()`. Standard behaviours, including noisy, slow and mistaken ones; a protocol for outside agents; every action recorded so that any run replays; comparison of scenarios over several outcomes. Plan below; draft questions Q46 to Q57 in `docs/semantics.md` section 15, none signed off. | Below, provisional until the semantics are written | 2 to 3 person-weeks [CONFIRM] |
 
 ### Iteration 4.1: status
 
@@ -475,10 +477,162 @@ Questions to settle as each iteration's semantics are written, not before:
 - string and enumerated attributes in the integer-only expression language;
 - the integer units of mass, volume and carbon.
 
+### Iteration 4.6: parties, cause and influence (plan)
+
+Added on 13 December 2026 at the owner's request. Part of what mekhane is for is token engineering in
+AEC, and that needs an answer to one question: where do value and governance flow through a token and
+a set of smart contracts?
+
+The engine already holds both halves as graphs. Value is the resource graph, and every movement is a
+`flow` event. Governance is the graph of state connections: an activator whose condition reads a
+holding is a permission, a trigger or an input is a call, and a rate that reads a register is a rule
+that whoever sets the register controls. What the engine lacks is the vocabulary to report either "by
+party" or "through this contract", and a way for a rule to change during a run.
+
+What the iteration adds, all of it in the public engine:
+
+| Part | What | Depends on |
+| --- | --- | --- |
+| Parties | A declared list of parties, and an owner on the nodes that hold or move resources | Q29 to Q31, Q33 |
+| Contracts | A contract is a component instance; no new concept | 4.3; Q32 |
+| Cause | Each `flow` event says which node fired and why it was active; an input may say who made it | Q34, Q35 |
+| Governed registers | A register that holds its value and is set by a trigger from inside the run, for parameter changes and for snapshots of a balance | Q36, Q37 |
+| Influence graph | From the diagram alone: which holdings, registers, parameters and inputs can affect a given flow | Q38, Q41 |
+| Flow matrix | From a trace: what moved from each party to each party, per resource type, with minted and burned amounts | Q39 to Q41; 4.2 for valuation |
+
+**Chain profiles (the owner's decision, 13 December 2026).** Contracts are modelled with particular
+chains in mind, first EVM, Solana and Sui, and the profiles are public: they live in this repository
+under the engine's licence, not in the private one. A profile is component types, drawing conventions
+and checks (Q42); it does not change `step()`. The chains differ mainly in where a balance lives (a
+table inside the token contract, a token account per holder, an object the holder owns) and in how a
+permission is expressed (the caller's role, a named authority, a capability object that can itself be
+transferred). Profiles need components, so they follow 4.3; the study draws one mechanism three ways,
+once per chain, as a first test. The line with the private repository: how a chain works is public;
+the token economics of the owner's platforms and scenarios stay private. Where the profiles live in
+the tree, and the licences of the chain documentation they are written from, are to settle
+[CONFIRM].
+
+Out of scope: policy nodes and agents (still reserved, semantics section 13); keys, signing and
+anything on chain; gas and transaction ordering; the token and governance components themselves, which
+are iteration 4.4 in the private repository.
+
+Order of work:
+
+1. **Study, pulled forward.** `docs/studies/influence-graph.md` (not written yet): the influence graph
+   as defined in Q38, worked by hand on public example diagrams and then computed by a script. It
+   needs no schema change and no change to `step()`, so it can run before 4.2 and 4.3. Its purpose is
+   to find out whether reading governance as activators, triggers and registers is expressive enough,
+   before any semantics are fixed. It draws one mechanism three ways, once for each of EVM, Solana
+   and Sui (Q42), and includes one agent-driven case: a holder who watches a register and acts on
+   it, written as a policy by hand (Q46 to Q55), to see how actors enter the cause of events and the
+   graph. Findings on private diagrams stay in the private repository.
+2. **Sign-off of Q37 and Q38**, revised by what the study finds, and of Q42 to Q45. The other eleven
+   were signed off as proposed on 13 December 2026.
+3. The usual slice: semantics (a new section 17), schema 0.3 or later with its changelog line, cases
+   written from the text, engine on all three backends, editor, sign-off.
+
+Draft acceptance, to be fixed with the semantics:
+
+- A diagram with two parties and a fee: the flow matrix of its recording matches a table worked out by
+  hand, and minted, burned and held amounts reconcile with conservation (semantics 8.6).
+- A diagram in which a vote changes a rate: the trace shows the register set in the step after the vote
+  passes, the rate changed from the step after that, and each later flow carrying its cause.
+- The influence graph of that diagram names the voting token's pools as able to affect the governed
+  flow, and names no pool that cannot.
+- A diagram without parties behaves and hashes as it did before (D19).
+- The native runner, radCAD and cadCAD give the same events, causes included.
+
+Risks:
+
+- The influence graph is an over-approximation: it reports what could affect a flow, not what does.
+  Read as a finding about a real contract set it would mislead; every output should say so.
+- Governed registers come close to policy nodes. The line proposed in Q36 is that the new value is an
+  ordinary expression over state, never a callable.
+- A model of a contract is not the contract. Nothing here checks Solidity; conformance replay against
+  deployed contracts is phase 5.
+
+### Iteration 4.7: policy nodes (plan)
+
+Added on 13 December 2026 at the owner's request. The purpose is research: to run a token economy with
+actors who respond to it, compare scenarios, and choose a design knowing which compromises it makes.
+
+The owner's decision on fidelity (13 December 2026): mekhane models the mechanism and the behaviour of
+actors. It does not model execution: the ordering of transactions, atomic sequences of calls, fee
+markets and exact contract arithmetic are out of scope, and no per-chain execution backend is planned.
+The conformance replay of phase 5 is unaffected.
+
+No third engine is needed. radCAD and cadCAD call `step()` and add sweeps; behaviour is decided in
+`step()` and, from this iteration, in policies that run beside it.
+
+What the iteration adds:
+
+| Part | What | Questions |
+| --- | --- | --- |
+| Policy node | An actor declared in the diagram: its party, what it observes, what it may act on, and a named behaviour with parameters | Q46 to Q48 |
+| Memory | Kept in the state, so a run can be saved and resumed | Q49 |
+| Reproducibility | Seeded draws for policies; every action written to the trace, so that a run with a language model or a person in it still replays | Q50 |
+| Order | Actors act at once on the same state; collisions are reported, not resolved silently | Q51, Q52 |
+| Imperfect actors | Standard behaviours and wrappers for noise, inertia, lag and herding, with probabilities that a sweep can vary | Q53 |
+| Outside agents | A `Policy` protocol and entry-point group; Mesa, language-model and human wrappers as separate packages | Q54 |
+| Influence | Actors in the cause of events and in the influence graph | Q55 |
+| Populations | One policy node per actor, through components | Q56; 4.3 |
+| Trade-offs | Declared outcomes, their spread across seeds, and the settings no other setting beats | Q57 |
+
+Unpredictable and non-logical actions are in scope in three forms: random departures from a rule
+(Q53), actors with partial or stale information (Q48), and agents whose behaviour is not written as a
+rule at all, such as a language model or a person in a workshop (Q50, Q54). The first two stay
+reproducible from the seed. The third is recorded, and replays from the recording.
+
+Depends on: the `input` event and the party on inputs (Q35), so the parties and cause parts of 4.6
+come first; populations need 4.3. Held registers (Q36) are not required but most governance cases use
+both.
+
+Order of work:
+
+1. **The study** of 4.6 carries one agent-driven case (below), so that policies, cause and the
+   influence graph are designed together.
+2. **Sign-off of Q46 to Q57**, revised by what the study finds.
+3. The usual slice: semantics, schema, cases written from the text, engine on all three backends,
+   editor (a policy node on the canvas, its actions in the event list, a person taking an actor's
+   place), sign-off.
+4. Outside wrappers (Mesa, language model) only after the standard behaviours are signed off, each as
+   its own package.
+
+Draft acceptance, to be fixed with the semantics:
+
+- A diagram with two `threshold` actors and one `noise` wrapper: the trace matches a table worked out
+  by hand from the seed's draws.
+- The same diagram and seed give the same trace on the native runner, radCAD and cadCAD.
+- A run driven by a policy that is not reproducible verifies from its recording with no policy
+  installed.
+- A saved state resumes to the same trace as an unbroken run.
+- A sweep over one governance parameter and one behaviour probability reports the declared outcomes
+  and the settings that are not beaten, matching a small case worked out by hand.
+
+Risks:
+
+- Invented behaviour reads as prediction. This is the first risk of `docs/PLAN.md`, and agents make it
+  worse. Every report lists the behaviours and their parameters as assumptions, and a result is a
+  comparison between designs under stated behaviour, not a forecast.
+- Hypothesis tests for conservation must hold with arbitrary policies, since a policy can only supply
+  inputs.
+- A language-model policy sends model content to an outside service. Workshop use with people as
+  actors falls under `docs/ethics/session-logging.md`.
+- Many actors mean many nodes; unmeasured.
+
+### Iterations 4.6 and 4.7: status
+
+| Step | State |
+| --- | --- |
+| Study | Done on 13 December 2026: `docs/studies/influence-graph.md`, with its diagrams, hand-worked tables and code in `studies/influence` and its tests in `tests/test_influence_study.py`. One mechanism drawn for EVM, Solana and Sui, and one case driven by actors. Every hand-worked table matched the engine. |
+| What it found | The approach holds. Q38 as drafted misses influence through competition for a balance and overstates who can act; a revised graph missed none of 112 observed influences. It recommends the alternative timing for Q37, a refinement of Q57 and a new question, Q58. The chain facts behind the drawings are still to check [CONFIRM]. |
+| Sign-off | Waiting for the owner: Q37, Q38 (as revised by the study), Q42 to Q58. |
+| Semantics, schema, cases, engine, editor | Not started. |
+
 ## 11. Phase 5: in a private repository
 
 Phase 5, the owner's scenarios, is developed in a private repository from 29 November 2026, together
 with the component libraries of iteration 4.4 (the owner's decision). This repository builds the engine
 features they rely on: items with attributes and identity (4.1), units and conservation (4.2),
-components and topology references (4.3), the `Source` and `Sink` protocols in `mekhane.hooks`,
+components and topology references (4.3), parties, cause and influence (4.6), policy nodes (4.7), the `Source` and `Sink` protocols in `mekhane.hooks`,
 recordings, and the editor.
