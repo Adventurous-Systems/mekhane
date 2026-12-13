@@ -255,7 +255,8 @@ Ordered; each item is a pull request or a small group of them.
 
 ## 8. Status
 
-Updated 28 November 2026.
+Updated 13 December 2026. The table below is the milestone of section 2, done on 28 November 2026.
+Phase 3 is in section 9 and phase 4 in section 10.
 
 | Milestone | State |
 | --- | --- |
@@ -280,20 +281,51 @@ All six checks of section 2 pass.
   as runners `radcad` and `cadcad`. `mekhane run --backend radcad` works from an adapter's environment.
 - Acceptance: on every example and every runnable conformance diagram, both backends give the same
   events and final state as the native runner; a 1,000-run sweep through radCAD completes in about
-  9 s on 4 cores. Not yet done: a cross-environment check in CI that compares the three backends'
-  outputs directly (equality to native on each side implies it).
+  9 s on 4 cores.
+- Since 13 December 2026 CI also compares the three backends with each other directly: each writes a
+  fingerprint of every example and runnable conformance diagram in its own environment, and the
+  fingerprints must agree (`tools/backend_fingerprints.py`). All 103 agree.
 
 ### Phase 5 groundwork
 
 `mekhane.hooks` defines the `Source` and `Sink` protocols and their entry-point groups. The surveys of
 TRACE-public and CryptoTwin1, and the phase 5 plan, moved to a private repository on 29 November 2026.
 
+### Done since
+
+- Phase 3, editor first (section 9): done on 28 November 2026.
+- The sign-off of D1 to D20 and Q1 to Q28 (28 and 29 November 2026) and of Q29 to Q59 (13 December
+  2026).
+- Iteration 4.1, items (section 10): done and signed off.
+- The influence study for 4.6 and 4.7 (section 10): done on 13 December 2026.
+- Recording format 2, which carries item positions compactly (section 9), the editor's search and
+  pages over a pool's items, and the direct comparison of the backends in CI: 13 December 2026.
+
 ### Next, in order
 
-1. Phase 3, editor first (section 9), at the owner's request on 28 November 2026.
-2. The sign-off pass on D1 to D8 and Q1 to Q20, and phase 0's reader test [CONFIRM who].
-3. Phase 4; then the TRACE and CryptoTwin simulations, as the owner chooses (since 29 November 2026 in a
-   private repository).
+The owner's order of 13 December 2026:
+
+1. **Iteration 4.2, units and conservation:** its semantics and questions first, for sign-off.
+2. **Iteration 4.3, components,** with the naming of Q59.
+3. **Iteration 4.6, parties, cause and influence,** then the **chain profiles** for EVM, Solana and Sui.
+4. **Iteration 4.7, policy nodes.**
+5. **Iteration 4.5, the reference scenarios.**
+
+In the private repository, alongside or after: the 4.4 libraries, then phase 5.
+
+Waiting on people, not on code:
+
+- Phase 0's reader test: two people who did not write the semantics predict five cases from the text
+  alone. Never run [CONFIRM who].
+- The four chain facts behind the influence study's drawings, before any profile is written
+  (`docs/studies/influence-graph.md`) [CONFIRM].
+- How much calibration data the TRACE pilots hold (`docs/PLAN.md`, the first risk) [CONFIRM].
+
+Known gaps in what is built:
+
+- In replay mode nodes cannot be selected, so the items a pool holds can be inspected only while
+  editing, not in a replayed recording.
+- No model of real size, such as a building's IFC export, has been loaded in the browser.
 
 ## 9. Phase 3: record, share, replay, export (editor first)
 
@@ -348,12 +380,12 @@ accepted.
 ```json
 {
   "format": "mekhane-recording",
-  "version": 1,
+  "version": 2,
   "title": "Renewable commons, catch 3",
   "project": {"format": "mekhane-project", "version": 1, "diagram": {}, "layout": {}},
   "run": {"seed": 0, "params": {"catch": 3}, "inputs": {"4": [{"action": "click", "node": "site"}]}, "steps": 20},
-  "trace": "<the JSON Lines trace, header first>",
-  "trace_hash": "<SHA-256 of the trace bytes>",
+  "trace": "<the JSON Lines trace, header first; in compact form from version 2>",
+  "trace_hash": "<SHA-256 of the full trace bytes>",
   "session": [{"at": "2026-11-28T14:03:12.481Z", "role": "Hub A", "step": 4, "action": "click", "node": "site"}],
   "session_hash": "<SHA-256 of the session log as canonical JSON Lines, or null when there is none>"
 }
@@ -371,6 +403,16 @@ fingerprint. The rules, and what `verify` reports (`consent_ok`, `consent_proble
 `docs/ethics/session-logging.md`, part 3.
 
 `mekhane record` and `mekhane verify` do the same from the command line.
+
+Version 2 (13 December 2026, the owner's choice of option B of the D18 study): `trace` holds the trace
+in compact form. Every `state` event after the initial one lists what arrived where in that step
+(`arrived`, `entered`) instead of every item's position (`held`, `queued`); what left follows from the
+flows. The full trace, which `trace_hash` covers and which is what D18 defines, is rebuilt exactly on
+load by `mekhane.trace.compact.expand_trace` and by the editor's `expandTrace`, and `verify` checks the
+hash of the rebuilt trace. A run without items has the same trace in both forms. Version 1 recordings
+are still read and verified. Share links carry the compact form, so a year of daily steps with 5,000
+items fits in a link where it did not (`docs/studies/d18-item-positions.md`); a run in which every item
+moves every step still does not.
 
 `run.steps` is the number of steps asked for; a run that ends early has fewer, and its trace shows how
 many. A share link whose session log was left out (not every role agreed to sharing) says so with
@@ -412,8 +454,8 @@ bolted on (`docs/ethics/session-logging.md`).
 
 ## 10. Phase 4: libraries, in iterations
 
-Planned on 28 November 2026. Phase 4 is built in five iterations, ordered by what the phase 5 scenarios
-need (section 11). Those follow individual components from one building to another, so per-item records
+Planned on 28 November 2026. Phase 4 was planned as five iterations, ordered by what the phase 5 scenarios
+need (section 11); 4.6 and 4.7 were added on 13 December 2026 at the owner's request. Those follow individual components from one building to another, so per-item records
 come first. Iteration 4.4 and phase 5 are developed in a private repository from 29 November 2026.
 
 Every iteration is a vertical slice, done in this order:
@@ -434,9 +476,11 @@ Effort figures are rough estimates from the scope, not a quote [CONFIRM].
 | --- | --- | --- | --- |
 | **4.1 Per-item records** (schema 0.2) | Resource types declared with typed attributes, for example a beam with `guid`, `ifc_type`, `grade` (A to D), `mass_g`, `carbon_g`, `token_id`, `building`, `topology_ref`. Pools of such types hold individual items, not counts. Flows move items in a stated order. A connection may filter on attributes. Flow events name the items moved. A counted mode runs a diagram without filters as amounts. Semantics: `docs/semantics.md` section 16, decisions D9 to D20 signed off on 28 November 2026 (the alternative chosen for D11, D13 and D18), and Q21 to Q28 on 29 November 2026. | Conformance cases for moving, filtering and ordering items; identity is conserved (no item duplicated, every item lost or destroyed is named); counted mode gives the same amounts for diagrams without filters, and refuses diagrams with them; all three backends match | 1 to 1.5 person-weeks |
 | **4.2 Units and conservation** | Units on resource types and attributes (count, g, m³ as mm³, gCO2e), integers in the smallest unit. Sums over a pool's items, such as total mass. A converter can declare that a quantity is conserved and raise a violation when it is not. A payment whose amount is read from the items that moved, such as paying each item's price or face value, so that money can follow an item. | Mass-balance cases; a converter that loses mass raises a violation | 0.5 |
-| **4.3 Components** | A component type is a sub-diagram with in and out ports, instantiated many times with namespaced ids (`a.storage`, `b.storage`), flattened before running so `step()` does not change. Nodes and items may carry a reference to a Topologic cell, face or vertex. In the editor, a component collapses to one node and opens into its sub-diagram. | A two-building diagram built from one component type gives the same trace as the same diagram written out by hand | 1 |
+| **4.3 Components** | A component type is a sub-diagram with in and out ports, instantiated many times with namespaced ids (`a.storage`, `b.storage`), flattened before running so `step()` does not change. Ids are joined with a dot, and a dotted name in an expression is resolved from the left (Q59, settled on 13 December 2026). Nodes and items may carry a reference to a Topologic cell, face or vertex. In the editor, a component collapses to one node and opens into its sub-diagram. | A two-building diagram built from one component type gives the same trace as the same diagram written out by hand | 1 |
 | **4.4 Libraries** | Developed in a private repository from 29 November 2026 (the owner's decision): the AEC, TRACE, token, and commons and governance component sets, built on the public engine. | In the private repository | |
 | **4.5 Reference scenarios** | PLAN's three: a reuse hub, a design commons, a building as a material bank, saved as projects. Built from the public node kinds; any that needs the 4.4 libraries moves to the private repository with them [CONFIRM with the owner]. | All three run from saved diagrams in the editor and on all three backends (PLAN's phase 4 acceptance) | 0.5 |
+| **4.6 Parties, cause and influence** | Added on 13 December 2026 (the owner's request), built after 4.3 because a contract is a component. The engine features needed to answer where value and governance flow through a token and a set of contracts: parties that own pools; a cause on every flow event; registers that a mechanism inside the run can set, so that a vote can change a rule; an influence graph read from the diagram; a party-to-party flow matrix read from a trace. Plan below; questions Q29 to Q41 in `docs/semantics.md` section 15. The owner signed off Q29 to Q36 and Q39 to Q41 on 13 December 2026; Q37 and Q38 wait, as do Q42 to Q45 on chain profiles. | Below, provisional until the semantics are written | 1.5 to 2 person-weeks [CONFIRM] |
+| **4.7 Policy nodes** | Added on 13 December 2026 (the owner's request). Actors who react: a policy observes part of the state and returns inputs, outside `step()`. Standard behaviours, including noisy, slow and mistaken ones; a protocol for outside agents; every action recorded so that any run replays; comparison of scenarios over several outcomes. Plan below; draft questions Q46 to Q57 in `docs/semantics.md` section 15, none signed off. | Below, provisional until the semantics are written | 2 to 3 person-weeks [CONFIRM] |
 
 ### Iteration 4.1: status
 
@@ -455,18 +499,22 @@ Measured on the build machine, native runner, 100 steps: 500 items take 0.05 s a
 5,000 items take 0.35 s and give a 4.9 MB trace, against 0.03 MB counted. Nearly all of that is decision
 D18, which lists every item's position in every state event: about one id per item per step. With
 22-character IFC GlobalIds and a year of daily steps, 5,000 items come to roughly 45 MB (an estimate
-from those figures, not a measurement). Such recordings travel as files, not share links; a way to list
-positions less often is noted in semantics 16.17.
+from those figures, not a measurement). That is the size of the trace; recordings carry it in compact
+form, below.
 
 The D18 study (`docs/studies/d18-item-positions.md`, 29 November 2026) measured the options. Listing
 only the initial positions, as first drafted, loses the order of items whenever a gate fills one pool
 through several connections, so the owner's choice avoided a real defect. The cost of D18 is in share
-links: with IFC ids, a year of daily steps stops fitting in a link at about 1,250 items. Recommended,
-for the owner's decision: keep D18, and let recordings and links carry only what arrived where,
-expanded losslessly on load (0.41 to 0.56 million characters at 5,000 items, within the limit).
+links: with IFC ids, a year of daily steps stops fitting in a link at about 1,250 items. The owner chose
+the study's option B on 13 December 2026: D18 stands, and recordings and links carry only what arrived
+where, expanded losslessly on load (0.41 to 0.56 million characters at 5,000 items, within the limit).
+Built the same day as recording format 2 (section 9). `e2e/items.mjs` opens a version 2 recording of
+450 beams from a link with the service blocked and checks the hash of the rebuilt trace.
 
-Not covered yet: the editor shows at most 200 items of a pool at once and has no search, and no model
-of real size has been loaded in the browser.
+Since 13 December 2026 the editor pages a pool's items 200 at a time, both those a pool starts with
+and those it holds at a step, with a search over ids and attribute values. Not covered yet: no model
+of real size has been loaded in the browser, and a replayed recording's items cannot be inspected
+(section 8).
 
 Questions to settle as each iteration's semantics are written, not before:
 
@@ -475,10 +523,161 @@ Questions to settle as each iteration's semantics are written, not before:
 - string and enumerated attributes in the integer-only expression language;
 - the integer units of mass, volume and carbon.
 
+### Iteration 4.6: parties, cause and influence (plan)
+
+Added on 13 December 2026 at the owner's request. Part of what mekhane is for is token engineering in
+AEC, and that needs an answer to one question: where do value and governance flow through a token and
+a set of smart contracts?
+
+The engine already holds both halves as graphs. Value is the resource graph, and every movement is a
+`flow` event. Governance is the graph of state connections: an activator whose condition reads a
+holding is a permission, a trigger or an input is a call, and a rate that reads a register is a rule
+that whoever sets the register controls. What the engine lacks is the vocabulary to report either "by
+party" or "through this contract", and a way for a rule to change during a run.
+
+What the iteration adds, all of it in the public engine:
+
+| Part | What | Depends on |
+| --- | --- | --- |
+| Parties | A declared list of parties, and an owner on the nodes that hold or move resources | Q29 to Q31, Q33 |
+| Contracts | A contract is a component instance; no new concept | 4.3; Q32 |
+| Cause | Each `flow` event says which node fired and why it was active; an input may say who made it | Q34, Q35 |
+| Governed registers | A register that holds its value and is set by a trigger from inside the run, for parameter changes and for snapshots of a balance | Q36, Q37 |
+| Influence graph | From the diagram alone: which holdings, registers, parameters and inputs can affect a given flow | Q38, Q41 |
+| Flow matrix | From a trace: what moved from each party to each party, per resource type, with minted and burned amounts | Q39 to Q41; 4.2 for valuation |
+
+**Chain profiles (the owner's decision, 13 December 2026).** Contracts are modelled with particular
+chains in mind, first EVM, Solana and Sui, and the profiles are public: they live in this repository
+under the engine's licence, not in the private one. A profile is component types, drawing conventions
+and checks (Q42); it does not change `step()`. The chains differ mainly in where a balance lives (a
+table inside the token contract, a token account per holder, an object the holder owns) and in how a
+permission is expressed (the caller's role, a named authority, a capability object that can itself be
+transferred). Profiles need components, so they follow 4.3; the study draws one mechanism three ways,
+once per chain, as a first test. The line with the private repository: how a chain works is public;
+the token economics of the owner's platforms and scenarios stay private. Where the profiles live in
+the tree, and the licences of the chain documentation they are written from, are to settle
+[CONFIRM].
+
+Out of scope: policy nodes and agents (iteration 4.7); keys, signing and
+anything on chain; gas and transaction ordering; the token and governance components themselves, which
+are iteration 4.4 in the private repository.
+
+Order of work:
+
+1. **Study, pulled forward.** `docs/studies/influence-graph.md` (done on 13 December 2026): the influence graph
+   as defined in Q38, worked by hand on public example diagrams and then computed by a script. It
+   needs no schema change and no change to `step()`, so it can run before 4.2 and 4.3. Its purpose is
+   to find out whether reading governance as activators, triggers and registers is expressive enough,
+   before any semantics are fixed. It draws one mechanism three ways, once for each of EVM, Solana
+   and Sui (Q42), and includes one agent-driven case: a holder who watches a register and acts on
+   it, written as a policy by hand (Q46 to Q55), to see how actors enter the cause of events and the
+   graph. Findings on private diagrams stay in the private repository.
+2. **Sign-off:** done on 13 December 2026, Q37 and Q38 as revised by the study.
+3. The usual slice: semantics (a new section 17), schema 0.3 or later with its changelog line, cases
+   written from the text, engine on all three backends, editor, sign-off.
+
+Draft acceptance, to be fixed with the semantics:
+
+- A diagram with two parties and a fee: the flow matrix of its recording matches a table worked out by
+  hand, and minted, burned and held amounts reconcile with conservation (semantics 8.6).
+- A diagram in which a vote changes a rate: the trace shows the register set in the step after the vote
+  passes, the rate changed from the step after that, and each later flow carrying its cause.
+- The influence graph of that diagram names the voting token's pools as able to affect the governed
+  flow, and names no pool that cannot.
+- A diagram without parties behaves and hashes as it did before (D19).
+- The native runner, radCAD and cadCAD give the same events, causes included.
+
+Risks:
+
+- The influence graph is an over-approximation: it reports what could affect a flow, not what does.
+  Read as a finding about a real contract set it would mislead; every output should say so.
+- Governed registers come close to policy nodes. The line proposed in Q36 is that the new value is an
+  ordinary expression over state, never a callable.
+- A model of a contract is not the contract. Nothing here checks Solidity; conformance replay against
+  deployed contracts is phase 5.
+
+### Iteration 4.7: policy nodes (plan)
+
+Added on 13 December 2026 at the owner's request. The purpose is research: to run a token economy with
+actors who respond to it, compare scenarios, and choose a design knowing which compromises it makes.
+
+The owner's decision on fidelity (13 December 2026): mekhane models the mechanism and the behaviour of
+actors. It does not model execution: the ordering of transactions, atomic sequences of calls, fee
+markets and exact contract arithmetic are out of scope, and no per-chain execution backend is planned.
+The conformance replay of phase 5 is unaffected.
+
+No third engine is needed. radCAD and cadCAD call `step()` and add sweeps; behaviour is decided in
+`step()` and, from this iteration, in policies that run beside it.
+
+What the iteration adds:
+
+| Part | What | Questions |
+| --- | --- | --- |
+| Policy node | An actor declared in the diagram: its party, what it observes, what it may act on, and a named behaviour with parameters | Q46 to Q48 |
+| Memory | Kept in the state, so a run can be saved and resumed | Q49 |
+| Reproducibility | Seeded draws for policies; every action written to the trace, so that a run with a language model or a person in it still replays | Q50 |
+| Order | Actors act at once on the same state; collisions are reported, not resolved silently | Q51, Q52 |
+| Imperfect actors | Standard behaviours and wrappers for noise, inertia, lag and herding, with probabilities that a sweep can vary | Q53 |
+| Outside agents | A `Policy` protocol and entry-point group; Mesa, language-model and human wrappers as separate packages | Q54 |
+| Influence | Actors in the cause of events and in the influence graph | Q55 |
+| Populations | One policy node per actor, through components | Q56; 4.3 |
+| Trade-offs | Declared outcomes, their spread across seeds, and the settings no other setting beats | Q57 |
+
+Unpredictable and non-logical actions are in scope in three forms: random departures from a rule
+(Q53), actors with partial or stale information (Q48), and agents whose behaviour is not written as a
+rule at all, such as a language model or a person in a workshop (Q50, Q54). The first two stay
+reproducible from the seed. The third is recorded, and replays from the recording.
+
+Depends on: the `input` event and the party on inputs (Q35), so the parties and cause parts of 4.6
+come first; populations need 4.3. Held registers (Q36) are not required but most governance cases use
+both.
+
+Order of work:
+
+1. **The study** of 4.6 carries one agent-driven case (below), so that policies, cause and the
+   influence graph are designed together.
+2. **Sign-off of Q46 to Q57**, revised by what the study finds.
+3. The usual slice: semantics, schema, cases written from the text, engine on all three backends,
+   editor (a policy node on the canvas, its actions in the event list, a person taking an actor's
+   place), sign-off.
+4. Outside wrappers (Mesa, language model) only after the standard behaviours are signed off, each as
+   its own package.
+
+Draft acceptance, to be fixed with the semantics:
+
+- A diagram with two `threshold` actors and one `noise` wrapper: the trace matches a table worked out
+  by hand from the seed's draws.
+- The same diagram and seed give the same trace on the native runner, radCAD and cadCAD.
+- A run driven by a policy that is not reproducible verifies from its recording with no policy
+  installed.
+- A saved state resumes to the same trace as an unbroken run.
+- A sweep over one governance parameter and one behaviour probability reports the declared outcomes
+  and the settings that are not beaten, matching a small case worked out by hand.
+
+Risks:
+
+- Invented behaviour reads as prediction. This is the first risk of `docs/PLAN.md`, and agents make it
+  worse. Every report lists the behaviours and their parameters as assumptions, and a result is a
+  comparison between designs under stated behaviour, not a forecast.
+- Hypothesis tests for conservation must hold with arbitrary policies, since a policy can only supply
+  inputs.
+- A language-model policy sends model content to an outside service. Workshop use with people as
+  actors falls under `docs/ethics/session-logging.md`.
+- Many actors mean many nodes; unmeasured.
+
+### Iterations 4.6 and 4.7: status
+
+| Step | State |
+| --- | --- |
+| Study | Done on 13 December 2026: `docs/studies/influence-graph.md`, with its diagrams, hand-worked tables and code in `studies/influence` and its tests in `tests/test_influence_study.py`. One mechanism drawn for EVM, Solana and Sui, and one case driven by actors. Every hand-worked table matched the engine. |
+| What it found | The approach holds. Q38 as drafted misses influence through competition for a balance and overstates who can act; a revised graph missed none of 112 observed influences. It recommends the alternative timing for Q37, a refinement of Q57 and a new question, Q58. The chain facts behind the drawings are still to check [CONFIRM]. |
+| Sign-off | Done on 13 December 2026: Q29 to Q58, with Q37, Q38 and Q57 as revised by the study. Q39 was amended so that a converter that passes one type through counts as a transfer (finding 9), and Q59 settles the ids of 4.3. |
+| Semantics, schema, cases, engine, editor | Not started. Built after 4.2 and 4.3, in the order of section 8. |
+
 ## 11. Phase 5: in a private repository
 
 Phase 5, the owner's scenarios, is developed in a private repository from 29 November 2026, together
 with the component libraries of iteration 4.4 (the owner's decision). This repository builds the engine
 features they rely on: items with attributes and identity (4.1), units and conservation (4.2),
-components and topology references (4.3), the `Source` and `Sink` protocols in `mekhane.hooks`,
+components and topology references (4.3), parties, cause and influence (4.6), policy nodes (4.7), the `Source` and `Sink` protocols in `mekhane.hooks`,
 recordings, and the editor.

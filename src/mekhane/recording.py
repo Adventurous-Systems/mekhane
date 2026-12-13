@@ -2,7 +2,8 @@
 
 A recording holds the project (diagram and editor layout), the seed, parameters and per-step inputs that
 drove the run, the run trace as canonical JSON Lines, and the trace's SHA-256 (docs/BUILD_PLAN.md,
-section 9). The trace is produced here, by the engine, so its bytes are exactly the engine's. Because a
+section 9). From version 2 the trace is stored in its compact form (`mekhane.trace.compact`), which
+lists item positions as arrivals; the hash is always that of the full trace, as the engine writes it. The trace is produced here, by the engine, so its bytes are exactly the engine's. Because a
 run is deterministic, anyone holding the recording can re-run it and compare.
 
 A recording may also carry a session log: timestamped human actions, with the role that acted. It has
@@ -25,10 +26,14 @@ from mekhane.ethics import consent_text, known_versions
 from mekhane.runners.native import NativeRunner
 from mekhane.schema.diagram import Id
 from mekhane.trace.canonical import canonical_json, sha256_hex
+from mekhane.trace.compact import CompactError, compact_trace, expand_trace, node_kinds
 from mekhane.trace.trace import to_jsonl
 
 PROJECT_FORMAT = "mekhane-project"
 RECORDING_FORMAT = "mekhane-recording"
+# Version 1 stores the full trace. Version 2 stores its compact form (the D18 study's option B, the
+# owner's decision of 13 December 2026); both are read.
+RECORDING_VERSION: Literal[2] = 2
 
 
 class RunSpec(BaseModel):
@@ -202,7 +207,7 @@ class Recording(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     format: Literal["mekhane-recording"] = "mekhane-recording"
-    version: Literal[1] = 1
+    version: Literal[1, 2] = RECORDING_VERSION
     title: str = ""
     project: dict[str, Any]
     run: RunSpec
@@ -213,6 +218,13 @@ class Recording(BaseModel):
     workshop: Workshop | None = None
     consent: list[ConsentEvent] = Field(default_factory=list)
     consent_hash: str | None = None
+
+    def full_trace(self) -> str:
+        """The trace as the engine wrote it: the stored trace, expanded in version 2. Raises
+        `CompactError` when a version 2 trace does not expand."""
+        if self.version == 1:
+            return self.trace
+        return expand_trace(self.trace, _kinds(self.project))
 
     def to_json(self) -> dict[str, Any]:
         data: dict[str, Any] = self.model_dump(mode="json", by_alias=True)
@@ -278,6 +290,11 @@ def as_project(data: Mapping[str, Any]) -> dict[str, Any]:
     if data.get("format") == PROJECT_FORMAT:
         return dict(data)
     return {"format": PROJECT_FORMAT, "version": 1, "diagram": dict(data), "layout": {}}
+
+
+def _kinds(project: Mapping[str, Any]) -> dict[str, str]:
+    diagram = project.get("diagram")
+    return node_kinds(diagram) if isinstance(diagram, Mapping) else {}
 
 
 def _inputs_by_step(
@@ -360,7 +377,7 @@ def make_recording(
         title=title,
         project=proj,
         run=spec,
-        trace=trace,
+        trace=compact_trace(trace, _kinds(proj)),
         trace_hash=sha256_hex(trace.encode("utf-8")),
         session=entries,
         session_hash=session_hash(entries),
@@ -373,17 +390,21 @@ def make_recording(
 def verify_recording(recording: Recording | Mapping[str, Any]) -> Verification:
     """Check the stored hash against the stored trace, then re-run and compare line by line."""
     rec = recording if isinstance(recording, Recording) else Recording.model_validate(recording)
-    stored = sha256_hex(rec.trace.encode("utf-8"))
+    try:
+        kept = rec.full_trace()
+    except CompactError:
+        kept = rec.trace  # it does not expand, so its hash cannot match
+    stored = sha256_hex(kept.encode("utf-8"))
     fresh = _run_trace(rec.project, rec.run)
-    recorded_version = _header_of(rec.trace).get("engine_version")
+    recorded_version = _header_of(kept).get("engine_version")
     differs = isinstance(recorded_version, str) and recorded_version != ENGINE_VERSION
     if differs:
         # D19: an older engine's recording verifies when only the header's engine version differs.
         fresh = _as_recorded(fresh, recorded_version)
     recomputed = sha256_hex(fresh.encode("utf-8"))
     first: Difference | None = None
-    if fresh != rec.trace:
-        old_lines = rec.trace.splitlines()
+    if fresh != kept:
+        old_lines = kept.splitlines()
         new_lines = fresh.splitlines()
         for i in range(max(len(old_lines), len(new_lines))):
             old = old_lines[i] if i < len(old_lines) else None

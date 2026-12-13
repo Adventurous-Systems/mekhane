@@ -1,0 +1,1053 @@
+{
+  "runs": {
+    "fee_evm": {
+      "flows_match": true,
+      "final_match": true,
+      "flows": {
+        "0": {
+          "t_fee": 2,
+          "t_net": 98,
+          "c_mint": 10
+        },
+        "1": {
+          "t_fee": 2,
+          "t_net": 98,
+          "v_carol": 60
+        },
+        "2": {
+          "e_in": 50,
+          "e_out": 1,
+          "t_fee": 2,
+          "t_net": 98
+        },
+        "3": {
+          "t_fee": 3,
+          "t_net": 97
+        }
+      },
+      "final": {
+        "alice": {
+          "tok": 600
+        },
+        "ballot": {
+          "vote": 10
+        },
+        "bob": {
+          "tok": 391
+        },
+        "dave_vp": {
+          "vote": 30
+        },
+        "fee": {
+          "pct": 3
+        },
+        "minter": {
+          "role": 1
+        },
+        "proxy_admin": {
+          "role": 1
+        },
+        "reserve": {
+          "tok": 10
+        },
+        "treasury": {
+          "tok": 9
+        }
+      }
+    },
+    "fee_solana": {
+      "flows_match": true,
+      "final_match": true,
+      "flows": {
+        "0": {
+          "t_fee": 2,
+          "t_net": 98,
+          "c_mint": 10
+        },
+        "1": {
+          "t_fee": 2,
+          "t_net": 98,
+          "v_carol": 60
+        },
+        "2": {
+          "e_in": 50,
+          "e_out": 1,
+          "t_fee": 2,
+          "t_net": 98
+        },
+        "3": {
+          "h_fee": 6,
+          "t_fee": 3,
+          "t_net": 97
+        }
+      },
+      "final": {
+        "alice": {
+          "tok": 600
+        },
+        "ballot": {
+          "vote": 10
+        },
+        "bob": {
+          "tok": 391
+        },
+        "bob_withheld": {
+          "tok": 3
+        },
+        "dave_vp": {
+          "vote": 30
+        },
+        "fee": {
+          "pct": 3
+        },
+        "mint_auth": {
+          "role": 1
+        },
+        "reserve": {
+          "tok": 10
+        },
+        "treasury": {
+          "tok": 6
+        },
+        "withdraw_auth": {
+          "role": 1
+        }
+      }
+    },
+    "fee_sui": {
+      "flows_match": true,
+      "final_match": true,
+      "flows": {
+        "0": {
+          "p_in": 100,
+          "p_fee": 2,
+          "p_net": 98,
+          "c_mint": 10
+        },
+        "1": {
+          "p_in": 100,
+          "p_fee": 2,
+          "p_net": 98,
+          "x_cap": 1,
+          "v_carol": 60
+        },
+        "2": {
+          "e_in": 50,
+          "e_out": 1,
+          "p_in": 100,
+          "p_fee": 2,
+          "p_net": 98,
+          "c_dao_mint": 10
+        },
+        "3": {
+          "d_in": 100,
+          "d_out": 100
+        }
+      },
+      "final": {
+        "alice": {
+          "tok": 600
+        },
+        "ballot": {
+          "vote": 10
+        },
+        "bob": {
+          "tok": 394
+        },
+        "dao_caps": {
+          "cap": 1
+        },
+        "dave_vp": {
+          "vote": 30
+        },
+        "fee": {
+          "pct": 3
+        },
+        "reserve": {
+          "tok": 20
+        },
+        "treasury": {
+          "tok": 6
+        },
+        "upgrade_cap": {
+          "cap": 1
+        }
+      }
+    }
+  },
+  "graph": {
+    "edges_a_fee_evm": {
+      "acts": {
+        "match": true,
+        "only_by_hand": [],
+        "only_by_script": []
+      },
+      "calls": {
+        "match": true,
+        "only_by_hand": [],
+        "only_by_script": []
+      },
+      "computes": {
+        "match": true,
+        "only_by_hand": [],
+        "only_by_script": []
+      },
+      "fires": {
+        "match": true,
+        "only_by_hand": [],
+        "only_by_script": []
+      },
+      "holds": {
+        "match": true,
+        "only_by_hand": [],
+        "only_by_script": []
+      },
+      "moves": {
+        "match": true,
+        "only_by_hand": [],
+        "only_by_script": []
+      },
+      "permits": {
+        "match": true,
+        "only_by_hand": [],
+        "only_by_script": []
+      },
+      "rates": {
+        "match": true,
+        "only_by_hand": [],
+        "only_by_script": []
+      },
+      "sets": {
+        "match": true,
+        "only_by_hand": [],
+        "only_by_script": []
+      }
+    },
+    "queries": {
+      "fee_evm/A/t_fee": {
+        "match": true,
+        "got": {
+          "nodes": [
+            "$amount",
+            "$quorum",
+            "alice",
+            "ballot",
+            "carol_vp",
+            "dave_vp",
+            "enact",
+            "fee",
+            "treasury"
+          ],
+          "actors": [
+            "admin",
+            "alice",
+            "bob",
+            "carol",
+            "dao",
+            "dave"
+          ]
+        }
+      },
+      "fee_evm/A/c_mint": {
+        "match": true,
+        "got": {
+          "nodes": [
+            "mint",
+            "minter",
+            "reserve"
+          ],
+          "actors": [
+            "admin",
+            "alice",
+            "bob",
+            "carol",
+            "dao",
+            "dave"
+          ]
+        }
+      },
+      "fee_evm/B_direct/t_fee": {
+        "match": true,
+        "got": {
+          "nodes": [
+            "$amount",
+            "$quorum",
+            "alice",
+            "ballot",
+            "carol_vp",
+            "dave_vp",
+            "enact",
+            "fee",
+            "proxy_admin"
+          ],
+          "actors": [
+            "alice",
+            "carol",
+            "dave"
+          ],
+          "governors": [
+            "admin"
+          ]
+        }
+      },
+      "fee_evm/B_direct/c_mint": {
+        "match": true,
+        "got": {
+          "nodes": [
+            "mint",
+            "minter",
+            "proxy_admin"
+          ],
+          "actors": [
+            "admin"
+          ],
+          "governors": [
+            "admin"
+          ]
+        }
+      },
+      "fee_evm/B_all/t_fee": {
+        "match": true,
+        "got": {
+          "nodes": [
+            "$amount",
+            "$quorum",
+            "alice",
+            "ballot",
+            "carol_vp",
+            "dave_vp",
+            "enact",
+            "fee",
+            "proxy_admin"
+          ],
+          "actors": [
+            "alice",
+            "carol",
+            "dave"
+          ],
+          "governors": [
+            "admin"
+          ]
+        }
+      },
+      "fee_evm/B_all/c_mint": {
+        "match": true,
+        "got": {
+          "nodes": [
+            "mint",
+            "minter",
+            "proxy_admin"
+          ],
+          "actors": [
+            "admin"
+          ],
+          "governors": [
+            "admin"
+          ]
+        }
+      },
+      "fee_solana/B_direct/t_fee": {
+        "match": true,
+        "got": {
+          "nodes": [
+            "$amount",
+            "$quorum",
+            "alice",
+            "ballot",
+            "carol_vp",
+            "dave_vp",
+            "enact",
+            "fee"
+          ],
+          "actors": [
+            "alice",
+            "carol",
+            "dave"
+          ],
+          "governors": []
+        }
+      },
+      "fee_solana/B_direct/h_fee": {
+        "match": true,
+        "got": {
+          "nodes": [
+            "$amount",
+            "$quorum",
+            "alice",
+            "ballot",
+            "bob_withheld",
+            "carol_vp",
+            "dave_vp",
+            "enact",
+            "fee",
+            "treasury",
+            "withdraw_auth"
+          ],
+          "actors": [
+            "alice",
+            "carol",
+            "dao",
+            "dave"
+          ],
+          "governors": []
+        }
+      },
+      "fee_solana/B_direct/c_mint": {
+        "match": true,
+        "got": {
+          "nodes": [
+            "mint",
+            "mint_auth"
+          ],
+          "actors": [
+            "admin"
+          ],
+          "governors": []
+        }
+      },
+      "fee_solana/B_all/t_fee": {
+        "match": true,
+        "got": {
+          "nodes": [
+            "$amount",
+            "$quorum",
+            "alice",
+            "ballot",
+            "carol_vp",
+            "dave_vp",
+            "enact",
+            "fee"
+          ],
+          "actors": [
+            "alice",
+            "carol",
+            "dave"
+          ],
+          "governors": []
+        }
+      },
+      "fee_solana/B_all/h_fee": {
+        "match": true,
+        "got": {
+          "nodes": [
+            "$amount",
+            "$quorum",
+            "alice",
+            "ballot",
+            "bob_withheld",
+            "carol_vp",
+            "dave_vp",
+            "enact",
+            "fee",
+            "treasury",
+            "withdraw_auth"
+          ],
+          "actors": [
+            "alice",
+            "carol",
+            "dao",
+            "dave"
+          ],
+          "governors": []
+        }
+      },
+      "fee_solana/B_all/c_mint": {
+        "match": true,
+        "got": {
+          "nodes": [
+            "mint",
+            "mint_auth"
+          ],
+          "actors": [
+            "admin"
+          ],
+          "governors": []
+        }
+      },
+      "fee_sui/B_direct/p_fee": {
+        "match": true,
+        "got": {
+          "nodes": [
+            "$amount",
+            "$quorum",
+            "alice",
+            "ballot",
+            "carol_vp",
+            "dave_vp",
+            "enact",
+            "fee",
+            "pay",
+            "upgrade_cap"
+          ],
+          "actors": [
+            "alice",
+            "carol",
+            "dave"
+          ],
+          "governors": [
+            "admin"
+          ]
+        }
+      },
+      "fee_sui/B_direct/d_out": {
+        "match": true,
+        "got": {
+          "nodes": [
+            "$amount",
+            "alice",
+            "direct"
+          ],
+          "actors": [
+            "alice"
+          ],
+          "governors": []
+        }
+      },
+      "fee_sui/B_direct/c_mint": {
+        "match": true,
+        "got": {
+          "nodes": [
+            "admin_caps",
+            "mint"
+          ],
+          "actors": [
+            "admin"
+          ],
+          "governors": []
+        }
+      },
+      "fee_sui/B_direct/c_dao_mint": {
+        "match": true,
+        "got": {
+          "nodes": [
+            "admin_caps",
+            "dao_caps",
+            "dao_mint"
+          ],
+          "actors": [
+            "admin",
+            "dao"
+          ],
+          "governors": []
+        }
+      },
+      "fee_sui/B_all/p_fee": {
+        "match": true,
+        "got": {
+          "nodes": [
+            "$amount",
+            "$quorum",
+            "alice",
+            "ballot",
+            "carol_vp",
+            "dave_vp",
+            "direct",
+            "enact",
+            "fee",
+            "pay",
+            "upgrade_cap"
+          ],
+          "actors": [
+            "alice",
+            "carol",
+            "dave"
+          ],
+          "governors": [
+            "admin"
+          ]
+        }
+      },
+      "fee_sui/B_all/d_out": {
+        "match": true,
+        "got": {
+          "nodes": [
+            "$amount",
+            "alice",
+            "direct",
+            "pay",
+            "upgrade_cap"
+          ],
+          "actors": [
+            "alice"
+          ],
+          "governors": [
+            "admin"
+          ]
+        }
+      },
+      "fee_sui/B_all/c_mint": {
+        "match": true,
+        "got": {
+          "nodes": [
+            "admin_caps",
+            "mint"
+          ],
+          "actors": [
+            "admin"
+          ],
+          "governors": []
+        }
+      },
+      "fee_sui/B_all/c_dao_mint": {
+        "match": true,
+        "got": {
+          "nodes": [
+            "admin_caps",
+            "dao_caps",
+            "dao_mint"
+          ],
+          "actors": [
+            "admin",
+            "dao"
+          ],
+          "governors": []
+        }
+      },
+      "starve/A/c1": {
+        "match": true,
+        "got": {
+          "nodes": [
+            "a",
+            "d1"
+          ],
+          "actors": []
+        }
+      },
+      "starve/B_direct/c1": {
+        "match": true,
+        "got": {
+          "nodes": [
+            "a",
+            "d1"
+          ],
+          "actors": [],
+          "governors": []
+        }
+      },
+      "starve/B_all/c1": {
+        "match": true,
+        "got": {
+          "nodes": [
+            "a",
+            "d1",
+            "d2"
+          ],
+          "actors": [
+            "rival"
+          ],
+          "governors": []
+        }
+      },
+      "bypass/B_direct/c": {
+        "match": true,
+        "got": {
+          "nodes": [
+            "mint",
+            "p",
+            "role"
+          ],
+          "actors": [
+            "admin",
+            "holder"
+          ],
+          "governors": []
+        }
+      }
+    }
+  },
+  "differential": {
+    "fee_evm": {
+      "observed_pairs": 26,
+      "A": {
+        "missed": [],
+        "predicted_pairs": 34
+      },
+      "B_direct": {
+        "missed": [],
+        "predicted_pairs": 29
+      },
+      "B_all": {
+        "missed": [],
+        "predicted_pairs": 29
+      }
+    },
+    "fee_solana": {
+      "observed_pairs": 36,
+      "A": {
+        "missed": [],
+        "predicted_pairs": 44
+      },
+      "B_direct": {
+        "missed": [],
+        "predicted_pairs": 36
+      },
+      "B_all": {
+        "missed": [],
+        "predicted_pairs": 36
+      }
+    },
+    "fee_sui": {
+      "observed_pairs": 46,
+      "A": {
+        "missed": [
+          "direct -> p_fee (clicks removed, script 'everything')",
+          "direct -> p_in (clicks removed, script 'everything')",
+          "pay -> d_in (clicks removed, script 'everything')"
+        ],
+        "predicted_pairs": 62
+      },
+      "B_direct": {
+        "missed": [
+          "direct -> p_fee (clicks removed, script 'everything')",
+          "direct -> p_in (clicks removed, script 'everything')",
+          "direct -> p_net (clicks removed, script 'everything')",
+          "pay -> d_in (clicks removed, script 'everything')",
+          "pay -> d_out (clicks removed, script 'everything')"
+        ],
+        "predicted_pairs": 44
+      },
+      "B_all": {
+        "missed": [],
+        "predicted_pairs": 51
+      }
+    },
+    "starve": {
+      "observed_pairs": 4,
+      "A": {
+        "missed": [
+          "d2 -> c1 (clicked every step, script 'nothing')"
+        ],
+        "predicted_pairs": 3
+      },
+      "B_direct": {
+        "missed": [
+          "d2 -> c1 (clicked every step, script 'nothing')"
+        ],
+        "predicted_pairs": 3
+      },
+      "B_all": {
+        "missed": [],
+        "predicted_pairs": 4
+      }
+    }
+  },
+  "matrix": {
+    "fee_evm": {
+      "match": true,
+      "got": {
+        "moved": {
+          "alice>dao:tok": 9,
+          "alice>bob:tok": 391,
+          "carol>dao:vote": 60
+        },
+        "minted": {
+          "admin:tok": 10,
+          "dao:pct": 1
+        },
+        "burned": {
+          "dao:vote": 50
+        }
+      }
+    },
+    "fee_solana": {
+      "match": true,
+      "got": {
+        "moved": {
+          "alice>dao:tok": 9,
+          "alice>bob:tok": 391,
+          "carol>dao:vote": 60,
+          "dao>dao:tok": 6
+        },
+        "minted": {
+          "admin:tok": 10,
+          "dao:pct": 1
+        },
+        "burned": {
+          "dao:vote": 50
+        }
+      }
+    },
+    "fee_sui": {
+      "match": true,
+      "got": {
+        "moved": {
+          "alice>dao:tok": 6,
+          "alice>bob:tok": 394,
+          "admin>dao:cap": 1,
+          "carol>dao:vote": 60,
+          "alice>alice:tok": 100
+        },
+        "minted": {
+          "admin:tok": 10,
+          "dao:pct": 1,
+          "dao:tok": 10
+        },
+        "burned": {
+          "dao:vote": 50
+        }
+      }
+    }
+  },
+  "bypass": {
+    "match": true
+  },
+  "agent": {
+    "clicks_match": true,
+    "final_match": true,
+    "replay_from_recorded_inputs_identical": true,
+    "sweep": [
+      {
+        "quorum": 50,
+        "tolerance": 2,
+        "noise": 0,
+        "treasury": [
+          6,
+          6,
+          6
+        ],
+        "bob": [
+          294,
+          294,
+          294
+        ],
+        "fee": [
+          3,
+          3,
+          3
+        ],
+        "beaten": true
+      },
+      {
+        "quorum": 50,
+        "tolerance": 2,
+        "noise": 2000,
+        "treasury": [
+          4,
+          16,
+          27
+        ],
+        "bob": [
+          195,
+          585,
+          973
+        ],
+        "fee": [
+          3,
+          3,
+          3
+        ],
+        "beaten": true
+      },
+      {
+        "quorum": 50,
+        "tolerance": 3,
+        "noise": 0,
+        "treasury": [
+          27,
+          27,
+          27
+        ],
+        "bob": [
+          973,
+          973,
+          973
+        ],
+        "fee": [
+          3,
+          3,
+          3
+        ],
+        "beaten": false
+      },
+      {
+        "quorum": 50,
+        "tolerance": 3,
+        "noise": 2000,
+        "treasury": [
+          27,
+          27,
+          29
+        ],
+        "bob": [
+          971,
+          973,
+          973
+        ],
+        "fee": [
+          3,
+          3,
+          3
+        ],
+        "beaten": false
+      },
+      {
+        "quorum": 80,
+        "tolerance": 2,
+        "noise": 0,
+        "treasury": [
+          6,
+          6,
+          20
+        ],
+        "bob": [
+          294,
+          294,
+          980
+        ],
+        "fee": [
+          3,
+          3,
+          3
+        ],
+        "beaten": true
+      },
+      {
+        "quorum": 80,
+        "tolerance": 2,
+        "noise": 2000,
+        "treasury": [
+          4,
+          15,
+          24
+        ],
+        "bob": [
+          196,
+          585,
+          980
+        ],
+        "fee": [
+          3,
+          3,
+          3
+        ],
+        "beaten": true
+      },
+      {
+        "quorum": 80,
+        "tolerance": 3,
+        "noise": 0,
+        "treasury": [
+          20,
+          27,
+          27
+        ],
+        "bob": [
+          973,
+          973,
+          980
+        ],
+        "fee": [
+          3,
+          3,
+          3
+        ],
+        "beaten": false
+      },
+      {
+        "quorum": 80,
+        "tolerance": 3,
+        "noise": 2000,
+        "treasury": [
+          20,
+          27,
+          29
+        ],
+        "bob": [
+          971,
+          973,
+          980
+        ],
+        "fee": [
+          3,
+          3,
+          3
+        ],
+        "beaten": false
+      },
+      {
+        "quorum": 100,
+        "tolerance": 2,
+        "noise": 0,
+        "treasury": [
+          20,
+          20,
+          20
+        ],
+        "bob": [
+          980,
+          980,
+          980
+        ],
+        "fee": [
+          2,
+          2,
+          2
+        ],
+        "beaten": false
+      },
+      {
+        "quorum": 100,
+        "tolerance": 2,
+        "noise": 2000,
+        "treasury": [
+          20,
+          20,
+          20
+        ],
+        "bob": [
+          980,
+          980,
+          980
+        ],
+        "fee": [
+          2,
+          2,
+          2
+        ],
+        "beaten": false
+      },
+      {
+        "quorum": 100,
+        "tolerance": 3,
+        "noise": 0,
+        "treasury": [
+          20,
+          20,
+          20
+        ],
+        "bob": [
+          980,
+          980,
+          980
+        ],
+        "fee": [
+          2,
+          2,
+          2
+        ],
+        "beaten": false
+      },
+      {
+        "quorum": 100,
+        "tolerance": 3,
+        "noise": 2000,
+        "treasury": [
+          20,
+          20,
+          20
+        ],
+        "bob": [
+          980,
+          980,
+          980
+        ],
+        "fee": [
+          2,
+          2,
+          2
+        ],
+        "beaten": false
+      }
+    ]
+  }
+}

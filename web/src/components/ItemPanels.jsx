@@ -1,15 +1,55 @@
 // Items in the inspector (docs/semantics.md, section 16): the diagram's item types, the items a pool
 // starts with, what a connection takes and sets, and the items a pool holds at the step on show.
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import useDiagramStore from '../stores/diagramStore';
 import useRunStore from '../stores/runStore';
 import { ID_RE, ITEM_ID_RE, TYPE_RE, itemTypeOf, splitValues } from '../lib/model';
 import { itemsAt } from '../lib/items';
 import { SelectField, TextField } from './fields';
 
-const MAX_ROWS = 200;
+const PAGE = 200;
 const bad = (ok) => (ok ? '' : 'field__input--bad');
+
+/**
+ * Search and pages over a long list of items. `texts(entry)` gives the strings a search looks in (an
+ * id and attribute values); a search matches when every word of it is found in one of them, ignoring
+ * case. Returns the entries on the current page and the controls to show above the table.
+ */
+function useItemPages(entries, texts, testid) {
+  const [query, setQuery] = useState('');
+  const [page, setPage] = useState(0);
+  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const matching = useMemo(() => (words.length
+    ? entries.filter((e) => {
+      const hay = texts(e).map((t) => String(t).toLowerCase());
+      return words.every((w) => hay.some((h) => h.includes(w)));
+    })
+    : entries), [entries, query]);
+  const pages = Math.max(1, Math.ceil(matching.length / PAGE));
+  const at = Math.min(page, pages - 1);
+  useEffect(() => { if (page !== at) setPage(at); }, [page, at]);
+  const shown = matching.slice(at * PAGE, (at + 1) * PAGE);
+  const needed = entries.length > PAGE || query !== '';
+  const controls = needed ? (
+    <div className="item-pages" data-testid={`${testid}-pages`}>
+      <input className="field__input" type="search" value={query} placeholder="Search ids and attributes" aria-label="Search the items"
+             data-testid={`${testid}-search`} onChange={(e) => { setQuery(e.target.value); setPage(0); }} />
+      <span className="field__hint" data-testid={`${testid}-range`}>
+        {matching.length === 0
+          ? `No item matches, of ${entries.length}.`
+          : `${at * PAGE + 1} to ${at * PAGE + shown.length} of ${matching.length}${words.length ? ` matching, of ${entries.length}` : ''}`}
+      </span>
+      {pages > 1 && (
+        <span className="item-pages__buttons">
+          <button type="button" className="btn btn--small" disabled={at === 0} onClick={() => setPage(at - 1)} data-testid={`${testid}-prev`}>Previous</button>
+          <button type="button" className="btn btn--small" disabled={at >= pages - 1} onClick={() => setPage(at + 1)} data-testid={`${testid}-next`}>Next</button>
+        </span>
+      )}
+    </div>
+  ) : null;
+  return { shown, controls };
+}
 
 function Cell({ value, onChange, ok = true, placeholder, testid, title }) {
   return (
@@ -135,15 +175,18 @@ export function InitialItems({ poolId, row, itemType, onChange }) {
   }, [everyId]);
   const set = (i, patch) => onChange(items.map((it, j) => (j === i ? { ...it, ...patch } : it)));
   const attrs = itemType.attributes;
+  const entries = useMemo(() => items.map((it, i) => [it, i]), [items]);
+  const { shown, controls } = useItemPages(entries, ([it]) => [it.id, ...Object.values(it.attrs || {})], `initial-items-${row.type}`);
   return (
     <div className="item-list" data-testid={`initial-items-${row.type}`}>
       <span className="field__label">Items of type <span className="mono">{row.type}</span> at the start</span>
-      {items.length > 0 && (
+      {controls}
+      {shown.length > 0 && (
         <div className="table-scroll">
           <table className="kv kv--items">
             <thead><tr><th>Id</th>{attrs.map((a) => <th key={a.name} className="mono">{a.name}</th>)}<th aria-label="Remove" /></tr></thead>
             <tbody>
-              {items.slice(0, MAX_ROWS).map((it, i) => (
+              {shown.map(([it, i]) => (
                 <tr key={i}>
                   <td><Cell value={it.id} ok={ITEM_ID_RE.test(it.id) && counts.get(it.id) === 1} onChange={(v) => set(i, { id: v })} testid={`initial-item-${i}-id`}
                             title="Letters, digits and _ $ . -, at most 64, unique in the diagram. An IFC GlobalId fits." /></td>
@@ -163,7 +206,6 @@ export function InitialItems({ poolId, row, itemType, onChange }) {
           </table>
         </div>
       )}
-      {items.length > MAX_ROWS && <span className="field__hint">Showing the first {MAX_ROWS} of {items.length} items. Edit the rest in the project file.</span>}
       <button type="button" className="btn btn--small" data-testid={`add-item-${row.type}`}
               onClick={() => onChange([...items, { id: freshItemId(new Set(counts.keys()), `${poolId}_`), attrs: {} }])}>
         Add an item
@@ -259,20 +301,26 @@ export function HeldItems({ id, kind }) {
     const kinds = Object.fromEntries(kindsKey.split(' ').filter(Boolean).map((k) => k.split(':')));
     return itemsAt(history, eventsByStep, index, kinds);
   }, [history, eventsByStep, index, kindsKey]);
+  const ids = useMemo(() => {
+    if (!display || display.held === undefined) return [];
+    return kind === 'delay' ? (display.queued?.[id] || []) : Object.values(display.held?.[id] || {}).flat();
+  }, [display, kind, id]);
+  const { shown, controls } = useItemPages(ids, (item) => {
+    const r = records?.get(item);
+    return [item, r?.type ?? '', ...Object.values(r?.attrs || {})];
+  }, `held-${id}`);
   if (!display || !records || display.held === undefined) return null;
-  const ids = kind === 'delay'
-    ? (display.queued?.[id] || [])
-    : Object.values(display.held?.[id] || {}).flat();
   const where = kind === 'delay' ? 'Items waiting' : 'Items held';
   return (
     <div className="field" data-testid={`held-${id}`} data-count={ids.length}>
       <span className="field__label">{where} {display.step < 0 ? 'at the start' : `after step ${display.step}`}: {ids.length}</span>
-      {ids.length > 0 && (
+      {controls}
+      {shown.length > 0 && (
         <div className="table-scroll">
           <table className="kv kv--readonly kv--items">
             <thead><tr><th>Id</th><th>Type</th><th>Attributes</th></tr></thead>
             <tbody>
-              {ids.slice(0, MAX_ROWS).map((item) => {
+              {shown.map((item) => {
                 const r = records.get(item);
                 return (
                   <tr key={item} data-testid="held-item" data-id={item}>
@@ -286,7 +334,6 @@ export function HeldItems({ id, kind }) {
           </table>
         </div>
       )}
-      {ids.length > MAX_ROWS && <span className="field__hint">Showing the first {MAX_ROWS}, in pool order.</span>}
     </div>
   );
 }

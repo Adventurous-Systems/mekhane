@@ -45,6 +45,23 @@ jobs:
       - run: uv run pytest -q
       - run: uv run mypy --strict
 
+  # Each adapter's tests compare it with the native runner in its own environment; this compares the
+  # three backends with each other directly, on every example and runnable conformance diagram.
+  backends:
+    runs-on: ubuntu-latest
+    env:
+      UV_PYTHON: "3.12"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - run: uv run python tools/backend_fingerprints.py native > native.json
+      - working-directory: adapters/mekhane-radcad
+        run: uv sync && uv run python ../../tools/backend_fingerprints.py radcad > ../../radcad.json
+      - working-directory: adapters/mekhane-cadcad
+        run: uv sync && uv run python ../../tools/backend_fingerprints.py cadcad > ../../cadcad.json
+      - run: uv run python tools/backend_fingerprints.py --compare native.json radcad.json cadcad.json
+
   web:
     runs-on: ubuntu-latest
     defaults:

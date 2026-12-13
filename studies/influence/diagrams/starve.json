@@ -1,0 +1,41 @@
+{
+  "schema_version": "0.1",
+  "id": "starve",
+  "resolution": "sorted",
+  "params": {},
+  "nodes": [
+    {
+      "id": "a",
+      "kind": "pool",
+      "initial": {
+        "_": 10
+      }
+    },
+    {
+      "id": "d1",
+      "kind": "drain",
+      "activation": "automatic"
+    },
+    {
+      "id": "d2",
+      "kind": "drain",
+      "activation": "interactive"
+    }
+  ],
+  "connections": [
+    {
+      "id": "c1",
+      "kind": "resource",
+      "from": "a",
+      "to": "d1",
+      "rate": "3"
+    },
+    {
+      "id": "c2",
+      "kind": "resource",
+      "from": "a",
+      "to": "d2",
+      "rate": "all"
+    }
+  ]
+}

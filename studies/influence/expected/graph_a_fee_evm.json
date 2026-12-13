@@ -1,0 +1,88 @@
+{
+  "moves": [
+    "mint c_mint",
+    "c_mint reserve",
+    "alice t_fee",
+    "t_fee treasury",
+    "alice t_net",
+    "t_net bob",
+    "carol_vp v_carol",
+    "v_carol ballot",
+    "dave_vp v_dave",
+    "v_dave ballot",
+    "ballot e_in",
+    "e_in enact",
+    "enact e_out",
+    "e_out fee"
+  ],
+  "fires": [
+    "mint c_mint",
+    "alice t_fee",
+    "alice t_net",
+    "bob t_net",
+    "treasury t_fee",
+    "reserve c_mint",
+    "fee e_out",
+    "carol_vp v_carol",
+    "dave_vp v_dave",
+    "ballot v_carol",
+    "ballot v_dave",
+    "enact e_in",
+    "enact e_out"
+  ],
+  "rates": [
+    "$amount t_fee",
+    "fee t_fee",
+    "$amount t_net",
+    "fee t_net",
+    "$quorum e_in"
+  ],
+  "permits": [
+    "minter mint"
+  ],
+  "computes": [
+    "fee fee_pct"
+  ],
+  "calls": [],
+  "sets": [],
+  "holds": [
+    "@alice alice",
+    "@bob bob",
+    "@admin mint",
+    "@admin minter",
+    "@admin proxy_admin",
+    "@admin reserve",
+    "@dao treasury",
+    "@dao fee",
+    "@dao ballot",
+    "@dao enact",
+    "@carol carol_vp",
+    "@dave dave_vp"
+  ],
+  "acts": [
+    "@admin alice",
+    "@admin carol_vp",
+    "@admin dave_vp",
+    "@admin mint",
+    "@alice alice",
+    "@alice carol_vp",
+    "@alice dave_vp",
+    "@alice mint",
+    "@bob alice",
+    "@bob carol_vp",
+    "@bob dave_vp",
+    "@bob mint",
+    "@carol alice",
+    "@carol carol_vp",
+    "@carol dave_vp",
+    "@carol mint",
+    "@dao alice",
+    "@dao carol_vp",
+    "@dao dave_vp",
+    "@dao mint",
+    "@dave alice",
+    "@dave carol_vp",
+    "@dave dave_vp",
+    "@dave mint"
+  ]
+}

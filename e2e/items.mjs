@@ -11,6 +11,7 @@
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { deflateRawSync } from 'node:zlib';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -224,8 +225,80 @@ try {
   check(await diagramHash(logo.diagram) === await diagramHash(logoSource.diagram), 'the saved logo project is not the same diagram as examples/logo.json');
   console.log('A diagram without items is still saved as schema 0.1, with the same hash');
 
+  // ---------------------------------------------------------------- a large pool, in a recording
+  // 450 beams; a gate deals 9 a step into one yard through three connections, the case in which only
+  // a full list, or the compact form's arrivals, keep the order (docs/studies/d18-item-positions.md).
+  console.log('A recording of 450 beams, version 2, opened from a link with /api blocked');
+  const pad = (i) => String(i).padStart(3, '0');
+  const yard = {
+    schema_version: '0.2', id: 'yard_run', resolution: 'sorted', params: {},
+    types: { beam: { kind: 'item', attributes: { storey: { type: 'int' } } } },
+    nodes: [
+      { id: 'stock', kind: 'pool', initial: { beam: Array.from({ length: 450 }, (_, i) => ({ id: `b${pad(i)}`, attrs: { storey: i % 5 } })) } },
+      { id: 'sorter', kind: 'gate', activation: 'automatic', mode: 'pull', distribution: 'deterministic' },
+      { id: 'yard', kind: 'pool' },
+    ],
+    connections: [
+      { id: 'take', kind: 'resource', from: 'stock', to: 'sorter', type: 'beam', rate: '9' },
+      { id: 'to_a', kind: 'resource', from: 'sorter', to: 'yard', type: 'beam', rate: '1' },
+      { id: 'to_b', kind: 'resource', from: 'sorter', to: 'yard', type: 'beam', rate: '1' },
+      { id: 'to_c', kind: 'resource', from: 'sorter', to: 'yard', type: 'beam', rate: '1' },
+    ],
+  };
+  const res = await fetch(`${API}/api/record`, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ project: { format: 'mekhane-project', version: 1, title: 'Yard', diagram: yard, layout: { stock: { x: 80, y: 180 }, sorter: { x: 320, y: 180 }, yard: { x: 560, y: 180 } } }, steps: 20, seed: 7 }),
+  });
+  const recording = await res.json();
+  check(res.ok && recording.version === 2, `the service did not record version 2: ${JSON.stringify(recording).slice(0, 200)}`);
+  check(recording.trace.includes('"arrived"') && !recording.trace.split('\n')[3].includes('"held"'),
+    'the recording does not carry its trace in compact form');
+  const packed = deflateRawSync(Buffer.from(JSON.stringify(recording))).toString('base64url');
+  const linked = await context.newPage();
+  linked.on('pageerror', (err) => pageErrors.push(err.message));
+  const attempts = [];
+  linked.on('request', (r) => { if (new globalThis.URL(r.url()).pathname.startsWith('/api')) attempts.push(r.url()); });
+  await linked.route('**/api/**', (r) => r.abort());
+  await linked.goto(`${URL}/#rec=${packed}`);
+  await linked.getByTestId('replay-banner').waitFor({ state: 'visible' });
+  await linked.waitForFunction(() => document.querySelector('[data-testid="replay-hash-check"]')?.dataset.status !== 'pending');
+  const status = await linked.getByTestId('replay-hash-check').getAttribute('data-status');
+  check(status === 'match', `the hash of the expanded trace does not match: ${status}`);
+  console.log(`  link of ${packed.length} characters; the rebuilt trace matches the recorded hash`);
+  await linked.getByTestId('replay-last').click();
+  await linked.waitForFunction(() => document.querySelector('[data-testid="replay-step"]')?.dataset.step === '19');
+  check(await linked.getByTestId('node-stock-amount').textContent() === '270', 'the replayed stock does not read 270 at the last step');
+  check(attempts.length === 0, `the replay tried to reach the service: ${attempts.join(', ')}`);
+  console.log('  replayed to the last step: the stock reads 270; no request was made');
+  await linked.close();
+
+  // The same model in the editor: the stock's 270 beams over two pages, and a search.
+  const yardProject = { format: 'mekhane-project', version: 1, title: 'Yard', diagram: yard,
+    layout: { stock: { x: 80, y: 180 }, sorter: { x: 320, y: 180 }, yard: { x: 560, y: 180 } } };
+  await page.getByTestId('import-file').setInputFiles({ name: 'yard.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(yardProject)) });
+  await page.waitForFunction(() => document.querySelector('[data-testid="node-stock-amount"]')?.textContent?.trim() === '450');
+  for (let t = 0; t < 20; t += 1) await step(t);
+  await selectNode('stock');
+  await page.waitForFunction(() => document.querySelector('[data-testid="held-stock"]')?.dataset.count === '270');
+  const range = async () => (await page.getByTestId('held-stock-range').textContent()).trim();
+  const rows = () => page.locator(`${testid('held-stock')} ${testid('held-item')}`).evaluateAll((r) => r.map((x) => x.dataset.id));
+  check(await range() === '1 to 200 of 270', `the stock's list says "${await range()}"`);
+  const page1 = await rows();
+  check(page1.length === 200 && page1[0] === 'b180' && page1[199] === 'b379', `the first page lists ${page1[0]} to ${page1[page1.length - 1]}`);
+  await page.getByTestId('held-stock-next').click();
+  const page2 = await rows();
+  check(await range() === '201 to 270 of 270' && page2[0] === 'b380' && page2[69] === 'b449', `the second page lists ${page2[0]} to ${page2[page2.length - 1]}`);
+  await page.getByTestId('held-stock-search').fill('b44');
+  check(await range() === '1 to 10 of 10 matching, of 270', `a search for b44 says "${await range()}"`);
+  check(same(await rows(), Array.from({ length: 10 }, (_, i) => `b44${i}`)), 'a search for b44 does not list b440 to b449');
+  await page.getByTestId('held-stock-search').fill('b04');
+  check(await range() === 'No item matches, of 270.', 'a search for a beam that left still finds something');
+  await selectNode('yard');
+  await page.waitForFunction(() => document.querySelector('[data-testid="held-yard"]')?.dataset.count === '180');
+  console.log('  in the editor after step 19, the stock holds 270 beams over two pages, a search finds b440 to b449, and the yard holds 180');
+
   check(pageErrors.length === 0, `the page raised errors: ${pageErrors.join(' | ')}`);
-  console.log('PASS: both worked examples of semantics 16.15 show the items the text derives, step by step; a filter and an item list can be edited; a trader leg picks items; saved projects keep their diagram hash');
+  console.log('PASS: both worked examples of semantics 16.15 show the items the text derives, step by step; a filter and an item list can be edited; a trader leg picks items; saved projects keep their diagram hash; a version 2 recording of 450 beams opens from a link without the service, matches its hash, and its pools page and search');
 } catch (e) {
   failed = true;
   console.error(`FAIL: ${e.message}`);

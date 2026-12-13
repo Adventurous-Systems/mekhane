@@ -1,0 +1,46 @@
+{
+  "chain": "EVM",
+  "parties": {
+    "alice": "alice",
+    "bob": "bob",
+    "mint": "admin",
+    "minter": "admin",
+    "proxy_admin": "admin",
+    "reserve": "admin",
+    "treasury": "dao",
+    "fee": "dao",
+    "ballot": "dao",
+    "enact": "dao",
+    "carol_vp": "carol",
+    "dave_vp": "dave"
+  },
+  "boxes": {
+    "token": [
+      "alice",
+      "bob",
+      "treasury",
+      "reserve",
+      "mint",
+      "minter",
+      "fee"
+    ],
+    "governor": [
+      "ballot",
+      "enact"
+    ],
+    "vote_token": [
+      "carol_vp",
+      "dave_vp"
+    ],
+    "proxy": [
+      "proxy_admin"
+    ]
+  },
+  "authorities": [
+    {
+      "box": "token",
+      "kind": "upgrade",
+      "held_by": "proxy_admin"
+    }
+  ]
+}
