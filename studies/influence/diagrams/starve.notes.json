@@ -1,0 +1,10 @@
+{
+  "chain": "none",
+  "parties": {
+    "a": "owner",
+    "d1": "user",
+    "d2": "rival"
+  },
+  "boxes": {},
+  "authorities": []
+}

@@ -1,0 +1,391 @@
+{
+  "fee_evm": {
+    "A": {
+      "t_fee": {
+        "nodes": [
+          "$amount",
+          "$quorum",
+          "alice",
+          "ballot",
+          "carol_vp",
+          "dave_vp",
+          "enact",
+          "fee",
+          "treasury"
+        ],
+        "actors": [
+          "admin",
+          "alice",
+          "bob",
+          "carol",
+          "dao",
+          "dave"
+        ]
+      },
+      "c_mint": {
+        "nodes": [
+          "mint",
+          "minter",
+          "reserve"
+        ],
+        "actors": [
+          "admin",
+          "alice",
+          "bob",
+          "carol",
+          "dao",
+          "dave"
+        ]
+      }
+    },
+    "B_direct": {
+      "t_fee": {
+        "nodes": [
+          "$amount",
+          "$quorum",
+          "alice",
+          "ballot",
+          "carol_vp",
+          "dave_vp",
+          "enact",
+          "fee",
+          "proxy_admin"
+        ],
+        "actors": [
+          "alice",
+          "carol",
+          "dave"
+        ],
+        "governors": [
+          "admin"
+        ]
+      },
+      "c_mint": {
+        "nodes": [
+          "mint",
+          "minter",
+          "proxy_admin"
+        ],
+        "actors": [
+          "admin"
+        ],
+        "governors": [
+          "admin"
+        ]
+      }
+    },
+    "B_all": {
+      "t_fee": {
+        "nodes": [
+          "$amount",
+          "$quorum",
+          "alice",
+          "ballot",
+          "carol_vp",
+          "dave_vp",
+          "enact",
+          "fee",
+          "proxy_admin"
+        ],
+        "actors": [
+          "alice",
+          "carol",
+          "dave"
+        ],
+        "governors": [
+          "admin"
+        ]
+      },
+      "c_mint": {
+        "nodes": [
+          "mint",
+          "minter",
+          "proxy_admin"
+        ],
+        "actors": [
+          "admin"
+        ],
+        "governors": [
+          "admin"
+        ]
+      }
+    }
+  },
+  "fee_solana": {
+    "B_direct": {
+      "t_fee": {
+        "nodes": [
+          "$amount",
+          "$quorum",
+          "alice",
+          "ballot",
+          "carol_vp",
+          "dave_vp",
+          "enact",
+          "fee"
+        ],
+        "actors": [
+          "alice",
+          "carol",
+          "dave"
+        ],
+        "governors": []
+      },
+      "h_fee": {
+        "nodes": [
+          "$amount",
+          "$quorum",
+          "alice",
+          "ballot",
+          "bob_withheld",
+          "carol_vp",
+          "dave_vp",
+          "enact",
+          "fee",
+          "treasury",
+          "withdraw_auth"
+        ],
+        "actors": [
+          "alice",
+          "carol",
+          "dao",
+          "dave"
+        ],
+        "governors": []
+      },
+      "c_mint": {
+        "nodes": [
+          "mint",
+          "mint_auth"
+        ],
+        "actors": [
+          "admin"
+        ],
+        "governors": []
+      }
+    },
+    "B_all": {
+      "t_fee": {
+        "nodes": [
+          "$amount",
+          "$quorum",
+          "alice",
+          "ballot",
+          "carol_vp",
+          "dave_vp",
+          "enact",
+          "fee"
+        ],
+        "actors": [
+          "alice",
+          "carol",
+          "dave"
+        ],
+        "governors": []
+      },
+      "h_fee": {
+        "nodes": [
+          "$amount",
+          "$quorum",
+          "alice",
+          "ballot",
+          "bob_withheld",
+          "carol_vp",
+          "dave_vp",
+          "enact",
+          "fee",
+          "treasury",
+          "withdraw_auth"
+        ],
+        "actors": [
+          "alice",
+          "carol",
+          "dao",
+          "dave"
+        ],
+        "governors": []
+      },
+      "c_mint": {
+        "nodes": [
+          "mint",
+          "mint_auth"
+        ],
+        "actors": [
+          "admin"
+        ],
+        "governors": []
+      }
+    }
+  },
+  "fee_sui": {
+    "B_direct": {
+      "p_fee": {
+        "nodes": [
+          "$amount",
+          "$quorum",
+          "alice",
+          "ballot",
+          "carol_vp",
+          "dave_vp",
+          "enact",
+          "fee",
+          "pay",
+          "upgrade_cap"
+        ],
+        "actors": [
+          "alice",
+          "carol",
+          "dave"
+        ],
+        "governors": [
+          "admin"
+        ]
+      },
+      "d_out": {
+        "nodes": [
+          "$amount",
+          "alice",
+          "direct"
+        ],
+        "actors": [
+          "alice"
+        ],
+        "governors": []
+      },
+      "c_mint": {
+        "nodes": [
+          "admin_caps",
+          "mint"
+        ],
+        "actors": [
+          "admin"
+        ],
+        "governors": []
+      },
+      "c_dao_mint": {
+        "nodes": [
+          "admin_caps",
+          "dao_caps",
+          "dao_mint"
+        ],
+        "actors": [
+          "admin",
+          "dao"
+        ],
+        "governors": []
+      }
+    },
+    "B_all": {
+      "p_fee": {
+        "nodes": [
+          "$amount",
+          "$quorum",
+          "alice",
+          "ballot",
+          "carol_vp",
+          "dave_vp",
+          "direct",
+          "enact",
+          "fee",
+          "pay",
+          "upgrade_cap"
+        ],
+        "actors": [
+          "alice",
+          "carol",
+          "dave"
+        ],
+        "governors": [
+          "admin"
+        ]
+      },
+      "d_out": {
+        "nodes": [
+          "$amount",
+          "alice",
+          "direct",
+          "pay",
+          "upgrade_cap"
+        ],
+        "actors": [
+          "alice"
+        ],
+        "governors": [
+          "admin"
+        ]
+      },
+      "c_mint": {
+        "nodes": [
+          "admin_caps",
+          "mint"
+        ],
+        "actors": [
+          "admin"
+        ],
+        "governors": []
+      },
+      "c_dao_mint": {
+        "nodes": [
+          "admin_caps",
+          "dao_caps",
+          "dao_mint"
+        ],
+        "actors": [
+          "admin",
+          "dao"
+        ],
+        "governors": []
+      }
+    }
+  },
+  "starve": {
+    "A": {
+      "c1": {
+        "nodes": [
+          "a",
+          "d1"
+        ],
+        "actors": []
+      }
+    },
+    "B_direct": {
+      "c1": {
+        "nodes": [
+          "a",
+          "d1"
+        ],
+        "actors": [],
+        "governors": []
+      }
+    },
+    "B_all": {
+      "c1": {
+        "nodes": [
+          "a",
+          "d1",
+          "d2"
+        ],
+        "actors": [
+          "rival"
+        ],
+        "governors": []
+      }
+    }
+  },
+  "bypass": {
+    "B_direct": {
+      "c": {
+        "nodes": [
+          "mint",
+          "p",
+          "role"
+        ],
+        "actors": [
+          "admin",
+          "holder"
+        ],
+        "governors": []
+      }
+    }
+  }
+}

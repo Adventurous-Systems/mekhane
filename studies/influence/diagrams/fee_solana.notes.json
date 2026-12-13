@@ -1,0 +1,48 @@
+{
+  "chain": "Solana",
+  "parties": {
+    "alice": "alice",
+    "bob": "bob",
+    "bob_withheld": "dao",
+    "mint": "admin",
+    "mint_auth": "admin",
+    "reserve": "admin",
+    "withdraw_auth": "dao",
+    "treasury": "dao",
+    "fee": "dao",
+    "ballot": "dao",
+    "enact": "dao",
+    "carol_vp": "carol",
+    "dave_vp": "dave"
+  },
+  "boxes": {
+    "mint_account": [
+      "mint",
+      "mint_auth",
+      "withdraw_auth",
+      "fee"
+    ],
+    "alice_account": [
+      "alice"
+    ],
+    "bob_account": [
+      "bob",
+      "bob_withheld"
+    ],
+    "treasury_account": [
+      "treasury"
+    ],
+    "reserve_account": [
+      "reserve"
+    ],
+    "governance": [
+      "ballot",
+      "enact"
+    ],
+    "vote_accounts": [
+      "carol_vp",
+      "dave_vp"
+    ]
+  },
+  "authorities": []
+}

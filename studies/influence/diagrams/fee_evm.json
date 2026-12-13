@@ -1,0 +1,156 @@
+{
+  "schema_version": "0.1",
+  "id": "fee_evm",
+  "resolution": "sorted",
+  "params": {
+    "amount": 100,
+    "quorum": 50
+  },
+  "nodes": [
+    {
+      "id": "alice",
+      "kind": "pool",
+      "activation": "interactive",
+      "mode": "push",
+      "how": "all",
+      "initial": {
+        "tok": 1000
+      }
+    },
+    {
+      "id": "bob",
+      "kind": "pool"
+    },
+    {
+      "id": "treasury",
+      "kind": "pool"
+    },
+    {
+      "id": "reserve",
+      "kind": "pool"
+    },
+    {
+      "id": "mint",
+      "kind": "source",
+      "activation": "interactive"
+    },
+    {
+      "id": "minter",
+      "kind": "pool",
+      "initial": {
+        "role": 1
+      }
+    },
+    {
+      "id": "proxy_admin",
+      "kind": "pool",
+      "initial": {
+        "role": 1
+      }
+    },
+    {
+      "id": "carol_vp",
+      "kind": "pool",
+      "activation": "interactive",
+      "mode": "push",
+      "initial": {
+        "vote": 60
+      }
+    },
+    {
+      "id": "dave_vp",
+      "kind": "pool",
+      "activation": "interactive",
+      "mode": "push",
+      "initial": {
+        "vote": 30
+      }
+    },
+    {
+      "id": "ballot",
+      "kind": "pool"
+    },
+    {
+      "id": "enact",
+      "kind": "converter",
+      "activation": "automatic"
+    },
+    {
+      "id": "fee",
+      "kind": "pool",
+      "initial": {
+        "pct": 2
+      }
+    },
+    {
+      "id": "fee_pct",
+      "kind": "register",
+      "expression": "fee"
+    }
+  ],
+  "connections": [
+    {
+      "id": "c_mint",
+      "kind": "resource",
+      "from": "mint",
+      "to": "reserve",
+      "type": "tok",
+      "rate": "10"
+    },
+    {
+      "id": "a_mint",
+      "kind": "activator",
+      "from": "minter",
+      "to": "mint",
+      "condition": "minter >= 1"
+    },
+    {
+      "id": "t_fee",
+      "kind": "resource",
+      "from": "alice",
+      "to": "treasury",
+      "type": "tok",
+      "rate": "$amount * fee / 100"
+    },
+    {
+      "id": "t_net",
+      "kind": "resource",
+      "from": "alice",
+      "to": "bob",
+      "type": "tok",
+      "rate": "$amount - $amount * fee / 100"
+    },
+    {
+      "id": "v_carol",
+      "kind": "resource",
+      "from": "carol_vp",
+      "to": "ballot",
+      "type": "vote",
+      "rate": "all"
+    },
+    {
+      "id": "v_dave",
+      "kind": "resource",
+      "from": "dave_vp",
+      "to": "ballot",
+      "type": "vote",
+      "rate": "all"
+    },
+    {
+      "id": "e_in",
+      "kind": "resource",
+      "from": "ballot",
+      "to": "enact",
+      "type": "vote",
+      "rate": "$quorum"
+    },
+    {
+      "id": "e_out",
+      "kind": "resource",
+      "from": "enact",
+      "to": "fee",
+      "type": "pct",
+      "rate": "1"
+    }
+  ]
+}
