@@ -464,7 +464,7 @@ Signed off by the owner on 13 December 2026, with the proposed behaviour in each
 
 On Q32 the owner chose the box: a contract, or a market, is a component instance. On Q36 the owner's reason is that a simulation must be able to show a rule changing while it runs; the held register is the mechanism, and its timing and conflicts are Q37.
 
-Q37 and Q38 were signed off later the same day, as revised by the influence study. "new" in the second column means a section 17 that is not written yet.
+Q37 and Q38 were signed off later the same day, as revised by the influence study. "new" in the second column means a section not written yet: those of 4.3, 4.6 and 4.7 come after section 17, which is reserved for 4.2 (units and conservation, the owner's order of 13 December 2026).
 
 | Id | Concerns | Question | Proposed behaviour (nothing implemented) | Alternative |
 | --- | --- | --- | --- | --- |

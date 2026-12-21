@@ -255,7 +255,7 @@ Ordered; each item is a pull request or a small group of them.
 
 ## 8. Status
 
-Updated 13 December 2026. The table below is the milestone of section 2, done on 28 November 2026.
+Updated 21 December 2026. The table below is the milestone of section 2, done on 28 November 2026.
 Phase 3 is in section 9 and phase 4 in section 10.
 
 | Milestone | State |
@@ -326,6 +326,25 @@ Known gaps in what is built:
 - In replay mode nodes cannot be selected, so the items a pool holds can be inspected only while
   editing, not in a replayed recording.
 - No model of real size, such as a building's IFC export, has been loaded in the browser.
+
+### Where to pick up
+
+Work paused on 21 December 2026 with nothing in progress and every check passing.
+
+- **Branches.** Two pull requests are open and stacked. Pull request 1 (`editor-clarity`, the clearer
+  canvas and results panel) goes first. Pull request 2 (`token-governance-plan`) sits on top of it.
+  Pull request 2 holds the plans for 4.6 and 4.7, the sign-off of Q29 to Q59, the influence study,
+  recording format 2, the editor's item search and pages, and the backend comparison in CI. Merge 1,
+  then rebase 2 onto `main` and merge it. Start new work from `main` after both are in.
+- **The next task** is iteration 4.2. Write its semantics as a new section 17 of `docs/semantics.md`,
+  "Units and conservation (schema 0.3)", and raise its questions from Q60 onwards in section 15. The
+  scope is the 4.2 row of section 10: units on types and attributes, sums over a pool's items, declared
+  conservation on converters, and payments read from the items that moved. List the conformance ids
+  the section needs. Write no code, schema change or case until the owner signs the questions off.
+  Then build in the usual order: schema 0.3 with a line in `docs/schema-changelog.md`, hand-derived
+  cases, the engine, the editor, and the status rows.
+- **The checks** to run before any push are listed under "Tooling" in `CLAUDE.md`. The e2e scripts in
+  `e2e/` need Playwright, which `e2e/README.md` describes.
 
 ## 9. Phase 3: record, share, replay, export (editor first)
 
@@ -573,8 +592,8 @@ Order of work:
    it, written as a policy by hand (Q46 to Q55), to see how actors enter the cause of events and the
    graph. Findings on private diagrams stay in the private repository.
 2. **Sign-off:** done on 13 December 2026, Q37 and Q38 as revised by the study.
-3. The usual slice: semantics (a new section 17), schema 0.3 or later with its changelog line, cases
-   written from the text, engine on all three backends, editor, sign-off.
+3. The usual slice: semantics (a new section, after those of 4.2 and 4.3), the next schema version with its
+   changelog line, cases written from the text, engine on all three backends, editor, sign-off.
 
 Draft acceptance, to be fixed with the semantics:
 
