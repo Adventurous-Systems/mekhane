@@ -11,7 +11,7 @@ Three plain Node scripts, not Playwright Test suites, that drive the editor in a
   the two worked examples of `docs/semantics.md` section 16.15 and checks, step by step, which beams
   each pool holds and what a beam becomes as a token, as the text derives by hand. It then widens a
   filter, checks that a filter misusing text is reported, adds an item to a pool, imports a trader
-  whose leg picks items, and checks that saved projects keep their diagram hash, with a diagram without items still saved as schema 0.1. It
+  whose leg picks items, and checks that saved projects keep their diagram hash, with a diagram without items still saved as schema 0.1. Last, it records 450 beams through the service, checks the recording is version 2 with its trace in compact form, opens it from a share link with every `/api` request blocked and checks that the rebuilt trace matches the recorded hash, then loads the same model in the editor and checks the paging and search of a pool's items. It
   asks the service for the hashes, at `MEKHANE_API_URL` (default `http://localhost:8000`).
 
 ## What they need

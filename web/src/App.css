@@ -308,6 +308,9 @@ code, .mono { font-family: var(--mono); font-size: 12px; }
 .kv--items.kv--readonly td { overflow-wrap: anywhere; }
 .kv--items td { min-width: 92px; }
 .kv--items.kv--readonly td { min-width: 0; }
+.item-pages { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0; }
+.item-pages .field__input { flex: 1 1 160px; min-width: 0; }
+.item-pages__buttons { display: inline-flex; gap: 4px; }
 .attr { display: grid; gap: 4px; padding: 6px 0; border-top: 1px solid var(--line-2); }
 .attr__more { display: grid; grid-template-columns: minmax(0, 1fr) 28px; gap: 4px; }
 .attr__more--enum { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) 28px; }

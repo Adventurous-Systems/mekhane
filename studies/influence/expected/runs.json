@@ -1,0 +1,392 @@
+{
+  "fee_evm": {
+    "inputs": {
+      "0": [
+        {
+          "action": "click",
+          "node": "mint"
+        },
+        {
+          "action": "click",
+          "node": "alice"
+        }
+      ],
+      "1": [
+        {
+          "action": "click",
+          "node": "alice"
+        },
+        {
+          "action": "click",
+          "node": "carol_vp"
+        }
+      ],
+      "2": [
+        {
+          "action": "click",
+          "node": "alice"
+        }
+      ],
+      "3": [
+        {
+          "action": "click",
+          "node": "alice"
+        }
+      ]
+    },
+    "flows": {
+      "0": {
+        "c_mint": 10,
+        "t_fee": 2,
+        "t_net": 98
+      },
+      "1": {
+        "t_fee": 2,
+        "t_net": 98,
+        "v_carol": 60
+      },
+      "2": {
+        "e_in": 50,
+        "e_out": 1,
+        "t_fee": 2,
+        "t_net": 98
+      },
+      "3": {
+        "t_fee": 3,
+        "t_net": 97
+      }
+    },
+    "final": {
+      "alice": {
+        "tok": 600
+      },
+      "bob": {
+        "tok": 391
+      },
+      "treasury": {
+        "tok": 9
+      },
+      "reserve": {
+        "tok": 10
+      },
+      "minter": {
+        "role": 1
+      },
+      "proxy_admin": {
+        "role": 1
+      },
+      "fee": {
+        "pct": 3
+      },
+      "dave_vp": {
+        "vote": 30
+      },
+      "ballot": {
+        "vote": 10
+      }
+    },
+    "matrix": {
+      "moved": {
+        "alice>bob:tok": 391,
+        "alice>dao:tok": 9,
+        "carol>dao:vote": 60
+      },
+      "minted": {
+        "admin:tok": 10,
+        "dao:pct": 1
+      },
+      "burned": {
+        "dao:vote": 50
+      }
+    }
+  },
+  "fee_solana": {
+    "inputs": {
+      "0": [
+        {
+          "action": "click",
+          "node": "mint"
+        },
+        {
+          "action": "click",
+          "node": "alice"
+        }
+      ],
+      "1": [
+        {
+          "action": "click",
+          "node": "alice"
+        },
+        {
+          "action": "click",
+          "node": "carol_vp"
+        }
+      ],
+      "2": [
+        {
+          "action": "click",
+          "node": "alice"
+        }
+      ],
+      "3": [
+        {
+          "action": "click",
+          "node": "alice"
+        },
+        {
+          "action": "click",
+          "node": "treasury"
+        }
+      ]
+    },
+    "flows": {
+      "0": {
+        "c_mint": 10,
+        "t_fee": 2,
+        "t_net": 98
+      },
+      "1": {
+        "t_fee": 2,
+        "t_net": 98,
+        "v_carol": 60
+      },
+      "2": {
+        "e_in": 50,
+        "e_out": 1,
+        "t_fee": 2,
+        "t_net": 98
+      },
+      "3": {
+        "t_fee": 3,
+        "t_net": 97,
+        "h_fee": 6
+      }
+    },
+    "final": {
+      "alice": {
+        "tok": 600
+      },
+      "bob": {
+        "tok": 391
+      },
+      "bob_withheld": {
+        "tok": 3
+      },
+      "treasury": {
+        "tok": 6
+      },
+      "reserve": {
+        "tok": 10
+      },
+      "mint_auth": {
+        "role": 1
+      },
+      "withdraw_auth": {
+        "role": 1
+      },
+      "fee": {
+        "pct": 3
+      },
+      "dave_vp": {
+        "vote": 30
+      },
+      "ballot": {
+        "vote": 10
+      }
+    },
+    "matrix": {
+      "moved": {
+        "alice>bob:tok": 391,
+        "alice>dao:tok": 9,
+        "dao>dao:tok": 6,
+        "carol>dao:vote": 60
+      },
+      "minted": {
+        "admin:tok": 10,
+        "dao:pct": 1
+      },
+      "burned": {
+        "dao:vote": 50
+      }
+    }
+  },
+  "fee_sui": {
+    "inputs": {
+      "0": [
+        {
+          "action": "click",
+          "node": "mint"
+        },
+        {
+          "action": "click",
+          "node": "pay"
+        }
+      ],
+      "1": [
+        {
+          "action": "click",
+          "node": "pay"
+        },
+        {
+          "action": "click",
+          "node": "carol_vp"
+        },
+        {
+          "action": "click",
+          "node": "admin_caps"
+        }
+      ],
+      "2": [
+        {
+          "action": "click",
+          "node": "pay"
+        },
+        {
+          "action": "click",
+          "node": "mint"
+        },
+        {
+          "action": "click",
+          "node": "dao_mint"
+        }
+      ],
+      "3": [
+        {
+          "action": "click",
+          "node": "direct"
+        }
+      ]
+    },
+    "flows": {
+      "0": {
+        "c_mint": 10,
+        "p_in": 100,
+        "p_fee": 2,
+        "p_net": 98
+      },
+      "1": {
+        "p_in": 100,
+        "p_fee": 2,
+        "p_net": 98,
+        "v_carol": 60,
+        "x_cap": 1
+      },
+      "2": {
+        "e_in": 50,
+        "e_out": 1,
+        "p_in": 100,
+        "p_fee": 2,
+        "p_net": 98,
+        "c_dao_mint": 10
+      },
+      "3": {
+        "d_in": 100,
+        "d_out": 100
+      }
+    },
+    "final": {
+      "alice": {
+        "tok": 600
+      },
+      "bob": {
+        "tok": 394
+      },
+      "treasury": {
+        "tok": 6
+      },
+      "reserve": {
+        "tok": 20
+      },
+      "dao_caps": {
+        "cap": 1
+      },
+      "upgrade_cap": {
+        "cap": 1
+      },
+      "fee": {
+        "pct": 3
+      },
+      "dave_vp": {
+        "vote": 30
+      },
+      "ballot": {
+        "vote": 10
+      }
+    },
+    "matrix": {
+      "moved": {
+        "alice>alice:tok": 100,
+        "alice>bob:tok": 394,
+        "alice>dao:tok": 6,
+        "admin>dao:cap": 1,
+        "carol>dao:vote": 60
+      },
+      "minted": {
+        "admin:tok": 10,
+        "dao:tok": 10,
+        "dao:pct": 1
+      },
+      "burned": {
+        "dao:vote": 50
+      }
+    }
+  },
+  "agent": {
+    "diagram": "fee_evm",
+    "steps": 6,
+    "seed": 0,
+    "settings": {
+      "tolerance": 2,
+      "dave_p": 0,
+      "noise": 0
+    },
+    "clicks": {
+      "0": [
+        "alice"
+      ],
+      "1": [
+        "alice",
+        "carol_vp"
+      ],
+      "2": [
+        "alice"
+      ],
+      "3": [],
+      "4": [],
+      "5": []
+    },
+    "final": {
+      "alice": {
+        "tok": 700
+      },
+      "bob": {
+        "tok": 294
+      },
+      "treasury": {
+        "tok": 6
+      }
+    }
+  },
+  "bypass": {
+    "inputs": {
+      "0": [
+        {
+          "action": "click",
+          "node": "p"
+        }
+      ],
+      "1": [
+        {
+          "action": "click",
+          "node": "mint"
+        }
+      ]
+    },
+    "flows": {
+      "0": {
+        "c": 10
+      },
+      "1": {}
+    }
+  }
+}

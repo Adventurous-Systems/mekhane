@@ -9,7 +9,7 @@ Licences
 
 The repository is licensed in parts. Each part's licence file is named below.
 
-  The engine: src/mekhane, tests, conformance, studies, examples, e2e, and the backend adapters
+  The engine: src/mekhane, tests, conformance, studies, tools, examples, e2e, and the backend adapters
   adapters/mekhane-radcad and adapters/mekhane-cadcad
       Apache License, Version 2.0 (Apache-2.0): LICENSE, and a copy in each adapter.
 

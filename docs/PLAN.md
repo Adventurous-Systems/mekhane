@@ -20,7 +20,7 @@ Order of work:
 Three decisions are needed before code starts:
 
 - [x] Licence. Decided by the owner on 29 November 2026: the engine is Apache-2.0; the editor and the service are AGPL-3.0-or-later with a CLA and a commercial licence, as SpaceTope is; the documentation is CC BY 4.0. See `NOTICE`.
-- [ ] Whether the radCAD adapter ships as a separate package. Recommended, because radCAD is GPL-3.0.
+- [x] Whether the radCAD adapter ships as a separate package. Done in phase 2: `adapters/mekhane-radcad`, with its own environment, because radCAD is GPL-3.0.
 - [x] A name: `mekhane`, from the Greek μηχανή, engine (the owner, 29 November 2026).
 
 Rough effort is 16 to 22 person-weeks to the end of the hooks phase. That is an estimate from the scope below, not a quote.
@@ -218,7 +218,7 @@ Six phases, each ending in a test that either passes or does not. Effort is in p
 | 1. Core and native runner | The `mekhane` package and command line; trace output; results as a data frame | All conformance cases pass. The same seed gives the same trace hash twice. The Machinations logo model from the MM-Lib README gives 7, 14, 28, 56. | 3 to 4 |
 | 2. Backends | `mekhane-radcad` and `mekhane-cadcad` as separate packages | Identical final state on all three backends for the same diagram and seed. A 1,000-run sweep completes through radCAD. | 2 |
 | 3. Service, editor, recording | FastAPI service; React Flow editor; record, replay and export | A commons model is built in the browser, recorded, shared by link, replayed without the server, and exported as video | 4 to 6 |
-| 4. Libraries | Instance resources and units; the token, commons and AEC component libraries (the libraries in a private repository) | Three reference scenarios run from saved diagrams: a reuse hub, a design commons, a building as a material bank | 3 to 4 |
+| 4. Libraries | Instance resources and units; components; parties, cause and influence, with chain profiles for EVM, Solana and Sui; policy nodes for actors who react; the token, commons and AEC component libraries (the libraries in a private repository) | Three reference scenarios run from saved diagrams: a reuse hub, a design commons, a building as a material bank | 3 to 4, plus 3.5 to 5 for the parts added on 13 December 2026, before the chain profiles [CONFIRM] |
 | 5. Hooks | TRACE source and conformance replay; Topologic source and event sink; SpaceTope demand schedule (in a private repository) | A simulation starts from a real TRACE snapshot. One CryptoTwin building runs through a full life cycle with matching events. | 3 to 4 |
 
 Later options, unscheduled: the in-browser build, bounded model checking of assertions in the manner of MM AiR's Promela export, an AFlow node pack, and on-chain anchoring of recordings.
@@ -241,13 +241,23 @@ The largest risk is not technical: a simulator that looks authoritative but is n
 
 Open decisions:
 
-- [ ] Licence for the core and for each adapter.
-- [ ] Name of the package and the hosted tool.
-- [ ] Standalone editor first, or an AFlow node pack from the start.
-- [ ] Storage and sign-in for the hosted service.
-- [ ] The precedence rule that turns undirected adjacency into a disassembly order.
-- [ ] Whether session logs from workshops are in scope for the first release, given the consent work.
+- [x] Licence for the core and for each adapter: the owner, 29 November 2026 (see the summary and `NOTICE`).
+- [x] Name of the package and the hosted tool: `mekhane`, the owner, 29 November 2026.
+- [x] Standalone editor first, or an AFlow node pack from the start: the standalone editor first, the
+  owner, 28 November 2026. An AFlow node pack stays an unscheduled option.
+- [ ] Storage and sign-in for the hosted service. For now storage is in the browser and there is no
+  sign-in (the owner, 28 November 2026); server-side storage waits.
+- [ ] The precedence rule that turns undirected adjacency into a disassembly order. Belongs to phase 5,
+  in the private repository.
+- [x] Whether session logs from workshops are in scope for the first release, given the consent work:
+  yes, for internal use, with consent recorded in the tool; the research tier stays off until the
+  ethics process is in place (the owner, 28 November 2026; `docs/ethics/session-logging.md`).
 - [ ] Who owns each phase.
+
+Added on 13 December 2026 (the owner's decisions): iteration 4.6, parties, cause and influence; chain
+profiles for EVM, Solana and Sui, in this repository; iteration 4.7, policy nodes; mekhane models the
+mechanism and the behaviour of actors, not the execution of transactions. See `docs/BUILD_PLAN.md`
+section 10.
 
 On novelty: this review found no maintained open-source Python implementation of Machinations. A wider search of PyPI and GitHub is needed before claiming more than "among the first" in a paper or bid.
 

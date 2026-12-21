@@ -1,0 +1,10 @@
+{
+  "chain": "none",
+  "parties": {
+    "role": "admin",
+    "mint": "admin",
+    "p": "holder"
+  },
+  "boxes": {},
+  "authorities": []
+}

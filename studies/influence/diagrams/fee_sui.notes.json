@@ -1,0 +1,46 @@
+{
+  "chain": "Sui",
+  "parties": {
+    "alice": "alice",
+    "bob": "bob",
+    "pay": "dao",
+    "direct": "alice",
+    "mint": "admin",
+    "admin_caps": "admin",
+    "upgrade_cap": "admin",
+    "reserve": "admin",
+    "dao_mint": "dao",
+    "dao_caps": "dao",
+    "treasury": "dao",
+    "fee": "dao",
+    "ballot": "dao",
+    "enact": "dao",
+    "carol_vp": "carol",
+    "dave_vp": "dave"
+  },
+  "boxes": {
+    "pay_module": [
+      "pay",
+      "fee"
+    ],
+    "governance": [
+      "ballot",
+      "enact"
+    ],
+    "upgrade": [
+      "upgrade_cap"
+    ]
+  },
+  "authorities": [
+    {
+      "box": "pay_module",
+      "kind": "upgrade",
+      "held_by": "upgrade_cap"
+    }
+  ],
+  "callers": {
+    "pay": [
+      "alice"
+    ]
+  }
+}

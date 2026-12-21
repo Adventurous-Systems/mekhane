@@ -1,0 +1,39 @@
+{
+  "schema_version": "0.1",
+  "id": "bypass",
+  "resolution": "sorted",
+  "params": {},
+  "nodes": [
+    {
+      "id": "role",
+      "kind": "pool"
+    },
+    {
+      "id": "mint",
+      "kind": "source",
+      "activation": "interactive"
+    },
+    {
+      "id": "p",
+      "kind": "pool",
+      "activation": "interactive",
+      "mode": "pull"
+    }
+  ],
+  "connections": [
+    {
+      "id": "c",
+      "kind": "resource",
+      "from": "mint",
+      "to": "p",
+      "rate": "10"
+    },
+    {
+      "id": "a",
+      "kind": "activator",
+      "from": "role",
+      "to": "mint",
+      "condition": "role >= 1"
+    }
+  ]
+}
